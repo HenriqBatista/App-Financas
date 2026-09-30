@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  type Conta,
   cicloDaCompra,
   cicloDoMes,
   criarData,
@@ -11,7 +12,6 @@ import {
   ocorrencias,
   paraCentavos,
   somarMeses,
-  type Conta,
 } from '../src';
 
 let seq = 0;
@@ -64,7 +64,15 @@ describe('parcelas', () => {
 
   it('distribui em faturas consecutivas sem pular fevereiro', () => {
     const parcelas = gerarParcelas(
-      { id: 'c', descricao: 'TV', valorTotalCentavos: 300000, quantidadeParcelas: 3, dataCompra: '2026-01-29', contaId: 'nu', categoriaId: 'casa' },
+      {
+        id: 'c',
+        descricao: 'TV',
+        valorTotalCentavos: 300000,
+        quantidadeParcelas: 3,
+        dataCompra: '2026-01-29',
+        contaId: 'nu',
+        categoriaId: 'casa',
+      },
       cartao,
       novoId,
     );
@@ -120,13 +128,20 @@ describe('recorrências', () => {
     expect(datas).toEqual(['2026-01-10', '2026-04-10', '2026-07-10', '2026-10-10']);
   });
   it('dia do mês antes do dia de início começa no mês seguinte', () => {
-    expect(ocorrencias({ frequencia: 'mensal', diaDoMes: 5, dataInicio: '2026-09-23' }, '2026-01-01', '2026-11-30'))
-      .toEqual(['2026-10-05', '2026-11-05']);
+    expect(
+      ocorrencias({ frequencia: 'mensal', diaDoMes: 5, dataInicio: '2026-09-23' }, '2026-01-01', '2026-11-30'),
+    ).toEqual(['2026-10-05', '2026-11-05']);
   });
   it('não gera de novo ocorrências que já existem', () => {
     const regra = {
-      id: 'r1', descricao: 'Aluguel', tipo: 'despesa' as const, valorCentavos: 220000,
-      contaId: 'itau', categoriaId: 'moradia', frequencia: 'mensal' as const, dataInicio: '2026-10-10',
+      id: 'r1',
+      descricao: 'Aluguel',
+      tipo: 'despesa' as const,
+      valorCentavos: 220000,
+      contaId: 'itau',
+      categoriaId: 'moradia',
+      frequencia: 'mensal' as const,
+      dataInicio: '2026-10-10',
     };
     const novos = gerarLancamentosDaRecorrencia(regra, '2026-12-31', novoId, ['2026-10-10']);
     expect(novos.map((l) => l.data)).toEqual(['2026-11-10', '2026-12-10']);
@@ -135,8 +150,17 @@ describe('recorrências', () => {
   });
   it('transferência gera as duas pernas ligadas', () => {
     const [saida, entrada] = gerarLancamentosDaRecorrencia(
-      { id: 'r2', descricao: 'Guardar', tipo: 'transferencia', valorCentavos: 50000, contaId: 'itau',
-        contaDestinoId: 'caixinha', frequencia: 'mensal', dataInicio: '2026-10-06', dataFim: '2026-10-31' },
+      {
+        id: 'r2',
+        descricao: 'Guardar',
+        tipo: 'transferencia',
+        valorCentavos: 50000,
+        contaId: 'itau',
+        contaDestinoId: 'caixinha',
+        frequencia: 'mensal',
+        dataInicio: '2026-10-06',
+        dataFim: '2026-10-31',
+      },
       '2026-12-31',
       novoId,
     );

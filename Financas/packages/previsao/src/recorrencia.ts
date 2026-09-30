@@ -78,8 +78,22 @@ export function gerarLancamentosDaRecorrencia(
       if (!regra.contaDestinoId) throw new Error(`Recorrência "${regra.descricao}" sem conta de destino`);
       const transferenciaId = novoId();
       resultado.push(
-        { ...base, id: novoId(), contaId: regra.contaId, tipo: 'transferencia', valorCentavos: -regra.valorCentavos, transferenciaId },
-        { ...base, id: novoId(), contaId: regra.contaDestinoId, tipo: 'transferencia', valorCentavos: regra.valorCentavos, transferenciaId },
+        {
+          ...base,
+          id: novoId(),
+          contaId: regra.contaId,
+          tipo: 'transferencia',
+          valorCentavos: -regra.valorCentavos,
+          transferenciaId,
+        },
+        {
+          ...base,
+          id: novoId(),
+          contaId: regra.contaDestinoId,
+          tipo: 'transferencia',
+          valorCentavos: regra.valorCentavos,
+          transferenciaId,
+        },
       );
     } else {
       resultado.push({

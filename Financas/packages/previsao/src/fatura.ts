@@ -39,9 +39,7 @@ export function configDoCartao(conta: Conta): ConfigCartao {
 function cicloPeloFechamento(dataFechamento: DataISO, cfg: ConfigCartao): CicloFatura {
   const [a, m] = partes(dataFechamento);
   const dataVencimento =
-    cfg.diaVencimento > cfg.diaFechamento
-      ? criarData(a, m, cfg.diaVencimento)
-      : criarData(a, m + 1, cfg.diaVencimento);
+    cfg.diaVencimento > cfg.diaFechamento ? criarData(a, m, cfg.diaVencimento) : criarData(a, m + 1, cfg.diaVencimento);
   return { mesReferencia: inicioDoMes(dataVencimento), dataFechamento, dataVencimento };
 }
 
@@ -57,9 +55,7 @@ export function cicloDaCompra(dataCompra: DataISO, cfg: ConfigCartao): CicloFatu
 export function cicloDoMes(mesReferencia: DataISO, cfg: ConfigCartao): CicloFatura {
   const [a, m] = partes(mesReferencia);
   const fechamento =
-    cfg.diaVencimento > cfg.diaFechamento
-      ? criarData(a, m, cfg.diaFechamento)
-      : criarData(a, m - 1, cfg.diaFechamento);
+    cfg.diaVencimento > cfg.diaFechamento ? criarData(a, m, cfg.diaFechamento) : criarData(a, m - 1, cfg.diaFechamento);
   return cicloPeloFechamento(fechamento, cfg);
 }
 

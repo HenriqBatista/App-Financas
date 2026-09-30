@@ -45,7 +45,7 @@
  */
 import { cadaDia, cadaMes, fimDoMes, inicioDoMes, maior, menor } from './datas';
 import { dividirIgualmente } from './dinheiro';
-import { cicloDaCompra, cicloDoMes, configDoCartao } from './fatura';
+import { type ConfigCartao, cicloDaCompra, cicloDoMes, configDoCartao } from './fatura';
 import { calcularOrcamentos, type SituacaoOrcamento } from './orcamento';
 import type { Categoria, Conta, DataISO, Fatura, Lancamento, Orcamento } from './tipos';
 
@@ -65,14 +65,7 @@ export interface EntradaPrevisao {
   incluirRendimentos?: boolean;
 }
 
-export type OrigemEvento =
-  | 'receita'
-  | 'parcela'
-  | 'recorrencia'
-  | 'avulso'
-  | 'transferencia'
-  | 'fatura'
-  | 'rendimento';
+export type OrigemEvento = 'receita' | 'parcela' | 'recorrencia' | 'avulso' | 'transferencia' | 'fatura' | 'rendimento';
 
 /** Do que é feita uma saída: parcelas, contas recorrentes ou gastos avulsos. */
 export interface Composicao {
@@ -172,9 +165,7 @@ export function preverFluxo(entrada: EntradaPrevisao): ResultadoPrevisao {
 
   // ---- Seleção -----------------------------------------------------------
   const simulacoesIncluidas = new Set(entrada.simulacoes ?? []);
-  const lancamentos = entrada.lancamentos.filter(
-    (l) => !l.simulacaoId || simulacoesIncluidas.has(l.simulacaoId),
-  );
+  const lancamentos = entrada.lancamentos.filter((l) => !l.simulacaoId || simulacoesIncluidas.has(l.simulacaoId));
   const contaPorId = new Map(entrada.contas.map((c) => [c.id, c]));
   const contasAtivas = entrada.contas.filter((c) => !c.arquivadoEm);
   const ehCartao = (contaId: string) => contaPorId.get(contaId)?.tipo === 'cartao_credito';
@@ -232,7 +223,7 @@ export function preverFluxo(entrada: EntradaPrevisao): ResultadoPrevisao {
     if (!ehCartao(l.contaId)) continue;
     const cartao = contaPorId.get(l.contaId)!;
     if (cartao.arquivadoEm) continue;
-    let cfg;
+    let cfg: ConfigCartao;
     try {
       cfg = configDoCartao(cartao);
     } catch (e) {
