@@ -39,7 +39,23 @@ src/
 
 - Sempre `useForm({ resolver: zodResolver(schema) })` com o schema importado de
   `@financas/compartilhado`. Não crie um schema local que duplique o da API.
-- Use os componentes `Form*` do shadcn para label, mensagem de erro e acessibilidade.
+- Para label, mensagem de erro e acessibilidade, use os componentes `Field*` do shadcn
+  (`Field`, `FieldLabel`, `FieldError`, `FieldGroup`...) com o `Controller` do React Hook Form.
+  O antigo `Form*` foi descontinuado no preset atual (radix-nova), e `shadcn add form` não gera
+  nada. Exemplo em `features/autenticacao/FormLogin.tsx`:
+  ```tsx
+  <Controller
+    name="email"
+    control={form.control}
+    render={({ field, fieldState }) => (
+      <Field data-invalid={fieldState.invalid}>
+        <FieldLabel htmlFor="email">E-mail</FieldLabel>
+        <Input {...field} id="email" aria-invalid={fieldState.invalid} />
+        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+      </Field>
+    )}
+  />
+  ```
 - Valor em dinheiro: sempre `<CampoDinheiro>`. Ele mostra "1.234,56" e entrega centavos
   (inteiro) ao formulário. Nunca use `<input type="number">` para dinheiro.
 - Data: `<CampoData>`, que entrega `'AAAA-MM-DD'`.
