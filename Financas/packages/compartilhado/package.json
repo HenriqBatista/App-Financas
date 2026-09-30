@@ -1,0 +1,24 @@
+{
+  "name": "@financas/compartilhado",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Schemas Zod e tipos dos contratos da API, usados pela API e pelo front.",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@financas/previsao": "workspace:*",
+    "@types/node": "^26.6.3",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.11"
+  }
+}

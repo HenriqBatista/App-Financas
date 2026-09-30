@@ -1,0 +1,24 @@
+# Dependências
+node_modules/
+
+# Builds e caches
+dist/
+coverage/
+.vite/
+.tanstack/
+*.tsbuildinfo
+
+# Variáveis de ambiente (só o .env.example vai para o git)
+.env
+.env.*
+!.env.example
+
+# Logs e sistema
+*.log
+.DS_Store
+Thumbs.db
+
+# Editores
+.idea/
+.vscode/*
+!.vscode/extensions.json
