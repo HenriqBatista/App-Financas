@@ -1,0 +1,71 @@
+# API (apps/api)
+
+Node + **Hono** (HTTP/REST) + **Drizzle** (PostgreSQL) + **Better Auth**.
+As regras gerais (dinheiro, datas, nomes) estão no `CLAUDE.md` da raiz e valem aqui.
+
+## Organização
+
+```
+src/
+  index.ts            sobe o servidor
+  app.ts              monta middlewares e registra as rotas de cada módulo
+  env.ts              variáveis de ambiente validadas com Zod (nunca use process.env direto)
+  auth.ts             configuração do Better Auth
+  db/schema/          uma tabela por arquivo + enums.ts + index.ts
+  db/migracoes/       geradas pelo drizzle-kit
+  middlewares/        autenticacao.ts, erros.ts
+  modulos/<assunto>/  <assunto>.rotas.ts, <assunto>.servico.ts, <assunto>.repositorio.ts
+  jobs/               tarefas agendadas (ex.: gerar-recorrencias.ts)
+```
+
+## Camadas (sempre nesta direção: rotas → serviço → repositório)
+
+- **rotas**: recebe a requisição, valida com `zValidator` usando o schema de
+  `@financas/compartilhado`, pega `casaId`/`usuarioId` do contexto, chama o serviço e devolve
+  JSON. Não coloque regra de negócio nem query aqui.
+- **serviço**: regras de negócio. Por exemplo: gerar as parcelas, criar as duas pernas de uma
+  transferência, decidir a fatura de uma compra. Para qualquer cálculo de domínio, use as funções
+  de `@financas/previsao` (`gerarParcelas`, `cicloDaCompra`, `gerarLancamentosDaRecorrencia`,
+  `preverFluxo`...) em vez de reimplementar.
+- **repositório**: só queries Drizzle. Toda função recebe `casaId` como parâmetro e filtra por ele.
+
+Operações que gravam em mais de uma linha relacionada (as duas pernas de uma transferência, as
+parcelas de uma compra, confirmar uma simulação) rodam **dentro de `db.transaction`**.
+
+## Convenções HTTP
+
+- Rotas em português, no plural: `GET /lancamentos`, `POST /lancamentos`,
+  `PATCH /lancamentos/:id`, `DELETE /lancamentos/:id`. Ações que não são CRUD usam um verbo:
+  `POST /faturas/:id/pagar`, `POST /simulacoes/:id/confirmar`, `GET /previsao`.
+- JSON em `camelCase`. Valores em centavos (inteiro) e datas `'AAAA-MM-DD'`, iguais aos do banco.
+- Listas aceitam filtros por query string (`?de=2026-10-01&ate=2026-10-31&contaId=...`),
+  validados com Zod.
+- Status: `200` leitura/edição, `201` criação, `204` exclusão, `400` validação, `401` não logado,
+  `404` não encontrado (inclusive quando o recurso existe mas é de outra casa), `409` conflito
+  de regra de negócio.
+- Formato de erro, sempre o mesmo (montado em `middlewares/erros.ts`):
+  ```json
+  { "erro": { "codigo": "FATURA_JA_PAGA", "mensagem": "Esta fatura já foi paga.", "detalhes": {} } }
+  ```
+  Lance erros de negócio com uma classe própria (`ErroNegocio(codigo, mensagem, status)`) em vez
+  de `throw new Error`.
+
+## Autenticação
+
+- O Better Auth gerencia as próprias tabelas (`user`, `session`, `account`, `verification`).
+  Essa é a única exceção aceita aos nomes em português. A tabela `usuarios` guarda o perfil e o
+  `casa_id`, e usa o **mesmo id** do `user` do Better Auth.
+- O middleware `autenticacao.ts` valida a sessão e coloca `usuarioId` e `casaId` no contexto do
+  Hono. Toda rota fora de `/auth/*` e `/saude` passa por ele.
+
+## Drizzle
+
+- Colunas: `bigint('valor_centavos', { mode: 'number' })`, `date('data', { mode: 'string' })`,
+  `timestamp('criado_em', { withTimezone: true }).defaultNow()`, ids `uuid().defaultRandom()`.
+- Use as *relations* do Drizzle para joins frequentes. Evite N+1: busque as listas com join ou `inArray`.
+- Os `check` e `unique` do `docs/esquema.sql` também devem existir no schema Drizzle.
+
+## Testes
+
+- Vitest. Serviços com regra de negócio têm teste. Testes que tocam o banco usam um banco de
+  teste separado (`DATABASE_URL_TESTE`) e limpam os dados entre os testes.

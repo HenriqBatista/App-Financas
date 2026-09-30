@@ -1,0 +1,19 @@
+{
+  "name": "@financas/previsao",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Motor de previsão financeira (funções puras, sem banco).",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "exemplo": "tsx exemplo.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9"
+  }
+}
