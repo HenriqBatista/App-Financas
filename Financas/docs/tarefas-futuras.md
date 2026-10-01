@@ -1,0 +1,97 @@
+# Tarefas futuras
+
+Lista de funcionalidades do sistema, na ordem das fases. Situação levantada em 01/10/2026,
+na branch `feat/esqueleto-monorepo`.
+
+**Legenda**
+
+- ✅ **Pronto**: funciona de ponta a ponta (banco, API e tela).
+- 🟡 **Base pronta**: já existe a estrutura (tabela no banco e/ou regra no motor
+  `@financas/previsao`, com teste), mas falta a API e/ou a tela.
+- ⬜ **A fazer**: ainda não tem nada implementado.
+
+Hoje a API só tem autenticação e `GET /eu`, e o front só tem login e a página inicial.
+O schema do banco (`apps/api/src/db/schema/`) e o motor de previsão (`packages/previsao`) já
+cobrem boa parte das fases 1 e 2.
+
+---
+
+## Fase 1: MVP (substituir o que vocês já fazem)
+
+- 🟡 **Login para os dois usuários, com dados compartilhados e cada lançamento registrando quem o fez.**
+  Login (Better Auth), tela de login, isolamento por `casa` e `criado_por` em `lancamentos`
+  já existem. Falta gravar o `criado_por` quando os lançamentos forem criados (não há rota de
+  lançamentos ainda) e mostrar quem lançou.
+- 🟡 **Contas: corrente, caixinha CDI, carteira ou dinheiro, e cartão de crédito com dia de fechamento, dia de vencimento e limite.**
+  Tabela `contas` pronta, com todos os tipos e os campos do cartão. Falta CRUD na API e telas.
+- 🟡 **Categorias e subcategorias para receitas e despesas, editáveis.**
+  Tabela `categorias` pronta (com categoria mãe e arquivamento). Falta CRUD na API e telas.
+- ⬜ **Lançamento rápido de receita, despesa e transferência.** Deve ter poucos campos, valores
+  padrão inteligentes (última conta usada, data de hoje) e ficar a no máximo dois toques de distância.
+  A tabela `lancamentos` existe, mas não há rota nem formulário.
+- 🟡 **Transferências entre contas, que não contam como receita nem despesa.** É o caso das
+  aplicações e resgates nas caixinhas.
+  Modelo de duas pernas com `transferenciaId` pronto no banco e tratado pelo motor. Falta API e tela.
+- 🟡 **Fatura do cartão: cada compra entra automaticamente na fatura certa conforme a data de fechamento.** O pagamento da fatura é feito a partir da conta corrente.
+  Cálculo do ciclo (`cicloDaCompra`, `cicloDoMes`) e pagamento previsto derivado no
+  `preverFluxo` prontos e testados; tabela `faturas` pronta. Falta API e tela da fatura e do pagamento.
+- 🟡 **Status previsto ou realizado em todo lançamento.** É a base de toda a previsão, então precisa existir desde o início.
+  Coluna `situacao` em `lancamentos` e regras no motor prontas. Falta expor na API e na tela.
+- ⬜ **Lista de lançamentos agrupada por data, com saldo corrente e filtro por mês, conta e categoria.**
+- 🟡 **Saldos por conta e saldo consolidado.**
+  View `saldos_contas` (realizado e previsto) pronta. Falta rota e tela.
+- ⬜ **Fechamento do mês: tela com os previstos pendentes para marcar como pagos, ajustando o valor quando necessário.**
+  O motor já devolve a lista de `atrasados`, que pode servir de base.
+- ⬜ **Backup e exportação em CSV.**
+
+## Fase 2: previsão e planejamento (o foco do projeto)
+
+- 🟡 **Recorrências com regra flexível (mensal, semanal, anual, a cada N meses, até uma data).** Elas geram lançamentos previstos nos meses futuros.
+  Tabela `recorrencias` e geração (`ocorrencias`, `gerarLancamentosDaRecorrencia`) prontas e
+  testadas. Falta API, tela e a rotina que gera os previstos ~12 meses à frente.
+- 🟡 **Parcelamentos: uma compra em Nx gera N parcelas vinculadas, distribuídas nas faturas corretas.** Editar ou cancelar uma deve afetar o grupo inteiro.
+  Tabela `compras_parceladas` e `gerarParcelas`/`dividirEmParcelas` prontos e testados. Falta
+  API, tela e a edição/cancelamento do grupo.
+- 🟡 **Orçamento mensal por categoria, com o valor restante entrando na previsão como gasto a vir.**
+  Tabela `orcamentos`, view `situacao_orcamentos` e `calcularOrcamentos` prontos; o restante já
+  é espalhado nos dias do mês pelo `preverFluxo`. Falta API e tela.
+- 🟡 **Painel "Livre para gastar" do mês atual e dos próximos meses**, calculado como saldo mais
+  receitas previstas, menos despesas previstas, menos orçamento restante, menos reserva mínima.
+  Cálculo pronto no `preverFluxo` (`livreParaGastarHojeCentavos` e por mês). Falta rota e painel.
+- 🟡 **Reserva mínima configurável, o colchão que nunca deve ser considerado dinheiro livre.**
+  Coluna `casas.reserva_minima_centavos` e uso no motor prontos. Falta tela de configuração.
+- 🟡 **Projeção de saldo dia a dia, com destaque para o dia de menor saldo e alerta de saldo negativo.**
+  Projeção diária (`dias`) e `avisos` prontos no motor. Falta rota e tela/gráfico.
+- 🟡 **Gráfico de comprometimento futuro, com barras dos próximos 12 meses mostrando quanto já está preso em parcelas e contas fixas.**
+  O motor já separa as saídas por mês em parcelas, recorrentes e avulsos. Falta rota e gráfico.
+- 🟡 **Simulação "e se…": criar uma compra hipotética (à vista ou parcelada) e ver o impacto nos próximos meses sem gravar nada.** Quando decidirem comprar, um clique confirma a simulação.
+  Tabela `simulacoes`, `simularCompra` e filtro de simulação no `preverFluxo` prontos e testados.
+  Falta API, tela e a confirmação.
+
+## Fase 3: análise e conforto
+
+- ⬜ **Relatórios: gastos por categoria, receitas contra despesas por mês, e orçado contra realizado.**
+  A view `situacao_orcamentos` ajuda no orçado × realizado.
+- 🟡 **Etiquetas (labels) além das categorias, como "viagem", "casa nova" ou "presente".**
+  Tabelas `etiquetas` e `lancamento_etiquetas` prontas. Falta API e tela.
+- ⬜ **Busca avançada por texto, faixa de valor, etiqueta e quem lançou.**
+- ⬜ **Lembretes e notificações de contas vencendo e de orçamento estourando.**
+- ⬜ **Metas de economia vinculadas às caixinhas, com previsão de quando cada meta será atingida.**
+- ⬜ **Evolução do patrimônio, com a soma de todas as contas ao longo do tempo.**
+- ⬜ **Comparação de cenários lado a lado**, por exemplo à vista com desconto contra 10x sem juros.
+  Pode reaproveitar o `simularCompra`.
+- 🟡 **Sobra acumulada no orçamento, em que o que não foi gasto numa categoria passa para o mês seguinte.**
+  Regra de "acumula sobra" pronta e testada no `calcularOrcamentos`. Falta API e tela.
+- ⬜ **Dashboard configurável.**
+
+## Fase 4: automação e extras
+
+- ⬜ **Importação de CSV ou OFX do banco, com conciliação contra os lançamentos previstos.**
+- ⬜ **Conciliação da fatura, conferindo o total do app contra a fatura real.**
+- 🟡 **Rendimento estimado das caixinhas CDI na projeção.**
+  Coluna `contas.rendimento_mensal_estimado_bp` e opção `incluirRendimentos` no motor prontas e
+  testadas. Falta tela para configurar e ligar na projeção.
+- ⬜ **Divisão de gastos entre vocês dois: compartilhado ou individual, com proporção, e um acerto de contas entre o casal.**
+- ⬜ **Lançamento via WhatsApp, Telegram ou notificação do banco, para reduzir o atrito de registrar.**
+- ⬜ **Anexos, como foto do comprovante ou da nota.**
+- ⬜ **PWA ou app mobile, com widget de lançamento rápido.**

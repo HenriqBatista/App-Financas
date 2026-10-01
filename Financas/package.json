@@ -1,0 +1,24 @@
+{
+  "name": "financas",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "biome check .",
+    "lint:corrigir": "biome check --write .",
+    "db:generate": "pnpm --filter @financas/api db:generate",
+    "db:migrate": "pnpm --filter @financas/api db:migrate",
+    "db:seed": "pnpm --filter @financas/api db:seed",
+    "db:studio": "pnpm --filter @financas/api db:studio"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.0",
+    "typescript": "^5.9.3"
+  }
+}

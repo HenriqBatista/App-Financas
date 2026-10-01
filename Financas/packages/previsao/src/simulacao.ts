@@ -12,7 +12,7 @@
  * dinheiro já estava reservado.
  */
 import { gerarParcelas } from './parcelamento';
-import { preverFluxo, type EntradaPrevisao, type ResultadoPrevisao } from './previsao';
+import { type EntradaPrevisao, preverFluxo, type ResultadoPrevisao } from './previsao';
 import type { DataISO, Lancamento, NovoId } from './tipos';
 
 export interface CompraSimulada {

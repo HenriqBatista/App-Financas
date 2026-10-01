@@ -1,0 +1,29 @@
+/**
+ * Variáveis de ambiente validadas. É o único lugar que lê `process.env`:
+ * o resto do código importa `env` daqui.
+ */
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { z } from 'zod';
+
+// O .env fica na raiz do monorepo. Variáveis já definidas no ambiente têm prioridade.
+const arquivoEnv = fileURLToPath(new URL('../../../.env', import.meta.url));
+if (existsSync(arquivoEnv)) process.loadEnvFile(arquivoEnv);
+
+const esquemaEnv = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  DATABASE_URL: z.url(),
+  DATABASE_URL_TESTE: z.url().optional(),
+  BETTER_AUTH_SECRET: z.string().min(32, { error: 'BETTER_AUTH_SECRET precisa ter pelo menos 32 caracteres.' }),
+  BETTER_AUTH_URL: z.url().default('http://localhost:3000'),
+  PORTA: z.coerce.number().int().positive().default(3000),
+  WEB_URL: z.url().default('http://localhost:5173'),
+});
+
+const resultado = esquemaEnv.safeParse(process.env);
+if (!resultado.success) {
+  console.error('Variáveis de ambiente inválidas:\n', z.prettifyError(resultado.error));
+  throw new Error('Corrija o .env (veja o .env.example).');
+}
+
+export const env = resultado.data;

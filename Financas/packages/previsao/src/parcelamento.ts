@@ -37,12 +37,7 @@ export function dividirEmParcelas(totalCentavos: number, parcelas: number): numb
  * e as outras ficam "previstas". Fora do cartão, parcelas com data até
  * `hoje` são realizadas e as demais previstas.
  */
-export function gerarParcelas(
-  compra: CompraParcelada,
-  conta: Conta,
-  novoId: NovoId,
-  hoje?: DataISO,
-): Lancamento[] {
+export function gerarParcelas(compra: CompraParcelada, conta: Conta, novoId: NovoId, hoje?: DataISO): Lancamento[] {
   const valores = dividirEmParcelas(compra.valorTotalCentavos, compra.quantidadeParcelas);
   const cartao = conta.tipo === 'cartao_credito';
   const cfg = cartao ? configDoCartao(conta) : null;
@@ -64,8 +59,7 @@ export function gerarParcelas(
       compraParceladaId: n > 1 ? compra.id : null,
       numeroParcela: n > 1 ? i + 1 : null,
       simulacaoId: compra.simulacaoId ?? null,
-      mesReferenciaFatura:
-        cfg && primeiroCiclo ? avancarCiclo(primeiroCiclo, i, cfg).mesReferencia : undefined,
+      mesReferenciaFatura: cfg && primeiroCiclo ? avancarCiclo(primeiroCiclo, i, cfg).mesReferencia : undefined,
     };
   });
 }

@@ -63,7 +63,8 @@ parcelas de uma compra, confirmar uma simulação) rodam **dentro de `db.transac
 - Colunas: `bigint('valor_centavos', { mode: 'number' })`, `date('data', { mode: 'string' })`,
   `timestamp('criado_em', { withTimezone: true }).defaultNow()`, ids `uuid().defaultRandom()`.
 - Use as *relations* do Drizzle para joins frequentes. Evite N+1: busque as listas com join ou `inArray`.
-- Os `check` e `unique` do `docs/esquema.sql` também devem existir no schema Drizzle.
+- As restrições (`check`, `unique`) descritas em `docs/modelo-de-dados.md` devem existir no schema
+  Drizzle. Ao mudar o schema, atualize a seção da tabela nesse documento no mesmo PR.
 
 ## Testes
 
