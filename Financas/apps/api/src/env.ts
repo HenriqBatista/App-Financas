@@ -18,6 +18,9 @@ const esquemaEnv = z.object({
   BETTER_AUTH_URL: z.url().default('http://localhost:3000'),
   PORTA: z.coerce.number().int().positive().default(3000),
   WEB_URL: z.url().default('http://localhost:5173'),
+  // Login com Google: opcional. Sem as duas, só o login com e-mail e senha fica ativo.
+  GOOGLE_CLIENT_ID: z.string().min(1).optional(),
+  GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
 });
 
 const resultado = esquemaEnv.safeParse(process.env);
