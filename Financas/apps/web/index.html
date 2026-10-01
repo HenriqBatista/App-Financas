@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ffffff" />
     <title>Finanças do Casal</title>
+    <script>
+      // Aplica o modo escuro antes do React carregar, para a tela não piscar clara.
+      // Mesma chave (`tema`) e mesma regra do ThemeProvider em src/main.tsx.
+      try {
+        const tema = localStorage.getItem('tema');
+        const sistemaEscuro = matchMedia('(prefers-color-scheme: dark)').matches;
+        if (tema === 'dark' || (tema !== 'light' && sistemaEscuro)) document.documentElement.classList.add('dark');
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

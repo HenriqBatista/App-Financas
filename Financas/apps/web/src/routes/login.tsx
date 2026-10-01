@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
+import { AlternarTema } from '@/components/AlternarTema';
 import { FormLogin } from '@/features/autenticacao/FormLogin';
 
 // Quando o login com Google falha, a API volta para cá com `?error=<codigo>`.
@@ -13,7 +14,10 @@ export const Route = createFileRoute('/login')({
 function PaginaLogin() {
   const { error } = Route.useSearch();
   return (
-    <main className="flex min-h-svh items-center justify-center p-4">
+    <main className="relative flex min-h-svh items-center justify-center p-4">
+      <div className="absolute top-4 right-4">
+        <AlternarTema />
+      </div>
       <FormLogin falhouGoogle={error !== undefined} />
     </main>
   );
