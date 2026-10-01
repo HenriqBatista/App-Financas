@@ -68,7 +68,22 @@ src/
   à mão, a não ser para ajustar o tema.
 - Exibição: `formatarReais(centavos)` para valores e `format(data, "d 'de' MMM", { locale: ptBR })`
   para datas. Para exibir uma `DataISO` com date-fns, use `parseISO`, que interpreta como data local.
-- Valores negativos em vermelho (`text-destructive`), positivos em verde. Nunca dependa só da
+- Valores negativos com `text-despesa`, positivos com `text-receita`. Nunca dependa só da
   cor: mostre também o sinal.
+- Todo valor em R$ exibido usa números tabulares (`tabular-nums`), para os dígitos alinharem em listas.
 - **Mobile first**: vocês vão lançar gastos pelo celular. Toda tela precisa funcionar em 375px de largura.
 - Textos da interface em português, com acentos.
+
+## Cores
+
+Os tokens ficam em `src/index.css` (`:root` para o claro, `.dark` para o escuro), em OKLCH.
+
+- **Só tokens.** Use as classes do tema (`bg-card`, `text-muted-foreground`, `text-receita`,
+  `bg-alerta-fundo`...). Nunca hex, `rgb()` ou cores da paleta do Tailwind (`text-green-600`)
+  soltos num componente. Precisa de uma cor nova? Crie o token nos dois modos.
+- **A cor só aparece onde carrega significado.** Verde (`receita`) e vermelho (`despesa`) só em
+  valores. Azul (`primary`) só na ação principal, na seleção e no foco. `alerta` para atrasado e
+  orçamento perto do limite. `destructive` para excluir e erros. O resto é neutro.
+- **Previsto** é indicado com `text-muted-foreground`. Em gráficos, série prevista com linha
+  tracejada ou opacidade reduzida.
+- **Sem sombras.** Camadas se separam por tom (`background` → `card` → `muted`) e por borda (`border`).
