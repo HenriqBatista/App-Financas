@@ -1,0 +1,2 @@
+# Força LF em todos os arquivos de texto, inclusive no Windows (o Biome exige LF).
+* text=auto eol=lf
