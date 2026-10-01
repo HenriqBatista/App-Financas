@@ -15,7 +15,7 @@ apps/api/              Backend HTTP: Node + Hono + Drizzle + Better Auth   → v
 apps/web/              Frontend: React + Vite + TanStack Router/Query + shadcn → ver apps/web/CLAUDE.md
 packages/compartilhado Schemas Zod e tipos usados pela API E pelo front
 packages/previsao      Motor de previsão: funções puras, sem banco, 100% testado
-docs/                  esquema.sql (referência), previsao-regras.md, decisoes.md
+docs/                  modelo-de-dados.md, previsao-regras.md, decisoes.md, tarefas-futuras.md
 ```
 
 Gerenciador: **pnpm workspaces**. Pacotes internos são importados como `@financas/compartilhado`
@@ -109,8 +109,9 @@ mexer em qualquer coisa ligada a saldo, fatura, parcela, recorrência ou orçame
 
 ## Banco de dados
 
-- A fonte da verdade é o schema Drizzle em `apps/api/src/db/schema/`. O `docs/esquema.sql` é
-  só referência histórica, com comentários explicando cada coluna.
+- A fonte da verdade é o schema Drizzle em `apps/api/src/db/schema/`. O `docs/modelo-de-dados.md`
+  explica cada tabela, coluna e restrição de negócio. Ao mudar o schema, atualize esse documento
+  no mesmo PR.
 - Para mudar o banco: edite o schema, rode `pnpm db:generate`, revise o SQL gerado e rode `pnpm db:migrate`.
   **Nunca edite uma migração que já foi commitada.** Crie outra.
 - Não apague dados de verdade: contas e categorias são **arquivadas** (`arquivado_em`), e não deletadas.

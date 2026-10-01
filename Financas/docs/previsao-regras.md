@@ -29,7 +29,7 @@ npm run exemplo   # previsão com dados de exemplo impressa no terminal
 
 | Arquivo | O que faz |
 |---|---|
-| `tipos.ts` | Tipos que espelham as tabelas do `esquema.sql` (em camelCase, como o Drizzle entrega) |
+| `tipos.ts` | Tipos que espelham as tabelas do banco (`docs/modelo-de-dados.md`) (em camelCase, como o Drizzle entrega) |
 | `datas.ts` | Datas como texto `'AAAA-MM-DD'`, sem hora nem fuso. Soma de meses que respeita o fim do mês |
 | `dinheiro.ts` | Formatação em R$ e conversão do texto digitado para centavos |
 | `fatura.ts` | Em qual fatura cai uma compra e quando ela vence |

@@ -1,5 +1,5 @@
 /**
- * Views de leitura. O SQL é o mesmo do docs/esquema.sql.
+ * Views de leitura. O que cada coluna significa está em docs/modelo-de-dados.md.
  * Simulações (simulacao_id preenchido) nunca entram aqui.
  */
 import { sql } from 'drizzle-orm';

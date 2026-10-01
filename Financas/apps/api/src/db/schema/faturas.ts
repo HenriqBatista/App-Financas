@@ -8,7 +8,7 @@ import { situacaoFatura } from './enums';
  * Fatura do cartão. O total NÃO é gravado: é a soma dos lançamentos com este
  * fatura_id. O pagamento previsto é derivado pelo motor de previsão.
  *
- * O `casa_id` não existe no esquema.sql original. Foi adicionado para que toda
+ * O `casa_id` não existia no esquema original. Foi adicionado para que toda
  * query filtre por casa sem join com contas (ver docs/decisoes.md).
  */
 export const faturas = pgTable(

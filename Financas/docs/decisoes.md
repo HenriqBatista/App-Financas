@@ -8,8 +8,8 @@ Ao mudar uma delas, não apague: acrescente uma nova entrada dizendo o que mudou
 ## 2026-09-30 — Esqueleto do monorepo
 
 ### `faturas` ganhou `casa_id`
-O `esquema.sql` original ligava a fatura à casa só através de `contas`. Como a regra é
-"toda query filtra por `casaId`", sem essa coluna toda busca de fatura precisaria de um join com
+O esquema original (o antigo `docs/esquema.sql`) ligava a fatura à casa só através de `contas`.
+Como a regra é "toda query filtra por `casaId`", sem essa coluna toda busca de fatura precisaria de um join com
 `contas` só para isolar a casa. Adicionamos `faturas.casa_id` (com índice). Quem cria a fatura
 grava o mesmo `casa_id` da conta do cartão.
 
@@ -51,3 +51,13 @@ No preset atual do shadcn (radix-nova), o componente `form` foi descontinuado e 
 - **pnpm 12**, com a trava de versões recém-publicadas (`minimumReleaseAge`) ligada. Se uma
   instalação reclamar de versão muito nova, prefira afrouxar o range no `package.json` em vez de
   adicionar exceções.
+
+## 2026-10-01 — Modelo de dados em Markdown
+
+### `docs/esquema.sql` virou `docs/modelo-de-dados.md`
+O `esquema.sql` não era executado por nada (o banco vem das migrações geradas pelo Drizzle) e já
+estava desatualizado: não tinha o `faturas.casa_id` e ainda descrevia o pagamento de fatura como
+transferência prevista. Manter um SQL igual ao Drizzle à mão era trabalho duplicado. O conteúdo
+útil (convenções, significado de cada coluna e as restrições de negócio) foi para
+`docs/modelo-de-dados.md`, escrito a partir do schema Drizzle atual. O SQL antigo continua no
+histórico do git.

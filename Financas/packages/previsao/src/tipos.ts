@@ -1,7 +1,7 @@
 /**
  * Tipos de entrada do motor de previsão.
  *
- * Espelham as tabelas do esquema (esquema.sql) em camelCase, que é como o
+ * Espelham as tabelas do banco (docs/modelo-de-dados.md) em camelCase, que é como o
  * Drizzle vai entregar as linhas. Só estão aqui os campos que a previsão usa.
  */
 
