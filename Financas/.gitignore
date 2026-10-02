@@ -13,6 +13,9 @@ coverage/
 .env.*
 !.env.example
 
+# Dados reais de importação (não versionar)
+/importacao.csv
+
 # Logs e sistema
 *.log
 .DS_Store

@@ -40,6 +40,13 @@ cobrem boa parte das fases 1 e 2.
 - ⬜ **Lista de lançamentos agrupada por data, com saldo corrente e filtro por mês, conta e categoria.**
 - 🟡 **Saldos por conta e saldo consolidado.**
   View `saldos_contas` (realizado e previsto) pronta. Falta rota e tela.
+- ⬜ **Importação do histórico em CSV, com prévia e gravação transacional.** Depende de contas,
+  categorias, lançamentos, transferências e fatura. Fica só no CSV que vocês já têm, sem OFX e sem
+  conciliação contra previstos (fase 4). Ver regras de mapeamento e pontos a confirmar em
+  [`importacao-csv.md`](importacao-csv.md).
+- ⬜ **Deploy mínimo.** API servindo o front buildado, Postgres persistente, variáveis de ambiente
+  e HTTPS, para vocês usarem com dados reais. Vale subir logo depois do login e do CRUD de contas,
+  para corrigir problemas de ambiente cedo.
 - ⬜ **Fechamento do mês: tela com os previstos pendentes para marcar como pagos, ajustando o valor quando necessário.**
   O motor já devolve a lista de `atrasados`, que pode servir de base.
 - ⬜ **Backup e exportação em CSV.**
@@ -86,7 +93,7 @@ cobrem boa parte das fases 1 e 2.
 
 ## Fase 4: automação e extras
 
-- ⬜ **Importação de CSV ou OFX do banco, com conciliação contra os lançamentos previstos.**
+- ⬜ **Importação de OFX do banco, com conciliação contra os lançamentos previstos e deduplicação em reimportações.** A importação inicial do CSV está na fase 1; ver [`importacao-csv.md`](importacao-csv.md).
 - ⬜ **Conciliação da fatura, conferindo o total do app contra a fatura real.**
 - 🟡 **Rendimento estimado das caixinhas CDI na projeção.**
   Coluna `contas.rendimento_mensal_estimado_bp` e opção `incluirRendimentos` no motor prontas e
