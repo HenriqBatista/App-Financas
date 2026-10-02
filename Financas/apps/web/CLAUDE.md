@@ -73,6 +73,9 @@ src/
 - Todo valor em R$ exibido usa números tabulares (`tabular-nums`), para os dígitos alinharem em listas.
 - **Mobile first**: vocês vão lançar gastos pelo celular. Toda tela precisa funcionar em 375px de largura.
 - Textos da interface em português, com acentos.
+- **Nunca use emoji** na interface. Onde caberia um, use um ícone do `lucide-react` (a única
+  biblioteca de ícones do projeto). Itens de menu têm ícone e texto, e cada conceito tem um ícone fixo
+  (tabela em `DESIGN.md` → Components → Ícones).
 
 ## Cores
 
