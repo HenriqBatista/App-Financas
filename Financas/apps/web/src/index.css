@@ -145,3 +145,25 @@
     @apply font-sans;
   }
 }
+
+/*
+ * Toque (celular, tablet): botões e campos com pelo menos 44px, para acertar com o polegar.
+ * Com mouse (pointer: fine) nada muda, e as telas continuam compactas no computador.
+ * Fica fora de @layer de propósito: estilo sem camada vence as utilitárias do Tailwind, então
+ * dá para ajustar os componentes do shadcn sem editar components/ui/.
+ */
+@media (pointer: coarse) {
+  [data-slot="button"],
+  [data-slot="input"] {
+    min-height: 44px;
+  }
+
+  [data-slot="button"][data-size^="icon"] {
+    min-width: 44px;
+  }
+
+  /* O switch já tem uma área de toque invisível (::after); aqui ela chega a 44px de altura. */
+  [data-slot="switch"]::after {
+    inset-block: calc((44px - 100%) / -2);
+  }
+}

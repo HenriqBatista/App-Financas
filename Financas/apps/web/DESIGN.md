@@ -207,6 +207,10 @@ formatado por `formatarReais`. Dígitos de valores diferentes sempre se alinham.
 - **Coluna central.** A área autenticada é uma coluna centralizada de até 672px (`max-w-2xl`),
   com cabeçalho fixo no topo e borda inferior fina. Os dashboards, quando existirem, podem
   alargar essa coluna no computador. Ainda não há uma largura definida para eles.
+- **Dois modos de densidade, pelo tipo de ponteiro e não pela largura.** Com mouse (`pointer: fine`),
+  botões e campos têm 32px, e a tela fica compacta para planejar e analisar. Com toque
+  (`pointer: coarse`), eles crescem para pelo menos 44px. Um notebook com tela estreita continua
+  compacto, e um tablet largo continua tátil.
 - **Ritmo de 4px** (escala do Tailwind). O cartão usa 16px de respiro interno (12px no tamanho `sm`),
   e os grupos de campos se empilham com espaçamento uniforme pelo `FieldGroup`.
 - **Telas soltas** (login) centralizam um cartão de até 384px (`max-w-sm`) na altura da tela
@@ -234,7 +238,7 @@ Não há formas pontiagudas nem pílulas. A exceção é o `Switch`, que é arre
 Firmes e diretos. Cada botão é uma ação clara, nunca enfeite.
 - **Shape:** cantos de 10px (`rounded-lg`).
 - **Primary:** fundo Azul Caneta e texto branco (quase-preto no escuro), peso 500, 32px de altura
-  e 10px de respiro lateral. Um primário por tela ou formulário.
+  com mouse e 44px no toque, e 10px de respiro lateral. Um primário por tela ou formulário.
 - **Hover / Focus:** o hover clareia o fundo para 80%. O foco mostra a borda azul e um anel de 3px
   em `ring` a 50%. O botão pressionado desce 1px (`translate-y-px`), que é a sensação tátil.
   Desabilitado fica com 50% de opacidade.
@@ -253,7 +257,7 @@ Firmes e diretos. Cada botão é uma ação clara, nunca enfeite.
 
 ### Inputs / Fields
 - **Style:** fundo transparente (`input` a 30% no escuro), borda `input` de 1px, cantos de 10px,
-  32px de altura e 10px de respiro lateral.
+  32px de altura com mouse e 44px no toque, e 10px de respiro lateral.
 - **Focus:** a borda vira `ring` e aparece um anel de 3px em `ring` a 50%, igual ao do botão.
 - **Error:** borda `destructive` com anel `destructive` a 20%, e a mensagem `FieldError` abaixo.
 - **Disabled:** 50% de opacidade com fundo `input` a 50%.
@@ -323,9 +327,9 @@ e acrescente a linha aqui no mesmo PR.
   opacidade reduzida.
 - **Do** testar cada tela em 375px e nos dois modos.
 - **Do** separar camadas por tom (`background` → `card` → `muted`) e bordas de 1px.
-- **Do** dar alvos de toque de pelo menos 44px às ações frequentes no celular (lançar, salvar,
-  marcar como pago). *Diretriz que vem da escolha "firmes e táteis". Os componentes atuais ainda
-  usam 32px de altura e precisam de um ajuste dedicado.*
+- **Do** manter alvos de toque de pelo menos 44px em telas de toque. O `src/index.css` já faz
+  isso para todo botão, campo e switch do shadcn sob `@media (pointer: coarse)`. Controle
+  próprio (fora do shadcn) precisa seguir a mesma regra.
 - **Do** usar ícones do `lucide-react` para sinalizar itens de menu, tipos de conta e tipos de
   lançamento, sempre o mesmo ícone por conceito (tabela em Components → Ícones).
 

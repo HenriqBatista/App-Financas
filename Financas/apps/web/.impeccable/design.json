@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-02T18:32:28.563Z",
+  "generatedAt": "2026-10-02T18:39:20.922Z",
   "title": "Design System: Finanças do Casal",
   "extensions": {
     "colorMeta": {
@@ -509,6 +509,10 @@
       {
         "name": "md",
         "value": "768px"
+      },
+      {
+        "name": "toque",
+        "value": "(pointer: coarse)"
       }
     ]
   },
@@ -630,7 +634,7 @@
       "Do indicar o previsto com `text-muted-foreground` e, em gráficos, com linha tracejada ou opacidade reduzida.",
       "Do testar cada tela em 375px e nos dois modos.",
       "Do separar camadas por tom (`background` → `card` → `muted`) e bordas de 1px.",
-      "Do dar alvos de toque de pelo menos 44px às ações frequentes no celular (lançar, salvar, marcar como pago). Diretriz que vem da escolha \"firmes e táteis\". Os componentes atuais ainda usam 32px de altura e precisam de um ajuste dedicado.",
+      "Do manter alvos de toque de pelo menos 44px em telas de toque. O `src/index.css` já faz isso para todo botão, campo e switch do shadcn sob `@media (pointer: coarse)`. Controle próprio (fora do shadcn) precisa seguir a mesma regra.",
       "Do usar ícones do `lucide-react` para sinalizar itens de menu, tipos de conta e tipos de lançamento, sempre o mesmo ícone por conceito (tabela em Components → Ícones)."
     ],
     "donts": [
