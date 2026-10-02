@@ -61,3 +61,21 @@ transferência prevista. Manter um SQL igual ao Drizzle à mão era trabalho dup
 útil (convenções, significado de cada coluna e as restrições de negócio) foi para
 `docs/modelo-de-dados.md`, escrito a partir do schema Drizzle atual. O SQL antigo continua no
 histórico do git.
+
+## 2026-10-01 — Login com Google
+
+### Todo login novo entra na casa existente
+O app, por enquanto, é só do casal: existe uma casa. Um hook do Better Auth
+(`databaseHooks.user.create.after`, em `apps/api/src/auth.ts`) cria a linha em `usuarios`
+ligando todo `user` novo (por e-mail ou Google) à casa mais antiga do banco. Assim o login com
+Google funciona sem cadastro manual, e o seed não insere mais em `usuarios` por conta própria.
+
+**Cuidado:** qualquer conta que conseguir se cadastrar vê os dados da casa. Hoje isso é contido
+porque o app OAuth do Google está em modo de teste (só os e-mails cadastrados como usuários de
+teste entram) e não há tela de cadastro por e-mail. Antes de publicar o app ou abrir para outra
+casa, troque isso por convite ou lista de e-mails permitidos.
+
+### Google é opcional
+`GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` são opcionais no `env.ts`. Sem eles, a API sobe
+normalmente e só o login com e-mail e senha funciona. Quem não precisa testar o Google não
+precisa criar credenciais.

@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import { db } from '../../db';
 import { casas, usuarios } from '../../db/schema';
 
@@ -12,6 +12,20 @@ export async function buscarUsuario(usuarioId: string) {
     .from(usuarios)
     .where(eq(usuarios.id, usuarioId));
   return usuario;
+}
+
+/**
+ * Liga um login recém-criado à casa mais antiga do banco. Por enquanto o app tem uma casa só
+ * (a do casal), então todo login novo entra nela. Se ainda não houver casa, não faz nada e o
+ * middleware responde `SEM_CASA`. Também não tem `casaId`: é ela que DÁ a casa ao usuário.
+ */
+export async function vincularNaCasaExistente(usuario: { id: string; nome: string; email: string }) {
+  const [casa] = await db.select({ id: casas.id }).from(casas).orderBy(asc(casas.criadoEm)).limit(1);
+  if (!casa) return;
+  await db
+    .insert(usuarios)
+    .values({ id: usuario.id, casaId: casa.id, nome: usuario.nome, email: usuario.email })
+    .onConflictDoNothing();
 }
 
 export async function buscarPerfil(casaId: string, usuarioId: string) {

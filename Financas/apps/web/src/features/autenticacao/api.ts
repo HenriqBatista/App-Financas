@@ -36,6 +36,25 @@ export function useEntrar() {
   });
 }
 
+/**
+ * Leva para a tela do Google. Na volta, a API redireciona para `/` (sucesso) ou para
+ * `/login?error=...` (falha), por isso não há `onSuccess` aqui.
+ */
+export function useEntrarComGoogle() {
+  return useMutation({
+    mutationFn: async () => {
+      const { error } = await authClient.signIn.social({
+        provider: 'google',
+        // URLs absolutas: quem redireciona é a API, que está em outra porta.
+        callbackURL: `${window.location.origin}/`,
+        errorCallbackURL: `${window.location.origin}/login`,
+      });
+      if (error?.status === 404) throw new Error('O login com Google não está configurado na API.');
+      if (error) throw new Error('Não foi possível abrir o login do Google. Tente de novo em instantes.');
+    },
+  });
+}
+
 export function useSair() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();

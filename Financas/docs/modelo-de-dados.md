@@ -86,6 +86,8 @@ pertença a um grupo e, se um dia outro casal usar o sistema, os dados não se m
 
 Perfil da pessoa e o vínculo com a casa. O `id` é o **mesmo** do `user` do Better Auth
 (`usuarios.id → user.id`, apagar o `user` apaga o perfil).
+Criado automaticamente na casa mais antiga quando um `user` novo é criado (hook em
+`apps/api/src/auth.ts`, ver `decisoes.md`).
 
 | Coluna | Significado |
 |---|---|
