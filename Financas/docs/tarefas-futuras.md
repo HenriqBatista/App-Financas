@@ -86,7 +86,7 @@ cobrem boa parte das fases 1 e 2.
 
 ## Fase 4: automação e extras
 
-- ⬜ **Importação de CSV ou OFX do banco, com conciliação contra os lançamentos previstos.**
+- ⬜ **Importação de CSV ou OFX do banco, com conciliação contra os lançamentos previstos.** Ver regras de mapeamento e pontos a confirmar em [`importacao-csv.md`](importacao-csv.md).
 - ⬜ **Conciliação da fatura, conferindo o total do app contra a fatura real.**
 - 🟡 **Rendimento estimado das caixinhas CDI na projeção.**
   Coluna `contas.rendimento_mensal_estimado_bp` e opção `incluirRendimentos` no motor prontas e
