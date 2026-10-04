@@ -1,0 +1,651 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-02T18:39:20.922Z",
+  "title": "Design System: Finanças do Casal",
+  "extensions": {
+    "colorMeta": {
+      "background": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "oklch(0.9759 0.0029 264.54)",
+        "tonalRamp": [
+          "oklch(0.150 0.0029 264.54)",
+          "oklch(0.264 0.0029 264.54)",
+          "oklch(0.379 0.0029 264.54)",
+          "oklch(0.493 0.0029 264.54)",
+          "oklch(0.607 0.0029 264.54)",
+          "oklch(0.721 0.0029 264.54)",
+          "oklch(0.836 0.0029 264.54)",
+          "oklch(0.950 0.0029 264.54)"
+        ]
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "oklch(0.2293 0.009 255.6)",
+        "tonalRamp": [
+          "oklch(0.150 0.009 255.6)",
+          "oklch(0.264 0.009 255.6)",
+          "oklch(0.379 0.009 255.6)",
+          "oklch(0.493 0.009 255.6)",
+          "oklch(0.607 0.009 255.6)",
+          "oklch(0.721 0.009 255.6)",
+          "oklch(0.836 0.009 255.6)",
+          "oklch(0.950 0.009 255.6)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Folha",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.150 0 0)",
+          "oklch(0.264 0 0)",
+          "oklch(0.379 0 0)",
+          "oklch(0.493 0 0)",
+          "oklch(0.607 0 0)",
+          "oklch(0.721 0 0)",
+          "oklch(0.836 0 0)",
+          "oklch(0.950 0 0)"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Azul Caneta",
+        "canonical": "oklch(0.5608 0.1782 260.27)",
+        "tonalRamp": [
+          "oklch(0.150 0.1782 260.27)",
+          "oklch(0.264 0.1782 260.27)",
+          "oklch(0.379 0.1782 260.27)",
+          "oklch(0.493 0.1782 260.27)",
+          "oklch(0.607 0.1782 260.27)",
+          "oklch(0.721 0.1782 260.27)",
+          "oklch(0.836 0.1782 260.27)",
+          "oklch(0.950 0.1782 260.27)"
+        ]
+      },
+      "primary-foreground": {
+        "role": "neutral",
+        "displayName": "Texto sobre Caneta",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.150 0 0)",
+          "oklch(0.264 0 0)",
+          "oklch(0.379 0 0)",
+          "oklch(0.493 0 0)",
+          "oklch(0.607 0 0)",
+          "oklch(0.721 0 0)",
+          "oklch(0.836 0 0)",
+          "oklch(0.950 0 0)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Área Suave",
+        "canonical": "oklch(0.9545 0.0046 258.32)",
+        "tonalRamp": [
+          "oklch(0.150 0.0046 258.32)",
+          "oklch(0.264 0.0046 258.32)",
+          "oklch(0.379 0.0046 258.32)",
+          "oklch(0.493 0.0046 258.32)",
+          "oklch(0.607 0.0046 258.32)",
+          "oklch(0.721 0.0046 258.32)",
+          "oklch(0.836 0.0046 258.32)",
+          "oklch(0.950 0.0046 258.32)"
+        ]
+      },
+      "muted-foreground": {
+        "role": "neutral",
+        "displayName": "Lápis",
+        "canonical": "oklch(0.4999 0.0188 254.01)",
+        "tonalRamp": [
+          "oklch(0.150 0.0188 254.01)",
+          "oklch(0.264 0.0188 254.01)",
+          "oklch(0.379 0.0188 254.01)",
+          "oklch(0.493 0.0188 254.01)",
+          "oklch(0.607 0.0188 254.01)",
+          "oklch(0.721 0.0188 254.01)",
+          "oklch(0.836 0.0188 254.01)",
+          "oklch(0.950 0.0188 254.01)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Pauta",
+        "canonical": "oklch(0.9142 0.0081 253.86)",
+        "tonalRamp": [
+          "oklch(0.150 0.0081 253.86)",
+          "oklch(0.264 0.0081 253.86)",
+          "oklch(0.379 0.0081 253.86)",
+          "oklch(0.493 0.0081 253.86)",
+          "oklch(0.607 0.0081 253.86)",
+          "oklch(0.721 0.0081 253.86)",
+          "oklch(0.836 0.0081 253.86)",
+          "oklch(0.950 0.0081 253.86)"
+        ]
+      },
+      "destructive": {
+        "role": "semantic",
+        "displayName": "Vermelho Atenção",
+        "canonical": "oklch(0.5858 0.1788 24.53)",
+        "tonalRamp": [
+          "oklch(0.150 0.1788 24.53)",
+          "oklch(0.264 0.1788 24.53)",
+          "oklch(0.379 0.1788 24.53)",
+          "oklch(0.493 0.1788 24.53)",
+          "oklch(0.607 0.1788 24.53)",
+          "oklch(0.721 0.1788 24.53)",
+          "oklch(0.836 0.1788 24.53)",
+          "oklch(0.950 0.1788 24.53)"
+        ]
+      },
+      "receita": {
+        "role": "semantic",
+        "displayName": "Verde Entrada",
+        "canonical": "oklch(0.5329 0.1132 158.99)",
+        "tonalRamp": [
+          "oklch(0.150 0.1132 158.99)",
+          "oklch(0.264 0.1132 158.99)",
+          "oklch(0.379 0.1132 158.99)",
+          "oklch(0.493 0.1132 158.99)",
+          "oklch(0.607 0.1132 158.99)",
+          "oklch(0.721 0.1132 158.99)",
+          "oklch(0.836 0.1132 158.99)",
+          "oklch(0.950 0.1132 158.99)"
+        ]
+      },
+      "despesa": {
+        "role": "semantic",
+        "displayName": "Vermelho Saída",
+        "canonical": "oklch(0.5858 0.1788 24.53)",
+        "tonalRamp": [
+          "oklch(0.150 0.1788 24.53)",
+          "oklch(0.264 0.1788 24.53)",
+          "oklch(0.379 0.1788 24.53)",
+          "oklch(0.493 0.1788 24.53)",
+          "oklch(0.607 0.1788 24.53)",
+          "oklch(0.721 0.1788 24.53)",
+          "oklch(0.836 0.1788 24.53)",
+          "oklch(0.950 0.1788 24.53)"
+        ]
+      },
+      "alerta": {
+        "role": "semantic",
+        "displayName": "Âmbar Lembrete",
+        "canonical": "oklch(0.5378 0.1053 70.76)",
+        "tonalRamp": [
+          "oklch(0.150 0.1053 70.76)",
+          "oklch(0.264 0.1053 70.76)",
+          "oklch(0.379 0.1053 70.76)",
+          "oklch(0.493 0.1053 70.76)",
+          "oklch(0.607 0.1053 70.76)",
+          "oklch(0.721 0.1053 70.76)",
+          "oklch(0.836 0.1053 70.76)",
+          "oklch(0.950 0.1053 70.76)"
+        ]
+      },
+      "alerta-fundo": {
+        "role": "semantic",
+        "displayName": "Fundo do Lembrete",
+        "canonical": "oklch(0.9609 0.0273 83.54)",
+        "tonalRamp": [
+          "oklch(0.150 0.0273 83.54)",
+          "oklch(0.264 0.0273 83.54)",
+          "oklch(0.379 0.0273 83.54)",
+          "oklch(0.493 0.0273 83.54)",
+          "oklch(0.607 0.0273 83.54)",
+          "oklch(0.721 0.0273 83.54)",
+          "oklch(0.836 0.0273 83.54)",
+          "oklch(0.950 0.0273 83.54)"
+        ]
+      },
+      "chart-1": {
+        "role": "chart",
+        "displayName": "Série 1 (azul)",
+        "canonical": "oklch(0.5608 0.1782 260.27)",
+        "tonalRamp": [
+          "oklch(0.150 0.1782 260.27)",
+          "oklch(0.264 0.1782 260.27)",
+          "oklch(0.379 0.1782 260.27)",
+          "oklch(0.493 0.1782 260.27)",
+          "oklch(0.607 0.1782 260.27)",
+          "oklch(0.721 0.1782 260.27)",
+          "oklch(0.836 0.1782 260.27)",
+          "oklch(0.950 0.1782 260.27)"
+        ]
+      },
+      "chart-2": {
+        "role": "chart",
+        "displayName": "Série 2 (verde-água)",
+        "canonical": "oklch(0.6551 0.1041 186.75)",
+        "tonalRamp": [
+          "oklch(0.150 0.1041 186.75)",
+          "oklch(0.264 0.1041 186.75)",
+          "oklch(0.379 0.1041 186.75)",
+          "oklch(0.493 0.1041 186.75)",
+          "oklch(0.607 0.1041 186.75)",
+          "oklch(0.721 0.1041 186.75)",
+          "oklch(0.836 0.1041 186.75)",
+          "oklch(0.950 0.1041 186.75)"
+        ]
+      },
+      "chart-3": {
+        "role": "chart",
+        "displayName": "Série 3 (violeta)",
+        "canonical": "oklch(0.6081 0.1658 285.59)",
+        "tonalRamp": [
+          "oklch(0.150 0.1658 285.59)",
+          "oklch(0.264 0.1658 285.59)",
+          "oklch(0.379 0.1658 285.59)",
+          "oklch(0.493 0.1658 285.59)",
+          "oklch(0.607 0.1658 285.59)",
+          "oklch(0.721 0.1658 285.59)",
+          "oklch(0.836 0.1658 285.59)",
+          "oklch(0.950 0.1658 285.59)"
+        ]
+      },
+      "chart-4": {
+        "role": "chart",
+        "displayName": "Série 4 (âmbar)",
+        "canonical": "oklch(0.6264 0.1248 70.45)",
+        "tonalRamp": [
+          "oklch(0.150 0.1248 70.45)",
+          "oklch(0.264 0.1248 70.45)",
+          "oklch(0.379 0.1248 70.45)",
+          "oklch(0.493 0.1248 70.45)",
+          "oklch(0.607 0.1248 70.45)",
+          "oklch(0.721 0.1248 70.45)",
+          "oklch(0.836 0.1248 70.45)",
+          "oklch(0.950 0.1248 70.45)"
+        ]
+      },
+      "chart-5": {
+        "role": "chart",
+        "displayName": "Série 5 (cinza)",
+        "canonical": "oklch(0.4999 0.0188 254.01)",
+        "tonalRamp": [
+          "oklch(0.150 0.0188 254.01)",
+          "oklch(0.264 0.0188 254.01)",
+          "oklch(0.379 0.0188 254.01)",
+          "oklch(0.493 0.0188 254.01)",
+          "oklch(0.607 0.0188 254.01)",
+          "oklch(0.721 0.0188 254.01)",
+          "oklch(0.836 0.0188 254.01)",
+          "oklch(0.950 0.0188 254.01)"
+        ]
+      },
+      "background-escuro": {
+        "role": "neutral",
+        "displayName": "Chumbo",
+        "canonical": "oklch(0.2293 0.009 255.6)",
+        "tonalRamp": [
+          "oklch(0.150 0.009 255.6)",
+          "oklch(0.264 0.009 255.6)",
+          "oklch(0.379 0.009 255.6)",
+          "oklch(0.493 0.009 255.6)",
+          "oklch(0.607 0.009 255.6)",
+          "oklch(0.721 0.009 255.6)",
+          "oklch(0.836 0.009 255.6)",
+          "oklch(0.950 0.009 255.6)"
+        ]
+      },
+      "foreground-escuro": {
+        "role": "neutral",
+        "displayName": "Tinta Clara",
+        "canonical": "oklch(0.9364 0.0046 258.33)",
+        "tonalRamp": [
+          "oklch(0.150 0.0046 258.33)",
+          "oklch(0.264 0.0046 258.33)",
+          "oklch(0.379 0.0046 258.33)",
+          "oklch(0.493 0.0046 258.33)",
+          "oklch(0.607 0.0046 258.33)",
+          "oklch(0.721 0.0046 258.33)",
+          "oklch(0.836 0.0046 258.33)",
+          "oklch(0.950 0.0046 258.33)"
+        ]
+      },
+      "card-escuro": {
+        "role": "neutral",
+        "displayName": "Folha Escura",
+        "canonical": "oklch(0.2667 0.011 254.03)",
+        "tonalRamp": [
+          "oklch(0.150 0.011 254.03)",
+          "oklch(0.264 0.011 254.03)",
+          "oklch(0.379 0.011 254.03)",
+          "oklch(0.493 0.011 254.03)",
+          "oklch(0.607 0.011 254.03)",
+          "oklch(0.721 0.011 254.03)",
+          "oklch(0.836 0.011 254.03)",
+          "oklch(0.950 0.011 254.03)"
+        ]
+      },
+      "primary-escuro": {
+        "role": "primary",
+        "displayName": "Azul Caneta (escuro)",
+        "canonical": "oklch(0.6892 0.1528 257.77)",
+        "tonalRamp": [
+          "oklch(0.150 0.1528 257.77)",
+          "oklch(0.264 0.1528 257.77)",
+          "oklch(0.379 0.1528 257.77)",
+          "oklch(0.493 0.1528 257.77)",
+          "oklch(0.607 0.1528 257.77)",
+          "oklch(0.721 0.1528 257.77)",
+          "oklch(0.836 0.1528 257.77)",
+          "oklch(0.950 0.1528 257.77)"
+        ]
+      },
+      "primary-foreground-escuro": {
+        "role": "neutral",
+        "displayName": "Texto sobre Caneta (escuro)",
+        "canonical": "oklch(0.1961 0.0376 260.5)",
+        "tonalRamp": [
+          "oklch(0.150 0.0376 260.5)",
+          "oklch(0.264 0.0376 260.5)",
+          "oklch(0.379 0.0376 260.5)",
+          "oklch(0.493 0.0376 260.5)",
+          "oklch(0.607 0.0376 260.5)",
+          "oklch(0.721 0.0376 260.5)",
+          "oklch(0.836 0.0376 260.5)",
+          "oklch(0.950 0.0376 260.5)"
+        ]
+      },
+      "muted-escuro": {
+        "role": "neutral",
+        "displayName": "Área Suave (escuro)",
+        "canonical": "oklch(0.3103 0.0114 248.19)",
+        "tonalRamp": [
+          "oklch(0.150 0.0114 248.19)",
+          "oklch(0.264 0.0114 248.19)",
+          "oklch(0.379 0.0114 248.19)",
+          "oklch(0.493 0.0114 248.19)",
+          "oklch(0.607 0.0114 248.19)",
+          "oklch(0.721 0.0114 248.19)",
+          "oklch(0.836 0.0114 248.19)",
+          "oklch(0.950 0.0114 248.19)"
+        ]
+      },
+      "muted-foreground-escuro": {
+        "role": "neutral",
+        "displayName": "Lápis (escuro)",
+        "canonical": "oklch(0.6596 0.0163 251.23)",
+        "tonalRamp": [
+          "oklch(0.150 0.0163 251.23)",
+          "oklch(0.264 0.0163 251.23)",
+          "oklch(0.379 0.0163 251.23)",
+          "oklch(0.493 0.0163 251.23)",
+          "oklch(0.607 0.0163 251.23)",
+          "oklch(0.721 0.0163 251.23)",
+          "oklch(0.836 0.0163 251.23)",
+          "oklch(0.950 0.0163 251.23)"
+        ]
+      },
+      "border-escuro": {
+        "role": "neutral",
+        "displayName": "Pauta (escuro)",
+        "canonical": "oklch(0.3451 0.0133 248.21)",
+        "tonalRamp": [
+          "oklch(0.150 0.0133 248.21)",
+          "oklch(0.264 0.0133 248.21)",
+          "oklch(0.379 0.0133 248.21)",
+          "oklch(0.493 0.0133 248.21)",
+          "oklch(0.607 0.0133 248.21)",
+          "oklch(0.721 0.0133 248.21)",
+          "oklch(0.836 0.0133 248.21)",
+          "oklch(0.950 0.0133 248.21)"
+        ]
+      },
+      "destructive-escuro": {
+        "role": "semantic",
+        "displayName": "Vermelho Atenção (escuro)",
+        "canonical": "oklch(0.6994 0.1572 21.96)",
+        "tonalRamp": [
+          "oklch(0.150 0.1572 21.96)",
+          "oklch(0.264 0.1572 21.96)",
+          "oklch(0.379 0.1572 21.96)",
+          "oklch(0.493 0.1572 21.96)",
+          "oklch(0.607 0.1572 21.96)",
+          "oklch(0.721 0.1572 21.96)",
+          "oklch(0.836 0.1572 21.96)",
+          "oklch(0.950 0.1572 21.96)"
+        ]
+      },
+      "receita-escuro": {
+        "role": "semantic",
+        "displayName": "Verde Entrada (escuro)",
+        "canonical": "oklch(0.735 0.1362 159.28)",
+        "tonalRamp": [
+          "oklch(0.150 0.1362 159.28)",
+          "oklch(0.264 0.1362 159.28)",
+          "oklch(0.379 0.1362 159.28)",
+          "oklch(0.493 0.1362 159.28)",
+          "oklch(0.607 0.1362 159.28)",
+          "oklch(0.721 0.1362 159.28)",
+          "oklch(0.836 0.1362 159.28)",
+          "oklch(0.950 0.1362 159.28)"
+        ]
+      },
+      "despesa-escuro": {
+        "role": "semantic",
+        "displayName": "Vermelho Saída (escuro)",
+        "canonical": "oklch(0.6994 0.1572 21.96)",
+        "tonalRamp": [
+          "oklch(0.150 0.1572 21.96)",
+          "oklch(0.264 0.1572 21.96)",
+          "oklch(0.379 0.1572 21.96)",
+          "oklch(0.493 0.1572 21.96)",
+          "oklch(0.607 0.1572 21.96)",
+          "oklch(0.721 0.1572 21.96)",
+          "oklch(0.836 0.1572 21.96)",
+          "oklch(0.950 0.1572 21.96)"
+        ]
+      },
+      "alerta-escuro": {
+        "role": "semantic",
+        "displayName": "Âmbar Lembrete (escuro)",
+        "canonical": "oklch(0.7962 0.1264 81.92)",
+        "tonalRamp": [
+          "oklch(0.150 0.1264 81.92)",
+          "oklch(0.264 0.1264 81.92)",
+          "oklch(0.379 0.1264 81.92)",
+          "oklch(0.493 0.1264 81.92)",
+          "oklch(0.607 0.1264 81.92)",
+          "oklch(0.721 0.1264 81.92)",
+          "oklch(0.836 0.1264 81.92)",
+          "oklch(0.950 0.1264 81.92)"
+        ]
+      },
+      "alerta-fundo-escuro": {
+        "role": "semantic",
+        "displayName": "Fundo do Lembrete (escuro)",
+        "canonical": "oklch(0.3154 0.0302 79.04)",
+        "tonalRamp": [
+          "oklch(0.150 0.0302 79.04)",
+          "oklch(0.264 0.0302 79.04)",
+          "oklch(0.379 0.0302 79.04)",
+          "oklch(0.493 0.0302 79.04)",
+          "oklch(0.607 0.0302 79.04)",
+          "oklch(0.721 0.0302 79.04)",
+          "oklch(0.836 0.0302 79.04)",
+          "oklch(0.950 0.0302 79.04)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Título",
+        "purpose": "Título de cartão e de seção."
+      },
+      "body": {
+        "displayName": "Corpo",
+        "purpose": "Texto corrido, descrições, itens de lista."
+      },
+      "label": {
+        "displayName": "Rótulo",
+        "purpose": "Botões e rótulos de campo."
+      },
+      "valor": {
+        "displayName": "Valor",
+        "purpose": "Todo valor em R$, com números tabulares."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "transicao-padrao",
+        "value": "all 150ms ease",
+        "purpose": "Mudanças de estado de botões e campos (transition-all do Tailwind)."
+      },
+      {
+        "name": "pressionar",
+        "value": "translateY(1px)",
+        "purpose": "Sensação tátil ao pressionar um botão."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "celular",
+        "value": "375px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "toque",
+        "value": "(pointer: coarse)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal da tela. Um por formulário.",
+      "html": "<button class=\"ds-btn-primary\">Entrar</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 10px;border-radius:10px;border:1px solid transparent;font-family:\"Geist Variable\",sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;outline:none;background:var(--primary);color:var(--primary-foreground);} .ds-btn-primary:hover{background:color-mix(in oklch,var(--primary) 80%,transparent);} .ds-btn-primary:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 50%,transparent);} .ds-btn-primary:active{transform:translateY(1px);}"
+    },
+    {
+      "name": "Botão contorno",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Ação alternativa, como \"Entrar com Google\".",
+      "html": "<button class=\"ds-btn-outline\">Entrar com Google</button>",
+      "css": ".ds-btn-outline{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 10px;border-radius:10px;border:1px solid transparent;font-family:\"Geist Variable\",sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;outline:none;background:var(--background);color:var(--foreground);border-color:var(--border);} .ds-btn-outline:hover{background:var(--muted);} .ds-btn-outline:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 50%,transparent);} .ds-btn-outline:active{transform:translateY(1px);}"
+    },
+    {
+      "name": "Botão discreto",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Ação de baixa ênfase no cabeçalho.",
+      "html": "<button class=\"ds-btn-ghost\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/></svg>Sair</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 10px;border-radius:10px;border:1px solid transparent;font-family:\"Geist Variable\",sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;outline:none;background:transparent;color:var(--foreground);} .ds-btn-ghost:hover{background:var(--muted);} .ds-btn-ghost:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 50%,transparent);} .ds-btn-ghost:active{transform:translateY(1px);}"
+    },
+    {
+      "name": "Botão excluir",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Excluir ou arquivar. Tinta vermelha sobre fundo leve, não um bloco sólido.",
+      "html": "<button class=\"ds-btn-destructive\">Excluir</button>",
+      "css": ".ds-btn-destructive{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 10px;border-radius:10px;border:1px solid transparent;font-family:\"Geist Variable\",sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;outline:none;background:color-mix(in oklch,var(--destructive) 10%,transparent);color:var(--destructive);} .ds-btn-destructive:hover{background:color-mix(in oklch,var(--destructive) 20%,transparent);} .ds-btn-destructive:focus-visible{border-color:color-mix(in oklch,var(--destructive) 40%,transparent);box-shadow:0 0 0 3px color-mix(in oklch,var(--destructive) 20%,transparent);}"
+    },
+    {
+      "name": "Campo de texto",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo com rótulo acima e erro abaixo (Field).",
+      "html": "<label class=\"ds-field\"><span class=\"ds-label\">E-mail</span><input class=\"ds-input\" type=\"email\" placeholder=\"voce@exemplo.com\"></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:8px;font-family:\"Geist Variable\",sans-serif;} .ds-label{font-size:14px;font-weight:500;color:var(--foreground);} .ds-input{height:32px;width:100%;padding:4px 10px;border-radius:10px;border:1px solid var(--input);background:transparent;color:var(--foreground);font:inherit;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s;} .ds-input::placeholder{color:var(--muted-foreground);} .ds-input:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 50%,transparent);}"
+    },
+    {
+      "name": "Cartão",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Folha sobre o papel: contorno fino, sem sombra.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-title\">Livre para gastar</div><div class=\"ds-card-desc\">Até 31 de outubro</div><div class=\"ds-card-valor\">R$ 820,00</div></div>",
+      "css": ".ds-card{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:14px;background:var(--card);color:var(--card-foreground);box-shadow:0 0 0 1px color-mix(in oklch,var(--foreground) 10%,transparent);font-family:\"Geist Variable\",sans-serif;font-size:14px;max-width:320px;} .ds-card-title{font-size:16px;font-weight:500;} .ds-card-desc{color:var(--muted-foreground);} .ds-card-valor{margin-top:8px;font-size:16px;font-weight:500;font-variant-numeric:tabular-nums;}"
+    },
+    {
+      "name": "Linha de lançamento",
+      "kind": "custom",
+      "description": "Valor com sinal e cor semântica, números tabulares; previsto em Lápis.",
+      "html": "<ul class=\"ds-lista\"><li><span>Salário</span><span class=\"ds-valor ds-receita\">+R$ 5.200,00</span></li><li><span>Mercado</span><span class=\"ds-valor ds-despesa\">−R$ 312,45</span></li><li class=\"ds-previsto\"><span>Aluguel (previsto)</span><span class=\"ds-valor\">−R$ 1.800,00</span></li></ul>",
+      "css": ".ds-lista{list-style:none;margin:0;padding:0;font-family:\"Geist Variable\",sans-serif;font-size:14px;color:var(--foreground);max-width:320px;} .ds-lista li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);} .ds-valor{font-weight:500;font-variant-numeric:tabular-nums;} .ds-receita{color:var(--receita);} .ds-despesa{color:var(--despesa);} .ds-previsto{color:var(--muted-foreground);}"
+    },
+    {
+      "name": "Aviso de atraso",
+      "kind": "chip",
+      "description": "Âmbar Lembrete para previsto atrasado ou orçamento perto do limite.",
+      "html": "<span class=\"ds-alerta\">Atrasado</span>",
+      "css": ".ds-alerta{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;background:var(--alerta-fundo);color:var(--alerta);font-family:\"Geist Variable\",sans-serif;font-size:12px;font-weight:500;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "O Caderno da Casa",
+    "overview": "O app é o caderno de contas da casa, só que bem organizado: calmo, limpo, familiar e sempre em ordem. A página é papel neutro e frio, a tinta é um quase-preto, e a única cor \"de caneta\" é o azul, usado para marcar o que se pode fazer agora. Verde e vermelho aparecem só nos números, como quem anota entradas e saídas na margem. Nada decora: o que chama atenção é o valor, a data e a previsão.\n\nA densidade é a de um caderno bem preenchido. Há bastante informação por tela, organizada por alinhamento, números tabulares e camadas de tom, nunca por caixas coloridas. As camadas se separam como folhas sobre a mesa (fundo → cartão → área suave) e por bordas finas, sem sombras. Os componentes são firmes e táteis: cada ação deve parecer um botão de verdade sob o polegar, porque a maior parte dos lançamentos acontece no celular, na hora do gasto.\n\nOs modos claro e escuro espelham um ao outro: o chumbo que é fundo no escuro é a tinta no claro. Toda tela nasce nos dois modos.",
+    "keyCharacteristics": [
+      "Neutros frios (cinza chumbo levemente azulado) e um único acento azul.",
+      "Texto em quase-preto (`foreground`) sobre fundo claro.",
+      "Cor carrega significado e nunca decora.",
+      "Plano, sem sombras: profundidade só por tom e borda fina.",
+      "Uma única família tipográfica (Geist) com números tabulares em todo valor.",
+      "Mobile first (375px) e a mesma linguagem no computador."
+    ],
+    "rules": [
+      {
+        "name": "The Caneta Rule",
+        "section": "colors",
+        "body": "O azul só aparece onde há uma ação, uma seleção ou um foco. Se nada ali é clicável nem selecionado, não é azul."
+      },
+      {
+        "name": "The Margem Rule",
+        "section": "colors",
+        "body": "Verde e vermelho só pintam números. Nunca fundos, ícones decorativos ou títulos. E nunca sozinhos: todo valor mostra também o sinal (`+`/`−`)."
+      },
+      {
+        "name": "The Só Tokens Rule",
+        "section": "colors",
+        "body": "Componentes usam apenas as classes do tema (`bg-card`, `text-muted-foreground`, `text-receita`...). Hex, `rgb()` ou cores da paleta do Tailwind soltos são proibidos. Cor nova vira token, definido nos dois modos."
+      },
+      {
+        "name": "The Coluna Rule",
+        "section": "typography",
+        "body": "Todo valor em dinheiro usa números tabulares (`tabular-nums`) e é formatado por `formatarReais`. Dígitos de valores diferentes sempre se alinham."
+      },
+      {
+        "name": "The Campo 16 Rule",
+        "section": "typography",
+        "body": "Campos de texto usam 16px no celular (`text-base`) e 14px a partir de `md`, para o iOS não dar zoom ao focar."
+      },
+      {
+        "name": "The Sem Emoji Rule",
+        "section": "components",
+        "body": "Emojis nunca aparecem na interface: nem em menus, títulos, toasts, telas vazias, categorias ou textos. Onde caberia um emoji, entra um ícone do lucide ou nada."
+      },
+      {
+        "name": "The Folha Rule",
+        "section": "elevation",
+        "body": "Nada flutua. Para separar uma camada, mude o tom ou use uma borda de 1px. Sombras são proibidas, inclusive em hover."
+      }
+    ],
+    "dos": [
+      "Do usar só tokens do tema (`bg-card`, `text-muted-foreground`, `text-receita`) e criar token novo nos dois modos quando faltar cor.",
+      "Do mostrar o sinal em todo valor e usar `tabular-nums` com `formatarReais`.",
+      "Do indicar o previsto com `text-muted-foreground` e, em gráficos, com linha tracejada ou opacidade reduzida.",
+      "Do testar cada tela em 375px e nos dois modos.",
+      "Do separar camadas por tom (`background` → `card` → `muted`) e bordas de 1px.",
+      "Do manter alvos de toque de pelo menos 44px em telas de toque. O `src/index.css` já faz isso para todo botão, campo e switch do shadcn sob `@media (pointer: coarse)`. Controle próprio (fora do shadcn) precisa seguir a mesma regra.",
+      "Do usar ícones do `lucide-react` para sinalizar itens de menu, tipos de conta e tipos de lançamento, sempre o mesmo ícone por conceito (tabela em Components → Ícones)."
+    ],
+    "donts": [
+      "Don't usar emojis em nenhum lugar da interface. Use um ícone do lucide.",
+      "Don't adicionar outra biblioteca de ícones nem colar SVG de outra fonte.",
+      "Don't usar sombras (`shadow-*`) em nenhum elemento.",
+      "Don't usar verde ou vermelho fora de valores, nem depender só da cor para dizer se um valor entra ou sai.",
+      "Don't usar azul em algo que não seja ação, seleção ou foco.",
+      "Don't escrever hex, `rgb()` ou cores da paleta do Tailwind (`text-green-600`) num componente.",
+      "Don't editar `components/ui/` à mão, a não ser para ajustar o tema.",
+      "Don't usar `<input type=\"number\">` para dinheiro."
+    ]
+  }
+}
