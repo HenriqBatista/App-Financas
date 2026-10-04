@@ -18,6 +18,9 @@ src/
   jobs/               tarefas agendadas (ex.: gerar-recorrencias.ts)
 ```
 
+Módulos disponíveis: `usuarios` (`GET /eu`) e `contas` (`GET/POST /contas`, `GET/PATCH/DELETE /contas/:id`).
+Contas são arquivadas por `DELETE`; use `?incluirArquivadas=true` para incluí-las na listagem.
+
 ## Camadas (sempre nesta direção: rotas → serviço → repositório)
 
 - **rotas**: recebe a requisição, valida com `zValidator` usando o schema de
