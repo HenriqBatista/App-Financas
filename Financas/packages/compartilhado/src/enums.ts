@@ -15,7 +15,7 @@ export const SITUACOES_FATURA = ['aberta', 'fechada', 'paga'] as const;
 export const SITUACOES_SIMULACAO = ['rascunho', 'confirmada', 'descartada'] as const;
 export const FREQUENCIAS_RECORRENCIA = ['diaria', 'semanal', 'mensal', 'anual'] as const;
 
-export const tipoContaSchema = z.enum(TIPOS_CONTA);
+export const tipoContaSchema = z.enum(TIPOS_CONTA, { error: 'Tipo de conta inválido.' });
 export const naturezaCategoriaSchema = z.enum(NATUREZAS_CATEGORIA);
 export const tipoLancamentoSchema = z.enum(TIPOS_LANCAMENTO);
 export const situacaoLancamentoSchema = z.enum(SITUACOES_LANCAMENTO);
