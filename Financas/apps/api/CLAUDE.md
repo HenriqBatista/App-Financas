@@ -18,6 +18,9 @@ src/
   jobs/               tarefas agendadas (ex.: gerar-recorrencias.ts)
 ```
 
+Módulos disponíveis: `usuarios` (`GET /eu`) e `contas` (`GET/POST /contas`, `GET/PATCH/DELETE /contas/:id`).
+Contas são arquivadas por `DELETE`; use `?incluirArquivadas=true` para incluí-las na listagem.
+
 ## Camadas (sempre nesta direção: rotas → serviço → repositório)
 
 - **rotas**: recebe a requisição, valida com `zValidator` usando o schema de
@@ -70,3 +73,6 @@ parcelas de uma compra, confirmar uma simulação) rodam **dentro de `db.transac
 
 - Vitest. Serviços com regra de negócio têm teste. Testes que tocam o banco usam um banco de
   teste separado (`DATABASE_URL_TESTE`) e limpam os dados entre os testes.
+- O banco local de teste é `financas_teste`: crie-o com `docker compose exec postgres psql -U financas -c "create database financas_teste"`.
+- Em `test/`, use `limparBanco()` antes de cada teste; `criarCasa()` cria a casa e `criarUsuarioLogado(app, { casaId })` retorna `usuarioId` e `cookie` reais.
+- `requisicao(app, cookie)` fornece `get`, `post`, `patch` e `delete` para chamar rotas autenticadas.

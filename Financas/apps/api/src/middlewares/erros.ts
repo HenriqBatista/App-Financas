@@ -19,6 +19,13 @@ export class ErroNegocio extends Error {
   }
 }
 
+export class NaoEncontradoError extends ErroNegocio {
+  constructor(mensagem = 'Recurso não encontrado.') {
+    super('NAO_ENCONTRADO', mensagem, 404);
+    this.name = 'NaoEncontradoError';
+  }
+}
+
 export function responderErro(
   c: Context,
   status: ContentfulStatusCode,

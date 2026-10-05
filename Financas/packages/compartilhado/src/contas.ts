@@ -1,0 +1,59 @@
+import { z } from 'zod';
+import { centavosSchema, idSchema } from './comuns';
+import { tipoContaSchema } from './enums';
+
+const diasDoCartao = (
+  dados: { tipo?: string; diaFechamento?: number | null; diaVencimento?: number | null },
+  contexto: z.RefinementCtx,
+) => {
+  if (dados.tipo !== 'cartao_credito') return;
+  if (dados.diaFechamento == null) {
+    contexto.addIssue({ code: 'custom', path: ['diaFechamento'], message: 'Informe o dia de fechamento do cartão.' });
+  }
+  if (dados.diaVencimento == null) {
+    contexto.addIssue({ code: 'custom', path: ['diaVencimento'], message: 'Informe o dia de vencimento do cartão.' });
+  }
+};
+
+const camposContaSchema = z.object({
+  nome: z.string({ error: 'Informe o nome da conta.' }).trim().min(1, { error: 'Informe o nome da conta.' }),
+  tipo: tipoContaSchema,
+  saldoInicialCentavos: centavosSchema.default(0),
+  disponivelParaGastar: z.boolean({ error: 'Informe se a conta está disponível para gastar.' }).default(true),
+  donoId: idSchema.nullable().optional(),
+  diaFechamento: z
+    .int({ error: 'O dia de fechamento deve ser um número inteiro.' })
+    .min(1, { error: 'O dia de fechamento deve estar entre 1 e 31.' })
+    .max(31, { error: 'O dia de fechamento deve estar entre 1 e 31.' })
+    .nullable()
+    .optional(),
+  diaVencimento: z
+    .int({ error: 'O dia de vencimento deve ser um número inteiro.' })
+    .min(1, { error: 'O dia de vencimento deve estar entre 1 e 31.' })
+    .max(31, { error: 'O dia de vencimento deve estar entre 1 e 31.' })
+    .nullable()
+    .optional(),
+  limiteCentavos: centavosSchema.min(0, { error: 'O limite deve ser maior ou igual a zero.' }).nullable().optional(),
+  contaPagamentoPadraoId: idSchema.nullable().optional(),
+  rendimentoMensalEstimadoBp: z
+    .int({ error: 'O rendimento mensal estimado deve ser um número inteiro.' })
+    .nullable()
+    .optional(),
+  ordem: z.int({ error: 'A ordem deve ser um número inteiro.' }).default(0),
+});
+
+export const criarContaSchema = camposContaSchema.superRefine(diasDoCartao);
+export const editarContaSchema = camposContaSchema.partial();
+
+export const listarContasQuerySchema = z.object({
+  incluirArquivadas: z
+    .enum(['true', 'false'], { error: 'Use true ou false para incluir contas arquivadas.' })
+    .optional()
+    .transform((valor) => valor === 'true'),
+});
+
+export const contaIdParamsSchema = z.object({ id: idSchema });
+
+export type CriarConta = z.infer<typeof criarContaSchema>;
+export type EditarConta = z.infer<typeof editarContaSchema>;
+export type ListarContasQuery = z.infer<typeof listarContasQuerySchema>;
