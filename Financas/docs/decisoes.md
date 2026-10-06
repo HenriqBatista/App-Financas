@@ -79,3 +79,19 @@ casa, troque isso por convite ou lista de e-mails permitidos.
 `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` são opcionais no `env.ts`. Sem eles, a API sobe
 normalmente e só o login com e-mail e senha funciona. Quem não precisa testar o Google não
 precisa criar credenciais.
+
+## 2026-10-06 — Deploy gratuito
+
+### Neon + Render + Vercel
+Ambiente publicado de teste em plano gratuito: banco no Neon, API no Render (Node normal, sem
+adaptar o Hono para serverless) e front na Vercel. Passo a passo em `docs/deploy.md`.
+
+### A Vercel faz o papel do proxy do Vite
+O front continua chamando `/api/...` na mesma origem; os *rewrites* de `apps/web/vercel.json`
+repassam para a API. Assim o cookie de sessão é do domínio do front, sem CORS nem cookie de
+terceiros. Por isso a Vercel (e não o Cloudflare Pages, que não faz proxy para domínio externo).
+
+### Login responde também em `/api/auth/*`
+O Better Auth usa o caminho do `BETTER_AUTH_URL` como prefixo das rotas. Em produção esse
+endereço é o do front (`https://<front>/api/auth`), para o retorno do Google cair no domínio do
+front. A Vercel repassa `/api/auth/*` sem tirar o prefixo, e a API aceita os dois caminhos.
