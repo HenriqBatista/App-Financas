@@ -59,7 +59,7 @@ parcelas de uma compra, confirmar uma simulação) rodam **dentro de `db.transac
   Essa é a única exceção aceita aos nomes em português. A tabela `usuarios` guarda o perfil e o
   `casa_id`, e usa o **mesmo id** do `user` do Better Auth.
 - O middleware `autenticacao.ts` valida a sessão e coloca `usuarioId` e `casaId` no contexto do
-  Hono. Toda rota fora de `/auth/*` e `/saude` passa por ele.
+  Hono. Toda rota fora de `/auth/*` (e `/api/auth/*`, usado em produção) e `/saude` passa por ele.
 
 ## Drizzle
 

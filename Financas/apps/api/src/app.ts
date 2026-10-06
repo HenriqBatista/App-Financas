@@ -16,7 +16,8 @@ const rotasProtegidas = new Hono<AmbienteApp>()
 export const app = new Hono<AmbienteApp>()
   .use(logger())
   .get('/saude', (c) => c.json({ ok: true }))
-  .on(['GET', 'POST'], '/auth/*', (c) => auth.handler(c.req.raw))
+  // `/api/auth/*`: em produção o front repassa o login sem tirar o prefixo. Ver docs/deploy.md.
+  .on(['GET', 'POST'], ['/auth/*', '/api/auth/*'], (c) => auth.handler(c.req.raw))
   .route('/', rotasProtegidas)
   .onError(tratarErro)
   .notFound(rotaNaoEncontrada);

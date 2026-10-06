@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/api/auth/:caminho*", "destination": "https://SUA-API.onrender.com/api/auth/:caminho*" },
+    { "source": "/api/:caminho*", "destination": "https://SUA-API.onrender.com/:caminho*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
