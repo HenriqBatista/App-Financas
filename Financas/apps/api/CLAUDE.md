@@ -18,8 +18,11 @@ src/
   jobs/               tarefas agendadas (ex.: gerar-recorrencias.ts)
 ```
 
-Módulos disponíveis: `usuarios` (`GET /eu`) e `contas` (`GET/POST /contas`, `GET/PATCH/DELETE /contas/:id`).
-Contas são arquivadas por `DELETE`; use `?incluirArquivadas=true` para incluí-las na listagem.
+Módulos disponíveis: `usuarios` (`GET /eu`), `contas` (`GET/POST /contas`, `GET/PATCH/DELETE /contas/:id`) e
+`categorias` (`GET/POST /categorias`, `GET/PATCH/DELETE /categorias/:id`).
+Contas e categorias são arquivadas por `DELETE`; use `?incluirArquivadas=true` para incluí-las na listagem.
+A listagem de categorias vem em árvore (principais com subcategorias); a subcategoria precisa ter a mesma
+natureza da mãe e só existem dois níveis.
 
 ## Camadas (sempre nesta direção: rotas → serviço → repositório)
 
