@@ -28,8 +28,8 @@ async function semear() {
     .returning();
   if (!casa) throw new Error('Falha ao criar a casa.');
 
-  await criarLogin('Henrique', 'henrique@exemplo.com');
-  await criarLogin('Esposa', 'esposa@exemplo.com');
+  await criarLogin('Henrique', 'henriq@exemplo.com');
+  await criarLogin('Larissa', 'larissa.botelho@proton.me');
 
   const [corrente] = await db
     .insert(contas)
@@ -92,7 +92,7 @@ async function semear() {
       .values(subcategorias.map((sub) => ({ casaId: casa.id, categoriaPaiId: mae.id, nome: sub, natureza })));
   }
 
-  console.log('Seed concluído. Logins: henrique@exemplo.com e esposa@exemplo.com, senha:', SENHA_EXEMPLO);
+  console.log('Seed concluído. Logins: henriq@exemplo.com e larissa.botelho@proton.me, senha:', SENHA_EXEMPLO);
 }
 
 try {
