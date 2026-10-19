@@ -1,0 +1,31 @@
+import type { EntradaCriarCasa } from '@financas/compartilhado';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { chavesAutenticacao } from '@/features/autenticacao/api';
+import { api, ErroApi } from '@/lib/api';
+
+/** O login existe, mas ainda não está ligado a nenhuma casa (`403 SEM_CASA` da API). */
+export function estaSemCasa(erro: unknown): boolean {
+  return erro instanceof ErroApi && erro.codigo === 'SEM_CASA';
+}
+
+/**
+ * Cria a casa e liga a ela quem está logado. A rota `POST /casas` ainda não existe na API:
+ * até lá, o envio cai no erro da API e nada é gravado.
+ */
+export function useCriarCasa() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (entrada: EntradaCriarCasa) => {
+      try {
+        await api.post<void>('/casas', entrada);
+      } catch (erro) {
+        if (erro instanceof ErroApi && erro.status === 404) {
+          throw new Error('O cadastro de casa ainda não está disponível na API.');
+        }
+        throw erro;
+      }
+    },
+    // O perfil passa a trazer a casa nova, e o cabeçalho mostra o nome dela.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: chavesAutenticacao.perfil }),
+  });
+}

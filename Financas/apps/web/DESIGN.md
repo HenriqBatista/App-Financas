@@ -265,9 +265,22 @@ Firmes e diretos. Cada botão é uma ação clara, nunca enfeite.
   do React Hook Form. Dinheiro sempre em `<CampoDinheiro>`, data em `<CampoData>`.
 
 ### Navigation
-Um cabeçalho simples, com o nome do app à esquerda (600) e, à direita, o `AlternarTema` (sol,
-switch e lua, em `muted-foreground`) e o botão ghost "Sair". Há uma borda inferior fina. Ainda
-não existe navegação entre telas. Ela vai surgir com contas, lançamentos e dashboards.
+- **Cabeçalho:** fixo no topo (`sticky`), sobre `background`, com borda inferior fina. À
+  esquerda ficam o botão de menu (ghost, ícone `Menu`, `aria-label="Abrir menu"`) e a **tag da
+  casa**. À direita fica o `AlternarTema` (sol, switch e lua, em `muted-foreground`).
+- **Tag da casa:** ícone `House` em `muted-foreground` e o nome da casa (500), sobre `muted`, com
+  borda de 1px, 28px de altura e cantos de 8px. Nome longo é cortado com reticências. Sem casa,
+  a tag não aparece.
+- **Menu lateral:** gaveta à esquerda (`Sheet` do shadcn), igual no celular e no computador, com
+  288px de largura (no máximo 85% da tela), fundo `card` e sem sombra. No topo fica o nome do app
+  (600) com o botão de fechar. As telas ficam em grupos ("Dia a dia", "Planejamento",
+  "Análise", "Cadastros"), com o título do grupo em `muted-foreground` e 12px. Cada item tem
+  ícone de 20px e rótulo, com 40px de altura (44px no toque). O item da tela atual fica em
+  `primary` sobre `muted` (seleção). Tela que ainda não existe aparece em `muted-foreground`,
+  sem clique, com o selo "Em breve" (borda de 1px). No rodapé ficam o nome e o e-mail de quem
+  está logado e o botão ghost "Sair".
+- A lista de telas fica em `src/features/navegacao/itens-menu.ts`. Ao implementar uma tela,
+  preencha a rota do item.
 
 ### Ícones
 Ícones de traço fino, na mesma tinta do texto ao lado, como os desenhos de um caderno.
@@ -295,6 +308,7 @@ telas vazias, categorias ou textos. Onde caberia um emoji, entra um ícone do lu
 | Receita | `ArrowDownLeft` |
 | Despesa | `ArrowUpRight` |
 | Transferência | `ArrowLeftRight` |
+| Contas (lista) | `WalletCards` |
 | Conta corrente | `Landmark` |
 | Caixinha / poupança | `PiggyBank` |
 | Dinheiro | `Wallet` |
@@ -309,6 +323,8 @@ telas vazias, categorias ou textos. Onde caberia um emoji, entra um ícone do lu
 | Fechamento do mês | `CalendarCheck` |
 | Atrasado | `CircleAlert` |
 | Simulação | `FlaskConical` |
+| Importar CSV | `FileUp` |
+| Menu lateral | `Menu` |
 | Configurações | `Settings` |
 
 Conceito novo sem ícone na tabela: escolha um no [lucide.dev/icons](https://lucide.dev/icons)
