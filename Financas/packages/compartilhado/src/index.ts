@@ -1,4 +1,5 @@
 export * from './autenticacao';
+export * from './casas';
 export * from './categorias';
 export * from './comuns';
 export * from './contas';
