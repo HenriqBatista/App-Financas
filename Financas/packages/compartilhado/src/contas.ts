@@ -54,6 +54,28 @@ export const listarContasQuerySchema = z.object({
 
 export const contaIdParamsSchema = z.object({ id: idSchema });
 
+/** Resposta de `GET /contas` e `GET /contas/:id`. Momentos (`arquivadoEm`, `criadoEm`) vêm como texto ISO. */
+export const contaSchema = z.object({
+  id: idSchema,
+  casaId: idSchema,
+  nome: z.string(),
+  tipo: tipoContaSchema,
+  saldoInicialCentavos: centavosSchema,
+  disponivelParaGastar: z.boolean(),
+  donoId: idSchema.nullable(),
+  diaFechamento: z.int().nullable(),
+  diaVencimento: z.int().nullable(),
+  limiteCentavos: centavosSchema.nullable(),
+  contaPagamentoPadraoId: idSchema.nullable(),
+  rendimentoMensalEstimadoBp: z.int().nullable(),
+  ordem: z.int(),
+  arquivadoEm: z.string().nullable(),
+  criadoEm: z.string(),
+});
+
 export type CriarConta = z.infer<typeof criarContaSchema>;
+/** Corpo de `POST /contas` antes dos valores padrão (é também o que o formulário guarda). */
+export type EntradaCriarConta = z.input<typeof criarContaSchema>;
 export type EditarConta = z.infer<typeof editarContaSchema>;
 export type ListarContasQuery = z.infer<typeof listarContasQuerySchema>;
+export type Conta = z.infer<typeof contaSchema>;

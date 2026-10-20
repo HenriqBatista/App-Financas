@@ -12,6 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AutenticadoRouteImport } from './routes/_autenticado'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AutenticadoIndexRouteImport } from './routes/_autenticado/index'
+import { Route as AutenticadoContasIndexRouteImport } from './routes/_autenticado/contas/index'
+import { Route as AutenticadoContasIdRouteImport } from './routes/_autenticado/contas/$id'
+import { Route as AutenticadoContasNovaRouteImport } from './routes/_autenticado/contas/nova'
 
 const AutenticadoRoute = AutenticadoRouteImport.update({
   id: '/_autenticado',
@@ -27,27 +30,58 @@ const AutenticadoIndexRoute = AutenticadoIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AutenticadoRoute,
 } as any)
+const AutenticadoContasIndexRoute = AutenticadoContasIndexRouteImport.update({
+  id: '/contas/',
+  path: '/contas/',
+  getParentRoute: () => AutenticadoRoute,
+} as any)
+const AutenticadoContasIdRoute = AutenticadoContasIdRouteImport.update({
+  id: '/contas/$id',
+  path: '/contas/$id',
+  getParentRoute: () => AutenticadoRoute,
+} as any)
+const AutenticadoContasNovaRoute = AutenticadoContasNovaRouteImport.update({
+  id: '/contas/nova',
+  path: '/contas/nova',
+  getParentRoute: () => AutenticadoRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AutenticadoIndexRoute
   '/login': typeof LoginRoute
+  '/contas/$id': typeof AutenticadoContasIdRoute
+  '/contas/nova': typeof AutenticadoContasNovaRoute
+  '/contas/': typeof AutenticadoContasIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/': typeof AutenticadoIndexRoute
+  '/contas/$id': typeof AutenticadoContasIdRoute
+  '/contas/nova': typeof AutenticadoContasNovaRoute
+  '/contas': typeof AutenticadoContasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_autenticado': typeof AutenticadoRouteWithChildren
   '/login': typeof LoginRoute
   '/_autenticado/': typeof AutenticadoIndexRoute
+  '/_autenticado/contas/$id': typeof AutenticadoContasIdRoute
+  '/_autenticado/contas/nova': typeof AutenticadoContasNovaRoute
+  '/_autenticado/contas/': typeof AutenticadoContasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login'
+  fullPaths: '/' | '/login' | '/contas/$id' | '/contas/nova' | '/contas/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/'
-  id: '__root__' | '/_autenticado' | '/login' | '/_autenticado/'
+  to: '/login' | '/' | '/contas/$id' | '/contas/nova' | '/contas'
+  id:
+    | '__root__'
+    | '/_autenticado'
+    | '/login'
+    | '/_autenticado/'
+    | '/_autenticado/contas/$id'
+    | '/_autenticado/contas/nova'
+    | '/_autenticado/contas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -78,15 +112,42 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AutenticadoIndexRouteImport
       parentRoute: typeof AutenticadoRoute
     }
+    '/_autenticado/contas/': {
+      id: '/_autenticado/contas/'
+      path: '/contas'
+      fullPath: '/contas/'
+      preLoaderRoute: typeof AutenticadoContasIndexRouteImport
+      parentRoute: typeof AutenticadoRoute
+    }
+    '/_autenticado/contas/$id': {
+      id: '/_autenticado/contas/$id'
+      path: '/contas/$id'
+      fullPath: '/contas/$id'
+      preLoaderRoute: typeof AutenticadoContasIdRouteImport
+      parentRoute: typeof AutenticadoRoute
+    }
+    '/_autenticado/contas/nova': {
+      id: '/_autenticado/contas/nova'
+      path: '/contas/nova'
+      fullPath: '/contas/nova'
+      preLoaderRoute: typeof AutenticadoContasNovaRouteImport
+      parentRoute: typeof AutenticadoRoute
+    }
   }
 }
 
 interface AutenticadoRouteChildren {
   AutenticadoIndexRoute: typeof AutenticadoIndexRoute
+  AutenticadoContasIdRoute: typeof AutenticadoContasIdRoute
+  AutenticadoContasNovaRoute: typeof AutenticadoContasNovaRoute
+  AutenticadoContasIndexRoute: typeof AutenticadoContasIndexRoute
 }
 
 const AutenticadoRouteChildren: AutenticadoRouteChildren = {
   AutenticadoIndexRoute: AutenticadoIndexRoute,
+  AutenticadoContasIdRoute: AutenticadoContasIdRoute,
+  AutenticadoContasNovaRoute: AutenticadoContasNovaRoute,
+  AutenticadoContasIndexRoute: AutenticadoContasIndexRoute,
 }
 
 const AutenticadoRouteWithChildren = AutenticadoRoute._addFileChildren(

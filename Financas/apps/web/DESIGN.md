@@ -326,6 +326,10 @@ telas vazias, categorias ou textos. Onde caberia um emoji, entra um ícone do lu
 | Importar CSV | `FileUp` |
 | Menu lateral | `Menu` |
 | Configurações | `Settings` |
+| Arquivar | `Archive` |
+| Salvar | `Save` |
+| Voltar | `ArrowLeft` |
+| Inverter o sinal do valor | `Diff` |
 
 Conceito novo sem ícone na tabela: escolha um no [lucide.dev/icons](https://lucide.dev/icons)
 e acrescente a linha aqui no mesmo PR.
