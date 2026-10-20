@@ -154,7 +154,8 @@
  */
 @media (pointer: coarse) {
   [data-slot="button"],
-  [data-slot="input"] {
+  [data-slot="input"],
+  [data-slot="select-trigger"] {
     min-height: 44px;
   }
 
@@ -163,6 +164,10 @@
   }
 
   /* O switch já tem uma área de toque invisível (::after); aqui ela chega a 44px de altura. */
+  [data-slot="select-item"] {
+    min-height: 44px;
+  }
+
   [data-slot="switch"]::after {
     inset-block: calc((44px - 100%) / -2);
   }

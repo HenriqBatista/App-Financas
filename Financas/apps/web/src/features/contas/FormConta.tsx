@@ -1,0 +1,381 @@
+import {
+  type CriarConta,
+  criarContaSchema,
+  type EntradaCriarConta,
+  TIPOS_CONTA,
+  type TipoConta,
+} from '@financas/compartilhado';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { SaveIcon } from 'lucide-react';
+import { Controller, type UseFormReturn, useForm, useWatch } from 'react-hook-form';
+import { toast } from 'sonner';
+import { CampoDinheiro } from '@/components/CampoDinheiro';
+import { Button } from '@/components/ui/button';
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { ErroApi } from '@/lib/api';
+import { useContas } from './api';
+import { infoTiposConta } from './tipos-conta';
+
+/** O Select do Radix não aceita item com valor vazio. */
+const SEM_CONTA_PAGAMENTO = 'nenhuma';
+
+const camposDoCartao = ['diaFechamento', 'diaVencimento', 'limiteCentavos', 'contaPagamentoPadraoId'] as const;
+const camposDoFormulario = [
+  'nome',
+  'tipo',
+  'saldoInicialCentavos',
+  'disponivelParaGastar',
+  ...camposDoCartao,
+] as const satisfies readonly (keyof EntradaCriarConta)[];
+
+export const valoresContaNova: EntradaCriarConta = {
+  nome: '',
+  tipo: 'corrente',
+  saldoInicialCentavos: 0,
+  disponivelParaGastar: true,
+  diaFechamento: null,
+  diaVencimento: null,
+  limiteCentavos: null,
+  contaPagamentoPadraoId: null,
+};
+
+/** Só os campos que esta tela edita: `ordem`, `donoId` e rendimento ficam como estão na conta. */
+function montarEnvio(dados: CriarConta) {
+  const ehCartao = dados.tipo === 'cartao_credito';
+  return {
+    nome: dados.nome,
+    tipo: dados.tipo,
+    saldoInicialCentavos: dados.saldoInicialCentavos,
+    disponivelParaGastar: dados.disponivelParaGastar,
+    diaFechamento: ehCartao ? (dados.diaFechamento ?? null) : null,
+    diaVencimento: ehCartao ? (dados.diaVencimento ?? null) : null,
+    limiteCentavos: ehCartao ? (dados.limiteCentavos ?? null) : null,
+    contaPagamentoPadraoId: ehCartao ? (dados.contaPagamentoPadraoId ?? null) : null,
+  };
+}
+
+export type EnvioConta = ReturnType<typeof montarEnvio>;
+
+interface PropsFormConta {
+  valoresIniciais: EntradaCriarConta;
+  aoEnviar: (envio: EnvioConta) => Promise<unknown>;
+  enviando: boolean;
+  rotuloEnviar: string;
+  /** Na edição: a conta não pode ser a própria conta de pagamento, e o tipo fica travado. */
+  contaId?: string;
+}
+
+/** Formulário de criar e editar conta. Os campos do cartão só aparecem para `cartao_credito`. */
+export function FormConta({ valoresIniciais, aoEnviar, enviando, rotuloEnviar, contaId }: PropsFormConta) {
+  const form = useForm<EntradaCriarConta, unknown, CriarConta>({
+    resolver: zodResolver(criarContaSchema),
+    defaultValues: valoresIniciais,
+  });
+  const tipo = useWatch({ control: form.control, name: 'tipo' });
+  const ehCartao = tipo === 'cartao_credito';
+  const editando = contaId !== undefined;
+
+  const enviar = form.handleSubmit(async (dados) => {
+    try {
+      await aoEnviar(montarEnvio(dados));
+    } catch (erro) {
+      marcarErrosDosCampos(erro);
+      toast.error(erro instanceof Error ? erro.message : 'Não foi possível salvar a conta.');
+    }
+  });
+
+  /** A API devolve `detalhes.campos` no erro VALIDACAO: cada mensagem vai para o seu campo. */
+  function marcarErrosDosCampos(erro: unknown) {
+    if (!(erro instanceof ErroApi) || erro.codigo !== 'VALIDACAO') return;
+    const campos = erro.detalhes?.campos;
+    if (typeof campos !== 'object' || campos === null) return;
+    for (const nome of camposDoFormulario) {
+      const mensagens: unknown = (campos as Record<string, unknown>)[nome];
+      if (Array.isArray(mensagens) && typeof mensagens[0] === 'string') {
+        form.setError(nome, { type: 'server', message: mensagens[0] });
+      }
+    }
+  }
+
+  function aoMudarTipo(novoTipo: TipoConta) {
+    form.setValue('tipo', novoTipo, { shouldDirty: true });
+    // Campo de cartão escondido não pode segurar o envio com um erro que ninguém vê.
+    if (novoTipo !== 'cartao_credito') {
+      for (const campo of camposDoCartao) form.setValue(campo, null);
+      form.clearErrors([...camposDoCartao]);
+    }
+  }
+
+  return (
+    <form onSubmit={enviar} noValidate>
+      <FieldGroup>
+        <Controller
+          name="nome"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="conta-nome">Nome</FieldLabel>
+              <Input
+                {...field}
+                id="conta-nome"
+                autoComplete="off"
+                placeholder={ehCartao ? 'Nubank Ultravioleta' : 'Itaú conta conjunta'}
+                aria-invalid={fieldState.invalid}
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
+
+        <Controller
+          name="tipo"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="conta-tipo">Tipo</FieldLabel>
+              <Select
+                value={field.value}
+                onValueChange={(valor) => aoMudarTipo(valor as TipoConta)}
+                disabled={editando}
+              >
+                <SelectTrigger
+                  id="conta-tipo"
+                  className="w-full"
+                  aria-invalid={fieldState.invalid}
+                  onBlur={field.onBlur}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent position="popper">
+                  {TIPOS_CONTA.map((tipoConta) => {
+                    const { rotulo, icone: Icone } = infoTiposConta[tipoConta];
+                    return (
+                      <SelectItem key={tipoConta} value={tipoConta}>
+                        <Icone aria-hidden="true" />
+                        {rotulo}
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+              {fieldState.invalid ? (
+                <FieldError errors={[fieldState.error]} />
+              ) : (
+                editando && (
+                  <FieldDescription>
+                    O tipo não muda depois de criada, para não bagunçar faturas e lançamentos.
+                  </FieldDescription>
+                )
+              )}
+            </Field>
+          )}
+        />
+
+        <Controller
+          name="saldoInicialCentavos"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="conta-saldo-inicial">
+                {ehCartao ? 'Saldo inicial da fatura' : 'Saldo inicial'}
+              </FieldLabel>
+              <CampoDinheiro
+                id="conta-saldo-inicial"
+                name={field.name}
+                ref={field.ref}
+                value={field.value}
+                onChange={(centavos) => field.onChange(centavos ?? 0)}
+                onBlur={field.onBlur}
+                permitirNegativo
+                aria-invalid={fieldState.invalid}
+              />
+              {fieldState.invalid ? (
+                <FieldError errors={[fieldState.error]} />
+              ) : (
+                <FieldDescription>
+                  {ehCartao
+                    ? 'Compras que já estavam no cartão antes de começar a usar o app. Use valor negativo.'
+                    : 'Quanto havia na conta antes do primeiro lançamento. Use valor negativo se estava no vermelho.'}
+                </FieldDescription>
+              )}
+            </Field>
+          )}
+        />
+
+        <Controller
+          name="disponivelParaGastar"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field orientation="horizontal" data-invalid={fieldState.invalid}>
+              <FieldContent>
+                <FieldLabel htmlFor="conta-disponivel">Disponível para gastar</FieldLabel>
+                <FieldDescription>
+                  Entra no "livre para gastar" do mês. Desligue para reservas e investimentos.
+                </FieldDescription>
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              </FieldContent>
+              <Switch
+                id="conta-disponivel"
+                ref={field.ref}
+                checked={field.value ?? true}
+                onCheckedChange={field.onChange}
+                onBlur={field.onBlur}
+                aria-invalid={fieldState.invalid}
+              />
+            </Field>
+          )}
+        />
+
+        {ehCartao && <CamposDoCartao form={form} contaId={contaId} />}
+
+        <Button type="submit" disabled={enviando} className="sm:self-start">
+          <SaveIcon />
+          {enviando ? 'Salvando...' : rotuloEnviar}
+        </Button>
+      </FieldGroup>
+    </form>
+  );
+}
+
+type FormularioConta = UseFormReturn<EntradaCriarConta, unknown, CriarConta>;
+
+function CamposDoCartao({ form, contaId }: { form: FormularioConta; contaId?: string }) {
+  const { data: contas = [] } = useContas();
+  const contasDePagamento = contas.filter((conta) => conta.tipo !== 'cartao_credito' && conta.id !== contaId);
+
+  return (
+    <FieldSet>
+      <FieldLegend>Cartão de crédito</FieldLegend>
+      <FieldGroup>
+        <div className="grid grid-cols-2 gap-4">
+          <Controller
+            name="diaFechamento"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="conta-dia-fechamento">Dia de fechamento</FieldLabel>
+                <CampoDia id="conta-dia-fechamento" field={field} invalido={fieldState.invalid} />
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              </Field>
+            )}
+          />
+          <Controller
+            name="diaVencimento"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="conta-dia-vencimento">Dia de vencimento</FieldLabel>
+                <CampoDia id="conta-dia-vencimento" field={field} invalido={fieldState.invalid} />
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              </Field>
+            )}
+          />
+        </div>
+
+        <Controller
+          name="limiteCentavos"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="conta-limite">Limite</FieldLabel>
+              <CampoDinheiro
+                id="conta-limite"
+                name={field.name}
+                ref={field.ref}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                placeholder="Opcional"
+                aria-invalid={fieldState.invalid}
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
+
+        <Controller
+          name="contaPagamentoPadraoId"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="conta-pagamento">Conta que paga a fatura</FieldLabel>
+              <Select
+                value={field.value ?? SEM_CONTA_PAGAMENTO}
+                onValueChange={(valor) => field.onChange(valor === SEM_CONTA_PAGAMENTO ? null : valor)}
+              >
+                <SelectTrigger
+                  id="conta-pagamento"
+                  className="w-full"
+                  aria-invalid={fieldState.invalid}
+                  onBlur={field.onBlur}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent position="popper">
+                  <SelectItem value={SEM_CONTA_PAGAMENTO}>Nenhuma</SelectItem>
+                  {contasDePagamento.map((conta) => (
+                    <SelectItem key={conta.id} value={conta.id}>
+                      {conta.nome}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {fieldState.invalid ? (
+                <FieldError errors={[fieldState.error]} />
+              ) : (
+                <FieldDescription>A previsão tira o pagamento da fatura desta conta.</FieldDescription>
+              )}
+            </Field>
+          )}
+        />
+      </FieldGroup>
+    </FieldSet>
+  );
+}
+
+interface PropsCampoDia {
+  id: string;
+  invalido: boolean;
+  field: {
+    name: string;
+    value: number | null | undefined;
+    onChange: (dia: number | null) => void;
+    onBlur: () => void;
+    ref: (elemento: HTMLInputElement | null) => void;
+  };
+}
+
+/** Dia do mês (1 a 31). Só aceita dígitos; vazio vira `null`, e o schema avisa se faltar. */
+function CampoDia({ id, invalido, field }: PropsCampoDia) {
+  return (
+    <Input
+      id={id}
+      name={field.name}
+      ref={field.ref}
+      type="text"
+      inputMode="numeric"
+      maxLength={2}
+      autoComplete="off"
+      className="tabular-nums"
+      value={field.value ?? ''}
+      onChange={(e) => {
+        const digitos = e.target.value.replace(/\D/g, '');
+        field.onChange(digitos === '' ? null : Number(digitos));
+      }}
+      onBlur={field.onBlur}
+      aria-invalid={invalido}
+    />
+  );
+}

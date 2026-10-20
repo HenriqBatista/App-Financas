@@ -23,7 +23,8 @@ cobrem boa parte das fases 1 e 2.
   já existem. Falta gravar o `criado_por` quando os lançamentos forem criados (não há rota de
   lançamentos ainda) e mostrar quem lançou.
 - 🟡 **Contas: corrente, caixinha CDI, carteira ou dinheiro, e cartão de crédito com dia de fechamento, dia de vencimento e limite.**
-  Tabela `contas` pronta, com todos os tipos e os campos do cartão. Falta CRUD na API e telas.
+  CRUD na API e tela de cadastro (lista por tipo, criar, editar e arquivar) prontos. Falta escolher o
+  responsável pela conta e desarquivar, que dependem de rotas novas na API.
 - 🟡 **Categorias e subcategorias para receitas e despesas, editáveis.**
   Tabela `categorias` pronta (com categoria mãe e arquivamento). Falta CRUD na API e telas.
 - ⬜ **Lançamento rápido de receita, despesa e transferência.** Deve ter poucos campos, valores
