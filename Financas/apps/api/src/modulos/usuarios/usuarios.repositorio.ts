@@ -41,3 +41,11 @@ export async function buscarPerfil(casaId: string, usuarioId: string) {
     .where(and(eq(usuarios.id, usuarioId), eq(usuarios.casaId, casaId)));
   return linha;
 }
+
+export async function listarDaCasa(casaId: string) {
+  return db
+    .select({ id: usuarios.id, nome: usuarios.nome })
+    .from(usuarios)
+    .where(eq(usuarios.casaId, casaId))
+    .orderBy(asc(usuarios.nome));
+}
