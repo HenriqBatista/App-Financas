@@ -5,5 +5,6 @@ export * from './orcamento';
 export * from './parcelamento';
 export * from './previsao';
 export * from './recorrencia';
+export * from './rendimento';
 export * from './simulacao';
 export * from './tipos';

@@ -250,6 +250,26 @@ describe('preverFluxo', () => {
     expect(saldoEm(r, '2026-10-31')).toBe(1008500 + Math.round(1008500 * 0.0085));
   });
 
+  it('conta em % do CDI rende pela taxa do CDI da entrada, arredondada no centavo', () => {
+    const caixinha: Conta = {
+      id: 'cx',
+      nome: 'Caixinha',
+      tipo: 'poupanca',
+      saldoInicialCentavos: 1000000,
+      disponivelParaGastar: true,
+      rendimentoPercentualCdiBp: 11000,
+    };
+    const comCdi = preverFluxo(
+      base([], { contas: [caixinha], incluirRendimentos: true, taxaCdiAnualBp: 1490, ate: '2026-09-30' }),
+    );
+    // R$ 10.000 × ((1,149)^(1/12) − 1) × 1,10 = R$ 128,0573... → 12806 centavos.
+    expect(saldoEm(comCdi, '2026-09-30')).toBe(1012806);
+    expect(comCdi.meses[0]!.rendimentosCentavos).toBe(12806);
+
+    const semCdi = preverFluxo(base([], { contas: [caixinha], incluirRendimentos: true, ate: '2026-09-30' }));
+    expect(saldoEm(semCdi, '2026-09-30')).toBe(1000000);
+  });
+
   it('lançamentos de simulação só entram quando a simulação é selecionada', () => {
     const lancs = [l({ contaId: 'itau', valorCentavos: -100000, data: '2026-10-01', simulacaoId: 's1' })];
     expect(preverFluxo(base(lancs)).dias.at(-1)!.saldoCentavos).toBe(500000);

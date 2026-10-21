@@ -95,3 +95,20 @@ terceiros. Por isso a Vercel (e não o Cloudflare Pages, que não faz proxy para
 O Better Auth usa o caminho do `BETTER_AUTH_URL` como prefixo das rotas. Em produção esse
 endereço é o do front (`https://<front>/api/auth`), para o retorno do Google cair no domínio do
 front. A Vercel repassa `/api/auth/*` sem tirar o prefixo, e a API aceita os dois caminhos.
+
+## 2026-10-21 — Rendimento em % do CDI
+
+### A conta rende por taxa fixa ou por % do CDI, nunca pelos dois
+Caixinhas e investimentos ganharam `rendimento_percentual_cdi_bp` (`11000` = 110% do CDI), ao lado
+da taxa fixa ao mês que já existia. Um check no banco impede os dois preenchidos. No motor, se por
+acaso vierem os dois, a taxa fixa vale.
+
+### A taxa do CDI é da casa e é informada à mão
+`casas.taxa_cdi_anual_bp` (`1490` = 14,90% a.a.) com `taxa_cdi_atualizada_em`. Quando o CDI muda,
+basta atualizar um número, sem recalcular cada conta. Buscar no Banco Central fica para depois,
+para não depender de serviço externo agora.
+
+### Conversão e arredondamento
+Taxa ao mês = `((1 + CDI anual) ^ (1/12) − 1) × % do CDI` (`taxaMensalDoCdi`). A taxa é um número
+fracionário (não é dinheiro); o arredondamento acontece uma vez, no rendimento em centavos. A
+projeção é bruta: IR e IOF não entram.

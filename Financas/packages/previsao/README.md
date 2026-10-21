@@ -86,8 +86,13 @@ Estas regras podem ser discutidas. Cada uma está num lugar só, então é fáci
    pulada em fevereiro.
 
 9. **Rendimento estimado** (opcional, `incluirRendimentos`) entra no último
-   dia do mês, calculado sobre o saldo projetado de cada conta que tenha
-   `rendimento_mensal_estimado_bp`.
+   dia do mês, calculado sobre o saldo projetado de cada conta que rende.
+   A conta rende por taxa fixa ao mês (`rendimento_mensal_estimado_bp`) **ou**
+   por % do CDI (`rendimento_percentual_cdi_bp`). No % do CDI, a taxa ao mês é
+   `((1 + CDI anual) ^ (1/12) − 1) × % do CDI`, com o CDI anual vindo de
+   `taxaCdiAnualBp` (a `casas.taxa_cdi_anual_bp`). Sem a taxa do CDI, a conta
+   não rende. O arredondamento é só no valor final, em centavos, e a
+   estimativa é bruta (sem IR nem IOF). Ver `taxaMensalDaConta`.
 
 ## Como a API vai usar
 
@@ -104,6 +109,7 @@ const resultado = preverFluxo({
   reservaMinimaCentavos: casa.reservaMinimaCentavos,
   simulacoes: idsSelecionadosNaTela,
   incluirRendimentos: true,
+  taxaCdiAnualBp: casa.taxaCdiAnualBp,
 });
 ```
 

@@ -39,8 +39,11 @@ export const contas = pgTable(
     limiteCentavos: bigint('limite_centavos', { mode: 'number' }),
     contaPagamentoPadraoId: uuid('conta_pagamento_padrao_id').references((): AnyPgColumn => contas.id),
 
-    // Só caixinhas/investimentos: 85 = 0,85% ao mês. Usado apenas na projeção.
+    // Só caixinhas/investimentos, usado apenas na projeção. Um ou outro, nunca os dois:
+    /** Taxa fixa: 85 = 0,85% ao mês. */
     rendimentoMensalEstimadoBp: integer('rendimento_mensal_estimado_bp'),
+    /** % do CDI: 11000 = 110% do CDI. A taxa do CDI fica em `casas.taxa_cdi_anual_bp`. */
+    rendimentoPercentualCdiBp: integer('rendimento_percentual_cdi_bp'),
 
     ordem: integer('ordem').notNull().default(0),
     arquivadoEm: timestamp('arquivado_em', { withTimezone: true }),
@@ -51,6 +54,12 @@ export const contas = pgTable(
     check('contas_dia_fechamento_check', sql`${t.diaFechamento} between 1 and 31`),
     check('contas_dia_vencimento_check', sql`${t.diaVencimento} between 1 and 31`),
     check('contas_limite_centavos_check', sql`${t.limiteCentavos} >= 0`),
+    check('contas_rendimento_percentual_cdi_bp_check', sql`${t.rendimentoPercentualCdiBp} > 0`),
+    // A conta rende por taxa fixa ou por % do CDI, nunca pelos dois.
+    check(
+      'contas_rendimento_unico_check',
+      sql`${t.rendimentoMensalEstimadoBp} is null or ${t.rendimentoPercentualCdiBp} is null`,
+    ),
     // Cartão precisa de fechamento e vencimento.
     check(
       'contas_cartao_check',
