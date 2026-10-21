@@ -45,7 +45,9 @@ Estas regras podem ser discutidas. Cada uma está num lugar só, então é fáci
 
 1. **Saldo da previsão** é a soma das contas com `disponivel_para_gastar = true`
    (fora cartões) menos o orçamento que ainda vai ser gasto. Uma caixinha de
-   emergência marcada como não disponível fica de fora.
+   emergência marcada como não disponível fica de fora. A flag não vale para
+   cartão: ele nunca entra (a tela de contas nem mostra a opção e grava `false`),
+   e o gasto dele chega ao saldo pelo pagamento da fatura (regra 2).
 
 2. **Compra no cartão não mexe no saldo no dia da compra.** O motor agrupa as
    compras por fatura e cria uma única saída no vencimento, debitada da conta
