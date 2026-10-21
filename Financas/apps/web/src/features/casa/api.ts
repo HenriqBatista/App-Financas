@@ -1,5 +1,5 @@
-import type { EntradaCriarCasa } from '@financas/compartilhado';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { EntradaCriarCasa, UsuarioDaCasa } from '@financas/compartilhado';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { chavesAutenticacao } from '@/features/autenticacao/api';
 import { api, ErroApi } from '@/lib/api';
 
@@ -27,5 +27,18 @@ export function useCriarCasa() {
     },
     // O perfil passa a trazer a casa nova, e o cabeçalho mostra o nome dela.
     onSuccess: () => queryClient.invalidateQueries({ queryKey: chavesAutenticacao.perfil }),
+  });
+}
+
+export const chavesCasa = {
+  usuarios: ['casa', 'usuarios'] as const,
+};
+
+/** Pessoas da casa (ex.: para escolher o responsável por uma conta). */
+export function useUsuariosDaCasa() {
+  return useQuery({
+    queryKey: chavesCasa.usuarios,
+    queryFn: () => api.get<UsuarioDaCasa[]>('/usuarios'),
+    staleTime: 5 * 60_000,
   });
 }

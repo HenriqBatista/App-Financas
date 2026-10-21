@@ -10,6 +10,7 @@ import { SaveIcon } from 'lucide-react';
 import { Controller, type UseFormReturn, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import { CampoDinheiro } from '@/components/CampoDinheiro';
+import { CampoPercentual } from '@/components/CampoPercentual';
 import { Button } from '@/components/ui/button';
 import {
   Field,
@@ -24,41 +25,53 @@ import {
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { useUsuariosDaCasa } from '@/features/casa/api';
 import { ErroApi } from '@/lib/api';
 import { useContas } from './api';
 import { infoTiposConta } from './tipos-conta';
 
 /** O Select do Radix não aceita item com valor vazio. */
 const SEM_CONTA_PAGAMENTO = 'nenhuma';
+const CONTA_CONJUNTA = 'conjunta';
+
+/** Só caixinhas e investimentos têm rendimento estimado (usado na projeção). */
+const temRendimento = (tipo: TipoConta | undefined) => tipo === 'poupanca' || tipo === 'investimento';
 
 const camposDoCartao = ['diaFechamento', 'diaVencimento', 'limiteCentavos', 'contaPagamentoPadraoId'] as const;
 const camposDoFormulario = [
   'nome',
   'tipo',
+  'donoId',
   'saldoInicialCentavos',
   'disponivelParaGastar',
+  'rendimentoMensalEstimadoBp',
   ...camposDoCartao,
 ] as const satisfies readonly (keyof EntradaCriarConta)[];
 
 export const valoresContaNova: EntradaCriarConta = {
   nome: '',
   tipo: 'corrente',
+  donoId: null,
   saldoInicialCentavos: 0,
   disponivelParaGastar: true,
+  rendimentoMensalEstimadoBp: null,
   diaFechamento: null,
   diaVencimento: null,
   limiteCentavos: null,
   contaPagamentoPadraoId: null,
 };
 
-/** Só os campos que esta tela edita: `ordem`, `donoId` e rendimento ficam como estão na conta. */
+/** Só os campos que esta tela edita: `ordem` fica como está na conta. */
 function montarEnvio(dados: CriarConta) {
   const ehCartao = dados.tipo === 'cartao_credito';
   return {
     nome: dados.nome,
     tipo: dados.tipo,
+    donoId: dados.donoId ?? null,
     saldoInicialCentavos: dados.saldoInicialCentavos,
-    disponivelParaGastar: dados.disponivelParaGastar,
+    // O motor deixa cartão fora do "livre para gastar" (docs/previsao-regras.md, regra 1).
+    disponivelParaGastar: ehCartao ? false : dados.disponivelParaGastar,
+    rendimentoMensalEstimadoBp: temRendimento(dados.tipo) ? (dados.rendimentoMensalEstimadoBp ?? null) : null,
     diaFechamento: ehCartao ? (dados.diaFechamento ?? null) : null,
     diaVencimento: ehCartao ? (dados.diaVencimento ?? null) : null,
     limiteCentavos: ehCartao ? (dados.limiteCentavos ?? null) : null,
@@ -86,6 +99,7 @@ export function FormConta({ valoresIniciais, aoEnviar, enviando, rotuloEnviar, c
   const tipo = useWatch({ control: form.control, name: 'tipo' });
   const ehCartao = tipo === 'cartao_credito';
   const editando = contaId !== undefined;
+  const { data: usuarios = [] } = useUsuariosDaCasa();
 
   const enviar = form.handleSubmit(async (dados) => {
     try {
@@ -110,11 +124,22 @@ export function FormConta({ valoresIniciais, aoEnviar, enviando, rotuloEnviar, c
   }
 
   function aoMudarTipo(novoTipo: TipoConta) {
+    const eraCartao = form.getValues('tipo') === 'cartao_credito';
+    const viraCartao = novoTipo === 'cartao_credito';
     form.setValue('tipo', novoTipo, { shouldDirty: true });
-    // Campo de cartão escondido não pode segurar o envio com um erro que ninguém vê.
-    if (novoTipo !== 'cartao_credito') {
+    // No cartão o valor da fatura é digitado positivo e gravado negativo. Ao trocar, o número na tela fica igual.
+    if (eraCartao !== viraCartao) {
+      const saldo = form.getValues('saldoInicialCentavos') ?? 0;
+      form.setValue('saldoInicialCentavos', saldo ? -saldo : 0);
+    }
+    // Campo escondido não pode segurar o envio com um erro que ninguém vê.
+    if (!viraCartao) {
       for (const campo of camposDoCartao) form.setValue(campo, null);
       form.clearErrors([...camposDoCartao]);
+    }
+    if (!temRendimento(novoTipo)) {
+      form.setValue('rendimentoMensalEstimadoBp', null);
+      form.clearErrors('rendimentoMensalEstimadoBp');
     }
   }
 
@@ -184,59 +209,144 @@ export function FormConta({ valoresIniciais, aoEnviar, enviando, rotuloEnviar, c
         />
 
         <Controller
-          name="saldoInicialCentavos"
+          name="donoId"
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="conta-saldo-inicial">
-                {ehCartao ? 'Saldo inicial da fatura' : 'Saldo inicial'}
-              </FieldLabel>
-              <CampoDinheiro
-                id="conta-saldo-inicial"
-                name={field.name}
-                ref={field.ref}
-                value={field.value}
-                onChange={(centavos) => field.onChange(centavos ?? 0)}
-                onBlur={field.onBlur}
-                permitirNegativo
-                aria-invalid={fieldState.invalid}
-              />
+              <FieldLabel htmlFor="conta-dono">Responsável</FieldLabel>
+              <Select
+                value={field.value ?? CONTA_CONJUNTA}
+                onValueChange={(valor) => field.onChange(valor === CONTA_CONJUNTA ? null : valor)}
+              >
+                <SelectTrigger
+                  id="conta-dono"
+                  className="w-full"
+                  aria-invalid={fieldState.invalid}
+                  onBlur={field.onBlur}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent position="popper">
+                  <SelectItem value={CONTA_CONJUNTA}>Conjunta</SelectItem>
+                  {usuarios.map((usuario) => (
+                    <SelectItem key={usuario.id} value={usuario.id}>
+                      {usuario.nome}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               {fieldState.invalid ? (
                 <FieldError errors={[fieldState.error]} />
               ) : (
-                <FieldDescription>
-                  {ehCartao
-                    ? 'Compras que já estavam no cartão antes de começar a usar o app. Use valor negativo.'
-                    : 'Quanto havia na conta antes do primeiro lançamento. Use valor negativo se estava no vermelho.'}
-                </FieldDescription>
+                <FieldDescription>De quem é a conta. Conjunta é dos dois.</FieldDescription>
               )}
             </Field>
           )}
         />
 
         <Controller
-          name="disponivelParaGastar"
+          name="saldoInicialCentavos"
           control={form.control}
-          render={({ field, fieldState }) => (
-            <Field orientation="horizontal" data-invalid={fieldState.invalid}>
-              <FieldContent>
-                <FieldLabel htmlFor="conta-disponivel">Disponível para gastar</FieldLabel>
-                <FieldDescription>
-                  Entra no "livre para gastar" do mês. Desligue para reservas e investimentos.
-                </FieldDescription>
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-              </FieldContent>
-              <Switch
-                id="conta-disponivel"
-                ref={field.ref}
-                checked={field.value ?? true}
-                onCheckedChange={field.onChange}
-                onBlur={field.onBlur}
-                aria-invalid={fieldState.invalid}
-              />
-            </Field>
-          )}
+          render={({ field, fieldState }) =>
+            ehCartao ? (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="conta-saldo-inicial">Valor inicial da fatura</FieldLabel>
+                {/* A fatura é dívida: digita-se o valor positivo, e ele é gravado negativo. */}
+                <CampoDinheiro
+                  id="conta-saldo-inicial"
+                  name={field.name}
+                  ref={field.ref}
+                  value={field.value ? -field.value : 0}
+                  onChange={(centavos) => field.onChange(centavos ? -centavos : 0)}
+                  onBlur={field.onBlur}
+                  aria-invalid={fieldState.invalid}
+                />
+                {fieldState.invalid ? (
+                  <FieldError errors={[fieldState.error]} />
+                ) : (
+                  <FieldDescription>Compras que já estavam na fatura antes de começar a usar o app.</FieldDescription>
+                )}
+              </Field>
+            ) : (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="conta-saldo-inicial">Saldo inicial</FieldLabel>
+                <CampoDinheiro
+                  id="conta-saldo-inicial"
+                  name={field.name}
+                  ref={field.ref}
+                  value={field.value}
+                  onChange={(centavos) => field.onChange(centavos ?? 0)}
+                  onBlur={field.onBlur}
+                  permitirNegativo
+                  aria-invalid={fieldState.invalid}
+                />
+                {fieldState.invalid ? (
+                  <FieldError errors={[fieldState.error]} />
+                ) : (
+                  <FieldDescription>
+                    Quanto havia na conta antes do primeiro lançamento. Use valor negativo se estava no vermelho.
+                  </FieldDescription>
+                )}
+              </Field>
+            )
+          }
         />
+
+        {!ehCartao && (
+          <Controller
+            name="disponivelParaGastar"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field orientation="horizontal" data-invalid={fieldState.invalid}>
+                <FieldContent>
+                  <FieldLabel htmlFor="conta-disponivel">Disponível para gastar</FieldLabel>
+                  <FieldDescription>
+                    Entra no "livre para gastar" do mês. Desligue para reservas e investimentos.
+                  </FieldDescription>
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </FieldContent>
+                <Switch
+                  id="conta-disponivel"
+                  ref={field.ref}
+                  checked={field.value ?? true}
+                  onCheckedChange={field.onChange}
+                  onBlur={field.onBlur}
+                  aria-invalid={fieldState.invalid}
+                />
+              </Field>
+            )}
+          />
+        )}
+
+        {temRendimento(tipo) && (
+          <Controller
+            name="rendimentoMensalEstimadoBp"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="conta-rendimento">Rendimento estimado ao mês</FieldLabel>
+                <CampoPercentual
+                  id="conta-rendimento"
+                  name={field.name}
+                  ref={field.ref}
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  placeholder="Opcional"
+                  aria-invalid={fieldState.invalid}
+                />
+                {fieldState.invalid ? (
+                  <FieldError errors={[fieldState.error]} />
+                ) : (
+                  <FieldDescription>
+                    Usado só para projetar a evolução do saldo. Ex.: se R$ 1.000 renderam R$ 11 no último mês, informe
+                    1,10%.
+                  </FieldDescription>
+                )}
+              </Field>
+            )}
+          />
+        )}
 
         {ehCartao && <CamposDoCartao form={form} contaId={contaId} />}
 
