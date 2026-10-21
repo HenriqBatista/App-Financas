@@ -15,6 +15,20 @@ const diasDoCartao = (
   }
 };
 
+/** A conta rende por taxa fixa ao mês ou por % do CDI, nunca pelos dois (o banco tem o mesmo check). */
+const umRendimentoSo = (
+  dados: { rendimentoMensalEstimadoBp?: number | null; rendimentoPercentualCdiBp?: number | null },
+  contexto: z.RefinementCtx,
+) => {
+  if (dados.rendimentoMensalEstimadoBp != null && dados.rendimentoPercentualCdiBp != null) {
+    contexto.addIssue({
+      code: 'custom',
+      path: ['rendimentoPercentualCdiBp'],
+      message: 'Informe o rendimento ao mês ou o percentual do CDI, não os dois.',
+    });
+  }
+};
+
 const camposContaSchema = z.object({
   nome: z.string({ error: 'Informe o nome da conta.' }).trim().min(1, { error: 'Informe o nome da conta.' }),
   tipo: tipoContaSchema,
@@ -39,11 +53,17 @@ const camposContaSchema = z.object({
     .int({ error: 'O rendimento mensal estimado deve ser um número inteiro.' })
     .nullable()
     .optional(),
+  /** 11000 = 110% do CDI. */
+  rendimentoPercentualCdiBp: z
+    .int({ error: 'O percentual do CDI deve ser um número inteiro.' })
+    .positive({ error: 'O percentual do CDI deve ser maior que zero.' })
+    .nullable()
+    .optional(),
   ordem: z.int({ error: 'A ordem deve ser um número inteiro.' }).default(0),
 });
 
-export const criarContaSchema = camposContaSchema.superRefine(diasDoCartao);
-export const editarContaSchema = camposContaSchema.partial();
+export const criarContaSchema = camposContaSchema.superRefine(diasDoCartao).superRefine(umRendimentoSo);
+export const editarContaSchema = camposContaSchema.partial().superRefine(umRendimentoSo);
 
 export const listarContasQuerySchema = z.object({
   incluirArquivadas: z
@@ -68,6 +88,7 @@ export const contaSchema = z.object({
   limiteCentavos: centavosSchema.nullable(),
   contaPagamentoPadraoId: idSchema.nullable(),
   rendimentoMensalEstimadoBp: z.int().nullable(),
+  rendimentoPercentualCdiBp: z.int().nullable(),
   ordem: z.int(),
   arquivadoEm: z.string().nullable(),
   criadoEm: z.string(),

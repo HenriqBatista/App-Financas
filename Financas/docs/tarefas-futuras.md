@@ -99,8 +99,8 @@ cobrem boa parte das fases 1 e 2.
 - 🟡 **Rendimento estimado das caixinhas CDI na projeção.**
   Taxa fixa ao mês (`contas.rendimento_mensal_estimado_bp`) ou % do CDI
   (`contas.rendimento_percentual_cdi_bp` + `casas.taxa_cdi_anual_bp`), e opção `incluirRendimentos`
-  no motor, prontas e testadas. A tela de contas já cadastra a taxa estimada ao mês. Falta API e tela
-  do % do CDI e da taxa do CDI (issue #38) e ligar na projeção.
+  no motor, prontas e testadas. A tela de contas já cadastra a taxa estimada ao mês. API do % do CDI
+  e da taxa do CDI (`GET/PATCH /casa`) pronta. Falta a tela (issue #38) e ligar na projeção.
 - ⬜ **Buscar a taxa do CDI automaticamente no Banco Central**, em vez de informar à mão.
 - ⬜ **Divisão de gastos entre vocês dois: compartilhado ou individual, com proporção, e um acerto de contas entre o casal.**
 - ⬜ **Lançamento via WhatsApp, Telegram ou notificação do banco, para reduzir o atrito de registrar.**
