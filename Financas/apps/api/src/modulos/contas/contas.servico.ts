@@ -34,7 +34,18 @@ export async function criar(casaId: string, dados: CriarConta) {
   return conta;
 }
 
-export async function editar(casaId: string, id: string, dados: EditarConta) {
+/**
+ * A conta rende por um jeito só (check `contas_rendimento_unico_check`). Ao informar um dos
+ * rendimentos, o outro é apagado, para trocar de "% ao mês" para "% do CDI" num `PATCH` só.
+ */
+function trocarRendimento(dados: EditarConta): EditarConta {
+  if (dados.rendimentoMensalEstimadoBp != null) return { rendimentoPercentualCdiBp: null, ...dados };
+  if (dados.rendimentoPercentualCdiBp != null) return { rendimentoMensalEstimadoBp: null, ...dados };
+  return dados;
+}
+
+export async function editar(casaId: string, id: string, entrada: EditarConta) {
+  const dados = trocarRendimento(entrada);
   const atual = await obter(casaId, id);
   const resultado = criarContaSchema.safeParse({
     nome: atual.nome,
@@ -47,6 +58,7 @@ export async function editar(casaId: string, id: string, dados: EditarConta) {
     limiteCentavos: atual.limiteCentavos,
     contaPagamentoPadraoId: atual.contaPagamentoPadraoId,
     rendimentoMensalEstimadoBp: atual.rendimentoMensalEstimadoBp,
+    rendimentoPercentualCdiBp: atual.rendimentoPercentualCdiBp,
     ordem: atual.ordem,
     ...dados,
   });

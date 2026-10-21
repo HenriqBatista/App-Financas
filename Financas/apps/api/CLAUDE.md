@@ -18,8 +18,10 @@ src/
   jobs/               tarefas agendadas (ex.: gerar-recorrencias.ts)
 ```
 
-Módulos disponíveis: `usuarios` (`GET /eu`, `GET /usuarios` com as pessoas da casa), `contas` (`GET/POST /contas`, `GET/PATCH/DELETE /contas/:id`) e
+Módulos disponíveis: `usuarios` (`GET /eu`, `GET /usuarios` com as pessoas da casa), `casa` (`GET/PATCH /casa`,
+a casa da sessão; por enquanto o `PATCH` só altera a taxa do CDI), `contas` (`GET/POST /contas`, `GET/PATCH/DELETE /contas/:id`) e
 `categorias` (`GET/POST /categorias`, `GET/PATCH/DELETE /categorias/:id`).
+No `PATCH /contas/:id`, informar um dos rendimentos (taxa ao mês ou % do CDI) apaga o outro.
 Contas e categorias são arquivadas por `DELETE`; use `?incluirArquivadas=true` para incluí-las na listagem.
 A listagem de categorias vem em árvore (principais com subcategorias); a subcategoria precisa ter a mesma
 natureza da mãe e só existem dois níveis.

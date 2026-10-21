@@ -3,6 +3,7 @@ import { logger } from 'hono/logger';
 import { auth } from './auth';
 import { autenticacao } from './middlewares/autenticacao';
 import { rotaNaoEncontrada, tratarErro } from './middlewares/erros';
+import { rotasCasa } from './modulos/casa/casa.rotas';
 import { rotasCategorias } from './modulos/categorias/categorias.rotas';
 import { rotasContas } from './modulos/contas/contas.rotas';
 import { rotasUsuarios } from './modulos/usuarios/usuarios.rotas';
@@ -12,6 +13,7 @@ import type { AmbienteApp } from './tipos';
 const rotasProtegidas = new Hono<AmbienteApp>()
   .use(autenticacao)
   .route('/', rotasUsuarios)
+  .route('/casa', rotasCasa)
   .route('/contas', rotasContas)
   .route('/categorias', rotasCategorias);
 
