@@ -97,9 +97,11 @@ cobrem boa parte das fases 1 e 2.
 - ⬜ **Importação de OFX do banco, com conciliação contra os lançamentos previstos e deduplicação em reimportações.** A importação inicial do CSV está na fase 1; ver [`importacao-csv.md`](importacao-csv.md).
 - ⬜ **Conciliação da fatura, conferindo o total do app contra a fatura real.**
 - 🟡 **Rendimento estimado das caixinhas CDI na projeção.**
-  Coluna `contas.rendimento_mensal_estimado_bp` e opção `incluirRendimentos` no motor prontas e
-  testadas. A tela de contas já cadastra a taxa estimada ao mês (caixinha e investimento). Falta ligar
-  na projeção e, se quiserem, cadastrar como "% do CDI" (precisa de coluna nova e da taxa do CDI).
+  Taxa fixa ao mês (`contas.rendimento_mensal_estimado_bp`) ou % do CDI
+  (`contas.rendimento_percentual_cdi_bp` + `casas.taxa_cdi_anual_bp`), e opção `incluirRendimentos`
+  no motor, prontas e testadas. A tela de contas já cadastra a taxa estimada ao mês. Falta API e tela
+  do % do CDI e da taxa do CDI (issue #38) e ligar na projeção.
+- ⬜ **Buscar a taxa do CDI automaticamente no Banco Central**, em vez de informar à mão.
 - ⬜ **Divisão de gastos entre vocês dois: compartilhado ou individual, com proporção, e um acerto de contas entre o casal.**
 - ⬜ **Lançamento via WhatsApp, Telegram ou notificação do banco, para reduzir o atrito de registrar.**
 - ⬜ **Anexos, como foto do comprovante ou da nota.**

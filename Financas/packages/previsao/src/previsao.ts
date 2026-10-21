@@ -32,7 +32,8 @@
  *     disponível no próprio mês, mesmo que seja feito no cartão.
  *
  *  5. RENDIMENTO (opcional): no último dia de cada mês, cada conta com
- *     rendimento_mensal_estimado_bp rende sobre o saldo projetado.
+ *     rendimento (taxa fixa ao mês ou % do CDI, ver rendimento.ts) rende
+ *     sobre o saldo projetado.
  *
  * O "saldo" da previsão é a soma das contas com disponivel_para_gastar =
  * true (fora cartões) menos o orçamento que ainda será gasto.
@@ -47,6 +48,7 @@ import { cadaDia, cadaMes, fimDoMes, inicioDoMes, maior, menor } from './datas';
 import { dividirIgualmente } from './dinheiro';
 import { type ConfigCartao, cicloDaCompra, cicloDoMes, configDoCartao } from './fatura';
 import { calcularOrcamentos, type SituacaoOrcamento } from './orcamento';
+import { taxaMensalDaConta } from './rendimento';
 import type { Categoria, Conta, DataISO, Fatura, Lancamento, Orcamento } from './tipos';
 
 export interface EntradaPrevisao {
@@ -63,6 +65,8 @@ export interface EntradaPrevisao {
   /** Ids das simulações a incluir. As demais são ignoradas. */
   simulacoes?: string[];
   incluirRendimentos?: boolean;
+  /** Taxa do CDI ao ano (1490 = 14,90%), para as contas que rendem em % do CDI. */
+  taxaCdiAnualBp?: number | null;
 }
 
 export type OrigemEvento = 'receita' | 'parcela' | 'recorrencia' | 'avulso' | 'transferencia' | 'fatura' | 'rendimento';
@@ -331,10 +335,10 @@ export function preverFluxo(entrada: EntradaPrevisao): ResultadoPrevisao {
 
     if (entrada.incluirRendimentos && data === fimDoMes(data)) {
       for (const c of contasDeSaldo) {
-        const bp = c.rendimentoMensalEstimadoBp;
+        const taxa = taxaMensalDaConta(c, entrada.taxaCdiAnualBp);
         const saldo = saldoConta.get(c.id) ?? 0;
-        if (!bp || saldo <= 0) continue;
-        const rendimento = Math.round((saldo * bp) / 10_000);
+        if (taxa <= 0 || saldo <= 0) continue;
+        const rendimento = Math.round(saldo * taxa);
         if (rendimento === 0) continue;
         saldoConta.set(c.id, saldo + rendimento);
         const ev: EventoPrevisto = {

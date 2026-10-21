@@ -26,7 +26,10 @@ export interface Conta {
   diaFechamento?: number | null;
   diaVencimento?: number | null;
   contaPagamentoPadraoId?: string | null;
+  /** Taxa fixa: 85 = 0,85% ao mês. */
   rendimentoMensalEstimadoBp?: number | null;
+  /** % do CDI: 11000 = 110% do CDI. Precisa de `taxaCdiAnualBp` na entrada da previsão. */
+  rendimentoPercentualCdiBp?: number | null;
   arquivadoEm?: string | null;
 }
 

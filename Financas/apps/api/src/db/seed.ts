@@ -24,7 +24,12 @@ async function semear() {
 
   const [casa] = await db
     .insert(casas)
-    .values({ nome: 'Nossa casa', reservaMinimaCentavos: paraCentavos('1.000,00') })
+    .values({
+      nome: 'Nossa casa',
+      reservaMinimaCentavos: paraCentavos('1.000,00'),
+      taxaCdiAnualBp: 1490,
+      taxaCdiAtualizadaEm: new Date(),
+    })
     .returning();
   if (!casa) throw new Error('Falha ao criar a casa.');
 
@@ -58,7 +63,7 @@ async function semear() {
       tipo: 'poupanca',
       saldoInicialCentavos: paraCentavos('15.000,00'),
       disponivelParaGastar: false,
-      rendimentoMensalEstimadoBp: 85,
+      rendimentoPercentualCdiBp: 10000,
       ordem: 3,
     },
     { casaId: casa.id, nome: 'Carteira', tipo: 'dinheiro', saldoInicialCentavos: paraCentavos('120,00'), ordem: 4 },

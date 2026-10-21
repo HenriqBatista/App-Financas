@@ -79,8 +79,10 @@ pertença a um grupo e, se um dia outro casal usar o sistema, os dados não se m
 | `moeda` | Código ISO da moeda. Padrão `BRL`. |
 | `fuso_horario` | Fuso usado para decidir "que dia é hoje" (`hojeNoFuso`). Padrão `America/Sao_Paulo`. |
 | `reserva_minima_centavos` | Colchão que **nunca** conta como "livre para gastar". |
+| `taxa_cdi_anual_bp` | Taxa do CDI ao ano, informada à mão, em *basis points*: `1490` = 14,90% a.a. Usada no rendimento das contas em % do CDI. Vazio = não informada (essas contas não rendem na projeção). |
+| `taxa_cdi_atualizada_em` | Quando a taxa do CDI foi alterada pela última vez. |
 
-**Restrições:** `reserva_minima_centavos >= 0`.
+**Restrições:** `reserva_minima_centavos >= 0`; `taxa_cdi_anual_bp >= 0`.
 
 ### `usuarios`: quem usa o sistema
 
@@ -113,12 +115,15 @@ Conta corrente, caixinha CDI, carteira, cartão de crédito...
 | `limite_centavos` | **Só cartão.** Limite total. |
 | `conta_pagamento_padrao_id` | **Só cartão.** Conta que normalmente paga a fatura (ex.: a corrente do Itaú). |
 | `rendimento_mensal_estimado_bp` | **Só caixinha/investimento, opcional.** Rendimento mensal em *basis points* (centésimos de %): `85` = 0,85% ao mês. Usado só na projeção. |
+| `rendimento_percentual_cdi_bp` | **Só caixinha/investimento, opcional.** Rendimento em % do CDI, em *basis points*: `11000` = 110% do CDI. A taxa do CDI vem de `casas.taxa_cdi_anual_bp`. Usado só na projeção. |
 | `ordem` | Ordem em que a conta aparece na tela. |
 | `arquivado_em` | Quando a conta foi desativada. Vazio = ativa. |
 
 **Restrições:**
 - `dia_fechamento` e `dia_vencimento` entre 1 e 31.
 - `limite_centavos >= 0`.
+- `rendimento_percentual_cdi_bp > 0`.
+- No máximo um entre `rendimento_mensal_estimado_bp` e `rendimento_percentual_cdi_bp` preenchido.
 - Se `tipo = 'cartao_credito'`, `dia_fechamento` e `dia_vencimento` são obrigatórios.
 
 ### `categorias`: categorias e subcategorias
