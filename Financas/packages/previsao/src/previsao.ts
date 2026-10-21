@@ -186,8 +186,9 @@ export function preverFluxo(entrada: EntradaPrevisao): ResultadoPrevisao {
   // ---- 1. Saldo atual ----------------------------------------------------
   const saldoConta = new Map(contasDeSaldo.map((c) => [c.id, c.saldoInicialCentavos]));
   for (const l of lancamentos) {
-    if (l.situacao === 'realizado' && saldoConta.has(l.contaId)) {
-      saldoConta.set(l.contaId, saldoConta.get(l.contaId)! + l.valorCentavos);
+    const saldo = saldoConta.get(l.contaId);
+    if (l.situacao === 'realizado' && saldo !== undefined) {
+      saldoConta.set(l.contaId, saldo + l.valorCentavos);
     }
   }
   const totalDisponivel = () => soma([...disponiveis].map((id) => saldoConta.get(id) ?? 0));
@@ -220,9 +221,8 @@ export function preverFluxo(entrada: EntradaPrevisao): ResultadoPrevisao {
   const acumulado = new Map<string, Acumulado>();
 
   for (const l of lancamentos) {
-    if (!ehCartao(l.contaId)) continue;
-    const cartao = contaPorId.get(l.contaId)!;
-    if (cartao.arquivadoEm) continue;
+    const cartao = contaPorId.get(l.contaId);
+    if (cartao?.tipo !== 'cartao_credito' || cartao.arquivadoEm) continue;
     let cfg: ConfigCartao;
     try {
       cfg = configDoCartao(cartao);
@@ -307,7 +307,7 @@ export function preverFluxo(entrada: EntradaPrevisao): ResultadoPrevisao {
     if (o.restanteCentavos <= 0 || o.mes < inicioDoMes(hoje) || o.mes > ate) continue;
     const dias = cadaDia(maior(hoje, o.mes), menor(fimDoMes(o.mes), ate));
     dividirIgualmente(o.restanteCentavos, dias.length).forEach((v, i) => {
-      orcamentoPorDia.set(dias[i]!, (orcamentoPorDia.get(dias[i]!) ?? 0) + v);
+      orcamentoPorDia.set(dias[i], (orcamentoPorDia.get(dias[i]) ?? 0) + v);
     });
     orcamentoPorMes.set(o.mes, (orcamentoPorMes.get(o.mes) ?? 0) + o.restanteCentavos);
   }
@@ -370,7 +370,7 @@ export function preverFluxo(entrada: EntradaPrevisao): ResultadoPrevisao {
   // menorDaquiPraFrente[i] = menor saldo do dia i até o fim do horizonte
   const menorDaquiPraFrente = new Array<number>(dias.length);
   for (let i = dias.length - 1, m = Infinity; i >= 0; i--) {
-    m = Math.min(m, dias[i]!.saldoCentavos);
+    m = Math.min(m, dias[i].saldoCentavos);
     menorDaquiPraFrente[i] = m;
   }
 
@@ -393,16 +393,19 @@ export function preverFluxo(entrada: EntradaPrevisao): ResultadoPrevisao {
       else if (ev.origem === 'transferencia') guardado -= ev.valorCentavos;
       else if (ev.origem === 'fatura') {
         faturasMes -= ev.valorCentavos;
-        compromissos.parcelasCentavos += ev.fatura!.composicao.parcelasCentavos;
-        compromissos.recorrentesCentavos += ev.fatura!.composicao.recorrentesCentavos;
-        compromissos.avulsosCentavos += ev.fatura!.composicao.avulsosCentavos;
+        const composicao = ev.fatura?.composicao;
+        if (composicao) {
+          compromissos.parcelasCentavos += composicao.parcelasCentavos;
+          compromissos.recorrentesCentavos += composicao.recorrentesCentavos;
+          compromissos.avulsosCentavos += composicao.avulsosCentavos;
+        }
       } else if (ev.valorCentavos > 0) receitas += ev.valorCentavos;
       else somarNaComposicao(compromissos, ev.origem, -ev.valorCentavos);
     }
 
-    let iMenor = indices[0]!;
-    for (const i of indices) if (dias[i]!.saldoCentavos < dias[iMenor]!.saldoCentavos) iMenor = i;
-    const ultimo = dias[indices[indices.length - 1]!]!;
+    let iMenor = indices[0];
+    for (const i of indices) if (dias[i].saldoCentavos < dias[iMenor].saldoCentavos) iMenor = i;
+    const ultimo = dias[indices[indices.length - 1]];
 
     meses.push({
       mes,
@@ -417,9 +420,9 @@ export function preverFluxo(entrada: EntradaPrevisao): ResultadoPrevisao {
       faturasCentavos: faturasMes,
       guardadoCentavos: guardado,
       orcamentoRestanteCentavos: orcamentoPorMes.get(mes) ?? 0,
-      menorSaldoCentavos: dias[iMenor]!.saldoCentavos,
-      dataMenorSaldo: dias[iMenor]!.data,
-      livreParaGastarCentavos: menorDaquiPraFrente[indices[0]!]! - reserva,
+      menorSaldoCentavos: dias[iMenor].saldoCentavos,
+      dataMenorSaldo: dias[iMenor].data,
+      livreParaGastarCentavos: menorDaquiPraFrente[indices[0]] - reserva,
     });
     saldoAnterior = ultimo.saldoCentavos;
   }
