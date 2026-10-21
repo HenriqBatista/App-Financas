@@ -3,7 +3,7 @@ import { DiffIcon } from 'lucide-react';
 import { type ChangeEvent, type ComponentProps, type FocusEvent, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
+import { cn, cursorNoFim } from '@/lib/utils';
 
 /** 13 dígitos = até R$ 99 bilhões, bem longe do limite de inteiro seguro do JS. */
 const MAXIMO_DIGITOS = 13;
@@ -14,11 +14,6 @@ interface PropsCampoDinheiro extends Omit<ComponentProps<'input'>, 'value' | 'de
   onChange: (centavos: number | null) => void;
   /** Aceita "-" e "+" e mostra um botão para inverter o sinal (o teclado numérico do celular não tem o "-"). */
   permitirNegativo?: boolean;
-}
-
-/** O cursor fica sempre no fim: os dígitos entram pela direita, como numa maquininha. */
-function cursorNoFim(campo: HTMLInputElement) {
-  requestAnimationFrame(() => campo.setSelectionRange(campo.value.length, campo.value.length));
 }
 
 /**

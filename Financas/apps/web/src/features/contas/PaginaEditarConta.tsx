@@ -68,8 +68,10 @@ function EditarConta({ conta }: { conta: Conta }) {
             valoresIniciais={{
               nome: conta.nome,
               tipo: conta.tipo,
+              donoId: conta.donoId,
               saldoInicialCentavos: conta.saldoInicialCentavos,
               disponivelParaGastar: conta.disponivelParaGastar,
+              rendimentoMensalEstimadoBp: conta.rendimentoMensalEstimadoBp,
               diaFechamento: conta.diaFechamento,
               diaVencimento: conta.diaVencimento,
               limiteCentavos: conta.limiteCentavos,

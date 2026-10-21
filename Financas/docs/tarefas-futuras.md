@@ -23,8 +23,8 @@ cobrem boa parte das fases 1 e 2.
   já existem. Falta gravar o `criado_por` quando os lançamentos forem criados (não há rota de
   lançamentos ainda) e mostrar quem lançou.
 - 🟡 **Contas: corrente, caixinha CDI, carteira ou dinheiro, e cartão de crédito com dia de fechamento, dia de vencimento e limite.**
-  CRUD na API e tela de cadastro (lista por tipo, criar, editar e arquivar) prontos. Falta escolher o
-  responsável pela conta e desarquivar, que dependem de rotas novas na API.
+  CRUD na API e tela de cadastro (lista por tipo, responsável, criar, editar e arquivar) prontos.
+  Falta desarquivar, que depende de rota nova na API.
 - 🟡 **Categorias e subcategorias para receitas e despesas, editáveis.**
   Tabela `categorias` pronta (com categoria mãe e arquivamento). Falta CRUD na API e telas.
 - ⬜ **Lançamento rápido de receita, despesa e transferência.** Deve ter poucos campos, valores
@@ -98,7 +98,8 @@ cobrem boa parte das fases 1 e 2.
 - ⬜ **Conciliação da fatura, conferindo o total do app contra a fatura real.**
 - 🟡 **Rendimento estimado das caixinhas CDI na projeção.**
   Coluna `contas.rendimento_mensal_estimado_bp` e opção `incluirRendimentos` no motor prontas e
-  testadas. Falta tela para configurar e ligar na projeção.
+  testadas. A tela de contas já cadastra a taxa estimada ao mês (caixinha e investimento). Falta ligar
+  na projeção e, se quiserem, cadastrar como "% do CDI" (precisa de coluna nova e da taxa do CDI).
 - ⬜ **Divisão de gastos entre vocês dois: compartilhado ou individual, com proporção, e um acerto de contas entre o casal.**
 - ⬜ **Lançamento via WhatsApp, Telegram ou notificação do banco, para reduzir o atrito de registrar.**
 - ⬜ **Anexos, como foto do comprovante ou da nota.**

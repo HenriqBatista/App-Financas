@@ -6,9 +6,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { ValorEmReais } from '@/components/ValorEmReais';
-import { estaSemCasa } from '@/features/casa/api';
+import { estaSemCasa, useUsuariosDaCasa } from '@/features/casa/api';
 import { FormCriarCasa } from '@/features/casa/FormCriarCasa';
-import { formatarReais } from '@/lib/formatar';
+import { formatarPercentual, formatarReais } from '@/lib/formatar';
 import { cn } from '@/lib/utils';
 import { useContas } from './api';
 import { infoTiposConta } from './tipos-conta';
@@ -17,6 +17,8 @@ import { infoTiposConta } from './tipos-conta';
 export function PaginaContas({ mostrarArquivadas }: { mostrarArquivadas: boolean }) {
   const navigate = useNavigate();
   const { data: contas, error, isPending, refetch } = useContas(mostrarArquivadas);
+  const { data: usuarios = [] } = useUsuariosDaCasa();
+  const nomesUsuarios = new Map(usuarios.map((usuario) => [usuario.id, usuario.nome]));
 
   if (estaSemCasa(error)) return <FormCriarCasa />;
 
@@ -82,7 +84,7 @@ export function PaginaContas({ mostrarArquivadas }: { mostrarArquivadas: boolean
                 <ul className="divide-y">
                   {contasDoTipo.map((conta) => (
                     <li key={conta.id}>
-                      <ItemConta conta={conta} />
+                      <ItemConta conta={conta} nomeDono={conta.donoId ? nomesUsuarios.get(conta.donoId) : undefined} />
                     </li>
                   ))}
                 </ul>
@@ -95,9 +97,9 @@ export function PaginaContas({ mostrarArquivadas }: { mostrarArquivadas: boolean
   );
 }
 
-function ItemConta({ conta }: { conta: Conta }) {
+function ItemConta({ conta, nomeDono }: { conta: Conta; nomeDono?: string }) {
   const arquivada = conta.arquivadoEm !== null;
-  const detalhes = descreverConta(conta);
+  const detalhes = descreverConta(conta, nomeDono);
 
   return (
     <Link
@@ -117,19 +119,27 @@ function ItemConta({ conta }: { conta: Conta }) {
       {/* Provisório: até existir `GET /saldos` (#22), a lista mostra o saldo inicial, e não o atual. */}
       <div className="flex shrink-0 flex-col items-end">
         <ValorEmReais centavos={conta.saldoInicialCentavos} neutro={arquivada} className="text-sm" />
-        <span className="text-xs text-muted-foreground">Saldo inicial</span>
+        <span className="text-xs text-muted-foreground">
+          {conta.tipo === 'cartao_credito' ? 'Valor inicial' : 'Saldo inicial'}
+        </span>
       </div>
       <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
     </Link>
   );
 }
 
-function descreverConta(conta: Conta): string[] {
+function descreverConta(conta: Conta, nomeDono?: string): string[] {
   const detalhes: string[] = [];
+  if (nomeDono) detalhes.push(nomeDono);
   if (conta.tipo === 'cartao_credito') {
     if (conta.diaFechamento !== null) detalhes.push(`Fecha dia ${conta.diaFechamento}`);
     if (conta.diaVencimento !== null) detalhes.push(`vence dia ${conta.diaVencimento}`);
     if (conta.limiteCentavos !== null) detalhes.push(`limite ${formatarReais(conta.limiteCentavos)}`);
+    // Cartão nunca entra no "livre para gastar", então não faz sentido avisar.
+    return detalhes;
+  }
+  if (conta.rendimentoMensalEstimadoBp) {
+    detalhes.push(`Rende ${formatarPercentual(conta.rendimentoMensalEstimadoBp)} ao mês`);
   }
   if (!conta.disponivelParaGastar) detalhes.push('Fora do livre para gastar');
   return detalhes;
