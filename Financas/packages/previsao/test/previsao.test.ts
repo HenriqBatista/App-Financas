@@ -185,7 +185,7 @@ describe('preverFluxo', () => {
     );
     expect(saldoEm(r, '2026-10-06')).toBe(450000);
     expect(r.meses[1]!.guardadoCentavos).toBe(50000);
-    expect(r.dias.at(-1)!.porConta['reserva']).toBe(1050000);
+    expect(r.dias.at(-1)!.porConta.reserva).toBe(1050000);
   });
 
   it('orçamento restante é espalhado pelos dias que faltam no mês', () => {

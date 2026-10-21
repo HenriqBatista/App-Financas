@@ -72,7 +72,7 @@ export function simularCompra(
   });
 
   const meses = depois.meses.map((m, i) => {
-    const a = antes.meses[i]!;
+    const a = antes.meses[i];
     const saidasAntes = a.compromissos.totalCentavos + a.orcamentoRestanteCentavos;
     const saidasDepois = m.compromissos.totalCentavos + m.orcamentoRestanteCentavos;
     return {
