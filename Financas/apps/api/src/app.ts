@@ -6,6 +6,7 @@ import { rotaNaoEncontrada, tratarErro } from './middlewares/erros';
 import { rotasCasa } from './modulos/casa/casa.rotas';
 import { rotasCategorias } from './modulos/categorias/categorias.rotas';
 import { rotasContas } from './modulos/contas/contas.rotas';
+import { rotasSaldos } from './modulos/saldos/saldos.rotas';
 import { rotasUsuarios } from './modulos/usuarios/usuarios.rotas';
 import type { AmbienteApp } from './tipos';
 
@@ -15,6 +16,7 @@ const rotasProtegidas = new Hono<AmbienteApp>()
   .route('/', rotasUsuarios)
   .route('/casa', rotasCasa)
   .route('/contas', rotasContas)
+  .route('/saldos', rotasSaldos)
   .route('/categorias', rotasCategorias);
 
 export const app = new Hono<AmbienteApp>()
