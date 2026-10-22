@@ -5,3 +5,4 @@ export * from './comuns';
 export * from './contas';
 export * from './enums';
 export * from './erros';
+export * from './saldos';
