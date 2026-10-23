@@ -19,10 +19,12 @@ src/
 ```
 
 Módulos disponíveis: `usuarios` (`GET /eu`, `GET /usuarios` com as pessoas da casa), `casa` (`GET/PATCH /casa`,
-a casa da sessão; por enquanto o `PATCH` só altera a taxa do CDI), `contas` (`GET/POST /contas`, `GET/PATCH/DELETE /contas/:id`) e
-`categorias` (`GET/POST /categorias`, `GET/PATCH/DELETE /categorias/:id`).
+a casa da sessão; por enquanto o `PATCH` só altera a taxa do CDI), `contas` (`GET/POST /contas`, `GET/PATCH/DELETE /contas/:id`),
+`categorias` (`GET/POST /categorias`, `GET/PATCH/DELETE /categorias/:id`) e `lancamentos` (`POST /lancamentos`,
+`PATCH/DELETE /lancamentos/:id`, `POST /lancamentos/:id/restaurar`).
 No `PATCH /contas/:id`, informar um dos rendimentos (taxa ao mês ou % do CDI) apaga o outro.
 Contas e categorias são arquivadas por `DELETE`; use `?incluirArquivadas=true` para incluí-las na listagem.
+A exclusão de lançamentos é lógica (`excluido_em`); use `POST /lancamentos/:id/restaurar` para restaurar.
 A listagem de categorias vem em árvore (principais com subcategorias); a subcategoria precisa ter a mesma
 natureza da mãe e só existem dois níveis.
 

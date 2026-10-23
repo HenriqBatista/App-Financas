@@ -112,3 +112,17 @@ para não depender de serviço externo agora.
 Taxa ao mês = `((1 + CDI anual) ^ (1/12) − 1) × % do CDI` (`taxaMensalDoCdi`). A taxa é um número
 fracionário (não é dinheiro); o arredondamento acontece uma vez, no rendimento em centavos. A
 projeção é bruta: IR e IOF não entram.
+
+## 2026-10-23 — Exclusão de lançamentos
+
+### `DELETE /lancamentos/:id` é soft delete
+A tabela `lancamentos` ganha `excluido_em` (nulo = ativo). O nome difere de `arquivado_em`
+(contas e categorias) porque aqui a ação é excluir, e não arquivar. Saldos (`saldos_contas`),
+listas e o motor ignoram os excluídos. Como a linha continua existindo, o unique
+(`recorrencia_id`, `data_recorrencia`) impede que a rotina de recorrência gere de novo uma
+ocorrência apagada.
+
+### Restaurar em vez de relançar
+`POST /lancamentos/:id/restaurar` volta `excluido_em` para nulo (a "lixeira"). Restaurar com a
+conta ou a categoria arquivada retorna `409`. Listar a lixeira e limpá-la por prazo ficam como
+tarefa futura.
