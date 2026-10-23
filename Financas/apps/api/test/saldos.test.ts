@@ -72,6 +72,7 @@ describe('rota de saldos', () => {
         tipo: 'transferencia',
         valorCentavos: 1000,
         data: '2026-10-03',
+        situacao: 'realizado',
         simulacaoId: simulacao.id,
         transferenciaId: randomUUID(),
       },

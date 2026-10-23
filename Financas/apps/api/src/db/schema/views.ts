@@ -28,7 +28,7 @@ export const saldosContas = pgView('saldos_contas', {
       + coalesce(sum(l.valor_centavos), 0) as saldo_previsto_centavos
   from contas c
   left join lancamentos l
-    on l.conta_id = c.id and l.simulacao_id is null
+    on l.conta_id = c.id and l.simulacao_id is null and l.excluido_em is null
   where c.arquivado_em is null
   group by c.id
 `);
@@ -53,6 +53,7 @@ export const situacaoOrcamentos = pgView('situacao_orcamentos', {
   left join lancamentos l
     on  l.categoria_id = o.categoria_id
     and l.simulacao_id is null
+    and l.excluido_em is null
     and l.tipo = 'despesa'
     and l.data >= o.mes
     and l.data <  o.mes + interval '1 month'
