@@ -25,7 +25,7 @@ export const lancamentos = pgTable(
     /** COM sinal: + entra na conta, − sai. Estorno = despesa positiva. */
     valorCentavos: bigint('valor_centavos', { mode: 'number' }).notNull(),
     data: date('data', { mode: 'string' }).notNull(),
-    situacao: situacaoLancamento('situacao').notNull().default('realizado'),
+    situacao: situacaoLancamento('situacao').notNull(),
     descricao: text('descricao'),
     observacoes: text('observacoes'),
     /** Vazia só em transferência. */
@@ -48,6 +48,7 @@ export const lancamentos = pgTable(
       .notNull()
       .defaultNow()
       .$onUpdate(() => new Date()),
+    excluidoEm: timestamp('excluido_em', { withTimezone: true }),
   },
   (t) => [
     check('lancamentos_valor_centavos_check', sql`${t.valorCentavos} <> 0`),
@@ -57,7 +58,7 @@ export const lancamentos = pgTable(
     check('lancamentos_recorrencia_check', sql`(${t.recorrenciaId} is null) or (${t.dataRecorrencia} is not null)`),
     unique('lancamentos_recorrencia_data_unique').on(t.recorrenciaId, t.dataRecorrencia),
 
-    index('lancamentos_casa_data_idx').on(t.casaId, t.data).where(sql`simulacao_id is null`),
+    index('lancamentos_casa_data_idx').on(t.casaId, t.data).where(sql`simulacao_id is null and excluido_em is null`),
     index('lancamentos_conta_data_idx').on(t.contaId, t.data),
     index('lancamentos_categoria_data_idx').on(t.categoriaId, t.data),
     index('lancamentos_fatura_id_idx').on(t.faturaId),

@@ -19,9 +19,8 @@ cobrem boa parte das fases 1 e 2.
 ## Fase 1: MVP (substituir o que vocês já fazem)
 
 - 🟡 **Login para os dois usuários, com dados compartilhados e cada lançamento registrando quem o fez.**
-  Login (Better Auth), tela de login, isolamento por `casa` e `criado_por` em `lancamentos`
-  já existem. Falta gravar o `criado_por` quando os lançamentos forem criados (não há rota de
-  lançamentos ainda) e mostrar quem lançou.
+  Login (Better Auth), tela de login, isolamento por `casa` e gravação de `criado_por` pela API
+  de lançamentos já existem. Falta mostrar quem lançou na tela.
 - 🟡 **Contas: corrente, caixinha CDI, carteira ou dinheiro, e cartão de crédito com dia de fechamento, dia de vencimento e limite.**
   CRUD na API e tela de cadastro (lista por tipo, responsável, criar, editar e arquivar) prontos.
   Falta desarquivar, que depende de rota nova na API.
@@ -29,7 +28,9 @@ cobrem boa parte das fases 1 e 2.
   Tabela `categorias` pronta (com categoria mãe e arquivamento). Falta CRUD na API e telas.
 - ⬜ **Lançamento rápido de receita, despesa e transferência.** Deve ter poucos campos, valores
   padrão inteligentes (última conta usada, data de hoje) e ficar a no máximo dois toques de distância.
-  A tabela `lancamentos` existe, mas não há rota nem formulário.
+  A tabela `lancamentos` existe, mas não há rota nem formulário. A issue #14 entrega só a API de
+  receita e despesa (`POST`, `PATCH`, `DELETE` com soft delete e `POST /lancamentos/:id/restaurar`);
+  transferência e formulário continuam a fazer.
 - 🟡 **Transferências entre contas, que não contam como receita nem despesa.** É o caso das
   aplicações e resgates nas caixinhas.
   Modelo de duas pernas com `transferenciaId` pronto no banco e tratado pelo motor. Falta API e tela.
@@ -37,8 +38,13 @@ cobrem boa parte das fases 1 e 2.
   Cálculo do ciclo (`cicloDaCompra`, `cicloDoMes`) e pagamento previsto derivado no
   `preverFluxo` prontos e testados; tabela `faturas` pronta. Falta API e tela da fatura e do pagamento.
 - 🟡 **Status previsto ou realizado em todo lançamento.** É a base de toda a previsão, então precisa existir desde o início.
-  Coluna `situacao` em `lancamentos` e regras no motor prontas. Falta expor na API e na tela.
+  Coluna `situacao` em `lancamentos`, regras no motor e exposição obrigatória na API prontas. Falta a tela.
 - ⬜ **Lista de lançamentos agrupada por data, com saldo corrente e filtro por mês, conta e categoria.**
+- ⬜ **Lixeira de lançamentos: ver os excluídos e restaurá-los.**
+  O `DELETE /lancamentos/:id` é soft delete (`lancamentos.excluido_em`) e a restauração
+  (`POST /lancamentos/:id/restaurar`) vem na issue #14. Falta listar os excluídos
+  (`GET /lancamentos?excluidos=true`, junto da lista de lançamentos), a tela da lixeira e,
+  opcionalmente, excluir definitivamente e limpar a lixeira após um prazo (job).
 - 🟡 **Saldos por conta e saldo consolidado.**
   View `saldos_contas` (realizado e previsto) pronta. Falta rota e tela.
 - ⬜ **Importação do histórico em CSV, com prévia e gravação transacional.** Depende de contas,

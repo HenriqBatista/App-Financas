@@ -32,6 +32,7 @@ terminal e no teclado. Por isso o nome é `orcamentos`, `descricao`, `situacao`.
 | `atualizado_em` | Quando a linha foi alterada pela última vez. |
 | `criado_por` | Qual usuário criou a linha. |
 | `arquivado_em` | Em vez de apagar uma conta ou categoria (e quebrar o histórico), marcamos quando ela saiu de uso e a escondemos das telas. Vazio = ativa. |
+| `excluido_em` | Exclusão lógica de lançamento. Vazio = ativo; preenchido = excluído e ignorado por saldos, listas e pelo motor de previsão. |
 
 ## Regras gerais
 
@@ -266,6 +267,7 @@ previsto (`previsto`) e o que é simulação (`simulacao_id` preenchido).
 | `responsavel_id` | De quem é o gasto. Vazio = do casal; preenchido = gasto individual daquela pessoa. |
 | `criado_por` | Quem lançou. |
 | `atualizado_em` | Última alteração (atualizado automaticamente pelo Drizzle). |
+| `excluido_em` | Quando o lançamento foi excluído logicamente. Vazio = ativo; preenchido = excluído, ignorado por saldos, listas e pelo motor de previsão, e restaurável pela API. |
 
 **Restrições:**
 - `valor_centavos <> 0`.
@@ -275,7 +277,7 @@ previsto (`previsto`) e o que é simulação (`simulacao_id` preenchido).
 - Se veio de uma recorrência, precisa de `data_recorrencia`.
 - Único por (`recorrencia_id`, `data_recorrencia`): a mesma ocorrência não é gerada duas vezes.
 
-**Índices:** (`casa_id`, `data`) só dos reais (lista do mês); (`conta_id`, `data`) (extrato);
+**Índices:** (`casa_id`, `data`) só dos reais ativos (`simulacao_id is null and excluido_em is null`, lista do mês); (`conta_id`, `data`) (extrato);
 (`categoria_id`, `data`) (gasto por categoria); `fatura_id`; `transferencia_id` (achar a outra
 perna); `simulacao_id` só dos simulados; `compra_parcelada_id`.
 
