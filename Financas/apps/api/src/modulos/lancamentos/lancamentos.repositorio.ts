@@ -1,10 +1,19 @@
 import type { CriarLancamento, EditarLancamento } from '@financas/compartilhado';
+import type { CicloFatura } from '@financas/previsao';
 import { and, eq, isNotNull, isNull } from 'drizzle-orm';
-import { db } from '../../db';
-import { categorias, contas, lancamentos, usuarios } from '../../db/schema';
+import { type BancoDeDados, db, type Transacao } from '../../db';
+import { categorias, contas, faturas, lancamentos, usuarios } from '../../db/schema';
 
-export async function criar(casaId: string, usuarioId: string, dados: CriarLancamento, valorCentavos: number) {
-  const [lancamento] = await db
+type Executor = BancoDeDados | Transacao;
+
+export async function criar(
+  casaId: string,
+  usuarioId: string,
+  dados: CriarLancamento & { faturaId: string | null },
+  valorCentavos: number,
+  executor: Executor = db,
+) {
+  const [lancamento] = await executor
     .insert(lancamentos)
     .values({ ...dados, valorCentavos, casaId, criadoPor: usuarioId })
     .returning();
@@ -27,8 +36,13 @@ export async function buscarExcluidoPorId(casaId: string, id: string) {
   return lancamento;
 }
 
-export async function editar(casaId: string, id: string, dados: EditarLancamento & { valorCentavos?: number }) {
-  const [lancamento] = await db
+export async function editar(
+  casaId: string,
+  id: string,
+  dados: EditarLancamento & { valorCentavos?: number; faturaId?: string | null },
+  executor: Executor = db,
+) {
+  const [lancamento] = await executor
     .update(lancamentos)
     .set(dados)
     .where(and(eq(lancamentos.casaId, casaId), eq(lancamentos.id, id), isNull(lancamentos.excluidoEm)))
@@ -56,10 +70,30 @@ export async function restaurar(casaId: string, id: string) {
 
 export async function buscarConta(casaId: string, contaId: string) {
   const [conta] = await db
-    .select({ id: contas.id })
+    .select({
+      id: contas.id,
+      tipo: contas.tipo,
+      diaFechamento: contas.diaFechamento,
+      diaVencimento: contas.diaVencimento,
+    })
     .from(contas)
     .where(and(eq(contas.casaId, casaId), eq(contas.id, contaId)));
   return conta;
+}
+
+/** Fatura do cartão no mês do ciclo. Cria se ainda não existir (seguro contra compras simultâneas). */
+export async function obterOuCriarFatura(casaId: string, contaId: string, ciclo: CicloFatura, executor: Executor = db) {
+  await executor
+    .insert(faturas)
+    .values({ casaId, contaId, ...ciclo })
+    .onConflictDoNothing({ target: [faturas.contaId, faturas.mesReferencia] });
+  const [fatura] = await executor
+    .select({ id: faturas.id })
+    .from(faturas)
+    .where(
+      and(eq(faturas.casaId, casaId), eq(faturas.contaId, contaId), eq(faturas.mesReferencia, ciclo.mesReferencia)),
+    );
+  return fatura;
 }
 
 export async function buscarCategoria(casaId: string, categoriaId: string) {

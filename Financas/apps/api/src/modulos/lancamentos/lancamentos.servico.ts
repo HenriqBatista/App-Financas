@@ -1,4 +1,6 @@
 import type { CriarLancamento, EditarLancamento } from '@financas/compartilhado';
+import { cicloDaCompra, type DataISO } from '@financas/previsao';
+import { db, type Transacao } from '../../db';
 import { ErroNegocio, NaoEncontradoError } from '../../middlewares/erros';
 import * as repositorio from './lancamentos.repositorio';
 
@@ -7,7 +9,23 @@ function assinarValor(tipo: 'receita' | 'despesa', magnitude: number) {
 }
 
 async function validarConta(casaId: string, contaId: string) {
-  if (!(await repositorio.buscarConta(casaId, contaId))) throw new NaoEncontradoError('Conta não encontrada.');
+  const conta = await repositorio.buscarConta(casaId, contaId);
+  if (!conta) throw new NaoEncontradoError('Conta não encontrada.');
+  return conta;
+}
+
+type Conta = Awaited<ReturnType<typeof validarConta>>;
+
+/** No cartão, a compra vai para a fatura do ciclo da data (criada se preciso). Fora do cartão, sem fatura. */
+async function faturaDaCompra(casaId: string, conta: Conta, data: DataISO, tx: Transacao) {
+  if (conta.tipo !== 'cartao_credito') return null;
+  if (!conta.diaFechamento || !conta.diaVencimento) {
+    throw new ErroNegocio('CARTAO_SEM_CICLO', 'O cartão não tem dia de fechamento e vencimento configurados.', 409);
+  }
+  const ciclo = cicloDaCompra(data, { diaFechamento: conta.diaFechamento, diaVencimento: conta.diaVencimento });
+  const fatura = await repositorio.obterOuCriarFatura(casaId, conta.id, ciclo, tx);
+  if (!fatura) throw new ErroNegocio('ERRO_INTERNO', 'Não foi possível obter a fatura do cartão.', 500);
+  return fatura.id;
 }
 
 async function validarResponsavel(casaId: string, responsavelId: string | null | undefined) {
@@ -48,11 +66,21 @@ function validarEditavel(lancamento: Awaited<ReturnType<typeof repositorio.busca
 }
 
 export async function criar(casaId: string, usuarioId: string, dados: CriarLancamento) {
-  await validarConta(casaId, dados.contaId);
+  const conta = await validarConta(casaId, dados.contaId);
   await validarResponsavel(casaId, dados.responsavelId);
   await validarCategoria(casaId, dados.categoriaId, dados.tipo);
-  const lancamento = await repositorio.criar(casaId, usuarioId, dados, assinarValor(dados.tipo, dados.valorCentavos));
-  if (!lancamento) throw new ErroNegocio('ERRO_INTERNO', 'Não foi possível criar o lançamento.', 500);
+  const lancamento = await db.transaction(async (tx) => {
+    const faturaId = await faturaDaCompra(casaId, conta, dados.data, tx);
+    const criado = await repositorio.criar(
+      casaId,
+      usuarioId,
+      { ...dados, faturaId },
+      assinarValor(dados.tipo, dados.valorCentavos),
+      tx,
+    );
+    if (!criado) throw new ErroNegocio('ERRO_INTERNO', 'Não foi possível criar o lançamento.', 500);
+    return criado;
+  });
   return lancamento;
 }
 
@@ -64,17 +92,23 @@ export async function editar(casaId: string, id: string, entrada: EditarLancamen
   const contaId = entrada.contaId ?? atual.contaId;
   if (!categoriaId) throw new ErroNegocio('VALIDACAO', 'Informe uma categoria para o lançamento.', 400);
 
-  if (entrada.contaId !== undefined) await validarConta(casaId, contaId);
+  // Mudar a conta ou a data pode mudar a fatura da compra.
+  const conta =
+    entrada.contaId !== undefined || entrada.data !== undefined ? await validarConta(casaId, contaId) : null;
   if (entrada.responsavelId !== undefined) await validarResponsavel(casaId, entrada.responsavelId);
   await validarCategoria(casaId, categoriaId, tipo);
 
-  const dados: EditarLancamento & { valorCentavos?: number } = { ...entrada };
+  const dados: EditarLancamento & { valorCentavos?: number; faturaId?: string | null } = { ...entrada };
   if (entrada.tipo !== undefined || entrada.valorCentavos !== undefined) {
     const magnitude = entrada.valorCentavos ?? Math.abs(atual.valorCentavos);
     dados.valorCentavos = assinarValor(tipo, magnitude);
   }
-  const lancamento = await repositorio.editar(casaId, id, dados);
-  if (!lancamento) throw new NaoEncontradoError('Lançamento não encontrado.');
+  const lancamento = await db.transaction(async (tx) => {
+    if (conta) dados.faturaId = await faturaDaCompra(casaId, conta, entrada.data ?? atual.data, tx);
+    const editado = await repositorio.editar(casaId, id, dados, tx);
+    if (!editado) throw new NaoEncontradoError('Lançamento não encontrado.');
+    return editado;
+  });
   return lancamento;
 }
 

@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { app } from '../src/app';
 import { db } from '../src/db';
-import { categorias, contas, lancamentos, saldosContas, simulacoes } from '../src/db/schema';
+import { categorias, contas, faturas, lancamentos, saldosContas, simulacoes } from '../src/db/schema';
 import { criarCasa, criarUsuarioLogado, limparBanco, requisicao } from './ajudantes';
 
 const respostaLancamentoSchema = z.object({
@@ -277,5 +277,97 @@ describe('rotas de lancamentos', () => {
       409,
     );
     expect((await contexto.api.delete(`/lancamentos/${lancamentoSimulado.id}`)).status).toBe(409);
+  });
+});
+
+describe('compra no cartão de crédito', () => {
+  beforeEach(async () => {
+    await limparBanco();
+  });
+
+  const respostaComFaturaSchema = respostaLancamentoSchema.extend({ faturaId: z.uuid().nullable() });
+
+  async function prepararCartao() {
+    const contexto = await prepararCasa();
+    const [cartao] = await db
+      .insert(contas)
+      .values({ casaId: contexto.casaId, nome: 'Cartão', tipo: 'cartao_credito', diaFechamento: 3, diaVencimento: 10 })
+      .returning();
+    if (!cartao) throw new Error('Não foi possível preparar o cartão.');
+    return { ...contexto, cartaoId: cartao.id };
+  }
+
+  async function comprar(contexto: Awaited<ReturnType<typeof prepararCartao>>, data: string) {
+    const resposta = await contexto.api.post('/lancamentos', {
+      ...entrada(contexto.cartaoId, contexto.categoriaDespesaId),
+      data,
+    });
+    expect(resposta.status).toBe(201);
+    return respostaComFaturaSchema.parse(await resposta.json());
+  }
+
+  async function faturaPorId(id: string | null) {
+    if (!id) throw new Error('A compra não foi vinculada a uma fatura.');
+    const [fatura] = await db.select().from(faturas).where(eq(faturas.id, id));
+    return fatura;
+  }
+
+  it('vincula a compra à fatura do ciclo e cria a fatura com a casa do cartão', async () => {
+    const contexto = await prepararCartao();
+    const compra = await comprar(contexto, '2026-10-02');
+
+    expect(await faturaPorId(compra.faturaId)).toMatchObject({
+      casaId: contexto.casaId,
+      contaId: contexto.cartaoId,
+      mesReferencia: '2026-10-01',
+      dataFechamento: '2026-10-03',
+      dataVencimento: '2026-10-10',
+      situacao: 'aberta',
+    });
+  });
+
+  it('manda a compra do dia do fechamento e a do dia seguinte para a próxima fatura', async () => {
+    const contexto = await prepararCartao();
+    const antes = await comprar(contexto, '2026-10-02');
+    const noFechamento = await comprar(contexto, '2026-10-03');
+    const diaSeguinte = await comprar(contexto, '2026-10-04');
+
+    expect(await faturaPorId(noFechamento.faturaId)).toMatchObject({
+      mesReferencia: '2026-11-01',
+      dataFechamento: '2026-11-03',
+      dataVencimento: '2026-11-10',
+    });
+    expect(noFechamento.faturaId).not.toBe(antes.faturaId);
+    expect(diaSeguinte.faturaId).toBe(noFechamento.faturaId);
+    expect(await db.select().from(faturas).where(eq(faturas.contaId, contexto.cartaoId))).toHaveLength(2);
+  });
+
+  it('não vincula fatura a lançamento fora do cartão', async () => {
+    const contexto = await prepararCartao();
+    const resposta = await contexto.api.post('/lancamentos', entrada(contexto.contaId, contexto.categoriaDespesaId));
+    expect(respostaComFaturaSchema.parse(await resposta.json()).faturaId).toBeNull();
+  });
+
+  it('recalcula a fatura ao editar a data ou a conta da compra', async () => {
+    const contexto = await prepararCartao();
+    const compra = await comprar(contexto, '2026-10-02');
+
+    const novaData = await contexto.api.patch(`/lancamentos/${compra.id}`, { data: '2026-10-03' });
+    expect(novaData.status).toBe(200);
+    const movida = respostaComFaturaSchema.parse(await novaData.json());
+    expect((await faturaPorId(movida.faturaId))?.mesReferencia).toBe('2026-11-01');
+
+    const outraConta = await contexto.api.patch(`/lancamentos/${compra.id}`, { contaId: contexto.contaId });
+    expect(respostaComFaturaSchema.parse(await outraConta.json()).faturaId).toBeNull();
+
+    const deVolta = await contexto.api.patch(`/lancamentos/${compra.id}`, { contaId: contexto.cartaoId });
+    expect(respostaComFaturaSchema.parse(await deVolta.json()).faturaId).toBe(movida.faturaId);
+  });
+
+  it('mantém a fatura ao editar campos que não afetam o ciclo', async () => {
+    const contexto = await prepararCartao();
+    const compra = await comprar(contexto, '2026-10-02');
+    const resposta = await contexto.api.patch(`/lancamentos/${compra.id}`, { valorCentavos: 9900 });
+    expect(respostaComFaturaSchema.parse(await resposta.json()).faturaId).toBe(compra.faturaId);
   });
 });

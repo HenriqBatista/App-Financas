@@ -29,6 +29,8 @@ No `PATCH /contas/:id`, informar um dos rendimentos (taxa ao mês ou % do CDI) a
 Contas e categorias são arquivadas por `DELETE`; use `?incluirArquivadas=true` para incluí-las na listagem.
 A exclusão de lançamentos é lógica (`excluido_em`); use `POST /lancamentos/:id/restaurar` para restaurar.
 Transferências têm categoria nula, `tipo = 'transferencia'` nas duas pernas e não entram em receita/despesa.
+Lançamento em cartão de crédito recebe o `faturaId` da fatura do ciclo da data (`cicloDaCompra`); a fatura é criada
+se ainda não existir. Mudar `data` ou `contaId` no `PATCH` recalcula a fatura (fora do cartão, `faturaId` fica `null`).
 A listagem de categorias vem em árvore (principais com subcategorias); a subcategoria precisa ter a mesma
 natureza da mãe e só existem dois níveis. Cor e ícone vêm de listas fechadas (`CORES_CATEGORIA`,
 `ICONES_CATEGORIA`); a subcategoria não tem cor própria (usa a da mãe), então a API recusa `cor` nela.
