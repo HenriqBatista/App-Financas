@@ -1,4 +1,6 @@
 import type { SaldoConsolidadoGrupo, SaldoConta, Saldos } from '@financas/compartilhado';
+import { fimDoMes, hojeNoFuso } from '@financas/previsao';
+import { NaoEncontradoError } from '../../middlewares/erros';
 import * as repositorio from './saldos.repositorio';
 
 function somarSaldos(contas: SaldoConta[]): SaldoConsolidadoGrupo {
@@ -12,13 +14,18 @@ function somarSaldos(contas: SaldoConta[]): SaldoConsolidadoGrupo {
 }
 
 export async function obter(casaId: string): Promise<Saldos> {
-  const linhas = await repositorio.listarPorCasa(casaId);
+  const fusoHorario = await repositorio.buscarFusoHorario(casaId);
+  if (!fusoHorario) throw new NaoEncontradoError('Casa não encontrada.');
+  const previstoAte = fimDoMes(hojeNoFuso(fusoHorario));
+
+  const linhas = await repositorio.listarPorCasa(casaId, previstoAte);
   const contas: SaldoConta[] = linhas.map(({ disponivelParaGastar: _disponivelParaGastar, ...conta }) => conta);
   const disponiveis = linhas
     .filter((linha) => linha.disponivelParaGastar && linha.tipo !== 'cartao_credito')
     .map(({ disponivelParaGastar: _disponivelParaGastar, ...conta }) => conta);
 
   return {
+    previstoAte,
     contas,
     consolidado: {
       geral: somarSaldos(contas),

@@ -47,8 +47,8 @@ cobrem boa parte das fases 1 e 2.
   (`POST /lancamentos/:id/restaurar`) vem na issue #14. Falta listar os excluídos
   (`GET /lancamentos?excluidos=true`, junto da lista de lançamentos), a tela da lixeira e,
   opcionalmente, excluir definitivamente e limpar a lixeira após um prazo (job).
-- 🟡 **Saldos por conta e saldo consolidado.**
-  View `saldos_contas` (realizado e previsto) pronta. Falta rota e tela.
+- ✅ **Saldos por conta e saldo consolidado.**
+  `GET /saldos` (previsto até o fim do mês) e cards na página inicial.
 - ⬜ **Importação do histórico em CSV, com prévia e gravação transacional.** Depende de contas,
   categorias, lançamentos, transferências e fatura. Fica só no CSV que vocês já têm, sem OFX e sem
   conciliação contra previstos (fase 4). Ver regras de mapeamento e pontos a confirmar em

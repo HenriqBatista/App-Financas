@@ -4,6 +4,7 @@ import { usePerfil } from '@/features/autenticacao/api';
 import { estaSemCasa } from '@/features/casa/api';
 import { FormCriarCasa } from '@/features/casa/FormCriarCasa';
 import { formatarData } from '@/lib/formatar';
+import { ResumoSaldos } from './ResumoSaldos';
 
 export function PaginaInicio() {
   const { data: perfil, error } = usePerfil();
@@ -13,11 +14,14 @@ export function PaginaInicio() {
   const hoje = hojeNoFuso(perfil.casa.fusoHorario);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Olá, {perfil.nome}!</CardTitle>
-        <CardDescription>{formatarData(hoje, "EEEE, d 'de' MMMM")}</CardDescription>
-      </CardHeader>
-    </Card>
+    <div className="flex flex-col gap-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>Olá, {perfil.nome}!</CardTitle>
+          <CardDescription>{formatarData(hoje, "EEEE, d 'de' MMMM")}</CardDescription>
+        </CardHeader>
+      </Card>
+      <ResumoSaldos />
+    </div>
   );
 }
