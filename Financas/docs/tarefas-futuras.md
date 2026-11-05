@@ -25,7 +25,9 @@ cobrem boa parte das fases 1 e 2.
   CRUD na API e tela de cadastro (lista por tipo, responsável, criar, editar e arquivar) prontos.
   Falta desarquivar, que depende de rota nova na API.
 - 🟡 **Categorias e subcategorias para receitas e despesas, editáveis.**
-  Tabela `categorias` pronta (com categoria mãe e arquivamento). Falta CRUD na API e telas.
+  CRUD na API e tela de cadastro prontos: abas Despesas e Receitas, criar, renomear, mover para
+  outra mãe, cor (herdada pelas subcategorias), ícone e arquivar. Uma mãe só é arquivada depois
+  das subcategorias ativas. Falta desarquivar, que depende de rota nova na API.
 - ⬜ **Lançamento rápido de receita, despesa e transferência.** Deve ter poucos campos, valores
   padrão inteligentes (última conta usada, data de hoje) e ficar a no máximo dois toques de distância.
   A tabela `lancamentos` existe, mas não há rota nem formulário. A issue #14 entrega só a API de

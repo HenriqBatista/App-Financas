@@ -164,6 +164,14 @@ semânticas reservadas aos números e avisos.
 (cinza), nessa ordem, para séries categóricas. Cada um tem uma versão para o escuro em
 `src/index.css`. A série prevista usa linha tracejada ou opacidade reduzida, nunca outra cor.
 
+### Categorias
+Cada categoria principal pode ter uma cor da lista `--categoria-*` (azul, verde-água, violeta,
+magenta, laranja, amarelo, marrom e cinza), com uma versão para cada modo em `src/index.css`.
+Ela aparece só no **selo da categoria**: quadrado de 32px com cantos de 10px, fundo na cor a 15% e o
+ícone na cor cheia. Sem cor, o selo é `muted` com ícone em `muted-foreground`. As subcategorias
+usam a cor da mãe. A lista não tem verde nem vermelho (Margem Rule), e o azul fica longe do
+`primary` (Caneta Rule). O nome da categoria sempre acompanha o selo, então a cor nunca é a única pista.
+
 ### Named Rules
 **The Caneta Rule.** O azul só aparece onde há uma ação, uma seleção ou um foco. Se nada ali é
 clicável nem selecionado, não é azul.
@@ -319,6 +327,7 @@ telas vazias, categorias ou textos. Onde caberia um emoji, entra um ícone do lu
 | Compra parcelada | `Layers` |
 | Orçamento | `Target` |
 | Categorias | `Tags` |
+| Categoria sem ícone escolhido | `Tag` |
 | Previsão | `CalendarClock` |
 | Fechamento do mês | `CalendarCheck` |
 | Atrasado | `CircleAlert` |
@@ -330,6 +339,10 @@ telas vazias, categorias ou textos. Onde caberia um emoji, entra um ícone do lu
 | Salvar | `Save` |
 | Voltar | `ArrowLeft` |
 | Inverter o sinal do valor | `Diff` |
+
+Os ícones que o usuário escolhe para uma categoria ficam em `features/categorias/icones-categoria.ts`
+(espelhando `ICONES_CATEGORIA`). Essa lista não repete os ícones fixos da tabela acima, com uma
+exceção: `House`, que é o ícone de Início, mas também a escolha natural para uma categoria como Moradia.
 
 Conceito novo sem ícone na tabela: escolha um no [lucide.dev/icons](https://lucide.dev/icons)
 e acrescente a linha aqui no mesmo PR.
