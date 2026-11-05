@@ -8,6 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { ValorEmReais } from '@/components/ValorEmReais';
 import { estaSemCasa, useUsuariosDaCasa } from '@/features/casa/api';
 import { FormCriarCasa } from '@/features/casa/FormCriarCasa';
+import { useSaldos } from '@/features/saldos/api';
 import { formatarPercentual, formatarReais } from '@/lib/formatar';
 import { cn } from '@/lib/utils';
 import { useContas } from './api';
@@ -19,6 +20,8 @@ export function PaginaContas({ mostrarArquivadas }: { mostrarArquivadas: boolean
   const { data: contas, error, isPending, refetch } = useContas(mostrarArquivadas);
   const { data: usuarios = [] } = useUsuariosDaCasa();
   const nomesUsuarios = new Map(usuarios.map((usuario) => [usuario.id, usuario.nome]));
+  const { data: saldos } = useSaldos();
+  const saldosAtuais = new Map(saldos?.contas.map((saldo) => [saldo.contaId, saldo.saldoRealizadoCentavos]));
 
   if (estaSemCasa(error)) return <FormCriarCasa />;
 
@@ -84,7 +87,11 @@ export function PaginaContas({ mostrarArquivadas }: { mostrarArquivadas: boolean
                 <ul className="divide-y">
                   {contasDoTipo.map((conta) => (
                     <li key={conta.id}>
-                      <ItemConta conta={conta} nomeDono={conta.donoId ? nomesUsuarios.get(conta.donoId) : undefined} />
+                      <ItemConta
+                        conta={conta}
+                        nomeDono={conta.donoId ? nomesUsuarios.get(conta.donoId) : undefined}
+                        saldoAtualCentavos={saldosAtuais.get(conta.id)}
+                      />
                     </li>
                   ))}
                 </ul>
@@ -97,7 +104,14 @@ export function PaginaContas({ mostrarArquivadas }: { mostrarArquivadas: boolean
   );
 }
 
-function ItemConta({ conta, nomeDono }: { conta: Conta; nomeDono?: string }) {
+interface PropsItemConta {
+  conta: Conta;
+  nomeDono?: string;
+  /** Vem de `GET /saldos`. Fica vazio enquanto carrega e nas arquivadas, que ficam fora dos saldos. */
+  saldoAtualCentavos?: number;
+}
+
+function ItemConta({ conta, nomeDono, saldoAtualCentavos }: PropsItemConta) {
   const arquivada = conta.arquivadoEm !== null;
   const detalhes = descreverConta(conta, nomeDono);
 
@@ -116,13 +130,12 @@ function ItemConta({ conta, nomeDono }: { conta: Conta; nomeDono?: string }) {
           <p className="truncate text-xs text-muted-foreground tabular-nums">{detalhes.join(' · ')}</p>
         )}
       </div>
-      {/* Provisório: até existir `GET /saldos` (#22), a lista mostra o saldo inicial, e não o atual. */}
-      <div className="flex shrink-0 flex-col items-end">
-        <ValorEmReais centavos={conta.saldoInicialCentavos} neutro={arquivada} className="text-sm" />
-        <span className="text-xs text-muted-foreground">
-          {conta.tipo === 'cartao_credito' ? 'Valor inicial' : 'Saldo inicial'}
-        </span>
-      </div>
+      {saldoAtualCentavos !== undefined && (
+        <div className="flex shrink-0 flex-col items-end">
+          <ValorEmReais centavos={saldoAtualCentavos} className="text-sm" />
+          <span className="text-xs text-muted-foreground">Saldo atual</span>
+        </div>
+      )}
       <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
     </Link>
   );
