@@ -291,6 +291,14 @@ Firmes e diretos. Cada botão é uma ação clara, nunca enfeite.
   está logado e o botão ghost "Sair".
 - A lista de telas fica em `src/features/navegacao/itens-menu.ts`. Ao implementar uma tela,
   preencha a rota do item.
+- **Lançamento rápido:** botão primário fixo no canto inferior direito da coluna central, em
+  todas as telas autenticadas. É só o ícone `Plus` (24px) num quadrado de 48px, com
+  `aria-label="Novo lançamento"`. É uma exceção ao tamanho de 16px dos ícones em botões, para o
+  alvo ficar fácil de achar com o polegar. Sem sombra (Folha Rule): ele
+  se destaca pelo azul da ação principal. O `main` tem 96px de respiro embaixo para o botão não
+  cobrir o fim da tela. O botão abre uma folha que sobe de baixo (`Sheet side="bottom"`, até 90% da
+  altura, fundo `card`, com a largura da coluna), com o foco já no valor. Ao salvar, a folha fecha
+  na hora e um toast confirma.
 
 ### Ícones
 Ícones de traço fino, na mesma tinta do texto ao lado, como os desenhos de um caderno.

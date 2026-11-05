@@ -3,6 +3,7 @@ import { HouseIcon, MenuIcon } from 'lucide-react';
 import { useState } from 'react';
 import { AlternarTema } from '@/components/AlternarTema';
 import { Button } from '@/components/ui/button';
+import { LancamentoRapido } from '@/features/lancamentos/LancamentoRapido';
 import { MenuLateral } from '@/features/navegacao/MenuLateral';
 import { usePerfil } from './api';
 
@@ -29,9 +30,11 @@ export function LayoutAutenticado() {
         </div>
       </header>
       <MenuLateral aberto={menuAberto} aoMudar={setMenuAberto} perfil={perfil} />
-      <main className="flex-1 p-4">
+      {/* O respiro de baixo impede o botão de lançar de cobrir o fim da tela. */}
+      <main className="flex-1 p-4 pb-24">
         <Outlet />
       </main>
+      {perfil && <LancamentoRapido perfil={perfil} />}
     </div>
   );
 }
