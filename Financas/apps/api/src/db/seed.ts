@@ -27,7 +27,7 @@ async function semear() {
     .values({
       nome: 'Nossa casa',
       reservaMinimaCentavos: paraCentavos('1.000,00'),
-      taxaCdiAnualBp: 1490,
+      taxaCdiAnualBp: 1365,
       taxaCdiAtualizadaEm: new Date(),
     })
     .returning();
