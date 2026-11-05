@@ -275,6 +275,7 @@ previsto (`previsto`) e o que é simulação (`simulacao_id` preenchido).
 - `valor_centavos <> 0`.
 - Transferência **sempre** tem `transferencia_id`; os outros tipos **nunca** têm.
 - Receita e despesa sempre têm `categoria_id`.
+- A API de transferências cria as duas pernas na mesma transação; editar ou excluir por qualquer uma das pernas afeta o par. A transferência não tem categoria e não entra em receita nem despesa.
 - `compra_parcelada_id` e `numero_parcela` andam juntos: os dois preenchidos ou os dois vazios.
 - Se veio de uma recorrência, precisa de `data_recorrencia`.
 - Único por (`recorrencia_id`, `data_recorrencia`): a mesma ocorrência não é gerada duas vezes.
