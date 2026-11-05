@@ -16,6 +16,14 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
+  --color-categoria-azul: var(--categoria-azul);
+  --color-categoria-verde-agua: var(--categoria-verde-agua);
+  --color-categoria-violeta: var(--categoria-violeta);
+  --color-categoria-magenta: var(--categoria-magenta);
+  --color-categoria-laranja: var(--categoria-laranja);
+  --color-categoria-amarelo: var(--categoria-amarelo);
+  --color-categoria-marrom: var(--categoria-marrom);
+  --color-categoria-cinza: var(--categoria-cinza);
   --color-alerta-fundo: var(--alerta-fundo);
   --color-alerta: var(--alerta);
   --color-despesa: var(--despesa);
@@ -85,6 +93,19 @@
   --chart-3: oklch(0.6081 0.1658 285.59); /* #7C6FE0 */
   --chart-4: oklch(0.6264 0.1248 70.45); /* #B7791F */
   --chart-5: oklch(0.4999 0.0188 254.01); /* #5C646E */
+  /*
+   * Cores das categorias (CORES_CATEGORIA em @financas/compartilhado). Identificam a categoria no
+   * selo do ícone e, no futuro, nos gráficos. Sem verde e vermelho (reservados a receita e despesa),
+   * e o azul fica longe do primary, que é só de ação.
+   */
+  --categoria-azul: oklch(0.55 0.13 235);
+  --categoria-verde-agua: oklch(0.56 0.09 185);
+  --categoria-violeta: oklch(0.55 0.17 295);
+  --categoria-magenta: oklch(0.56 0.19 340);
+  --categoria-laranja: oklch(0.6 0.16 50);
+  --categoria-amarelo: oklch(0.6 0.12 90);
+  --categoria-marrom: oklch(0.5 0.07 55);
+  --categoria-cinza: oklch(0.4999 0.0188 254.01);
   --radius: 0.625rem;
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.2293 0.009 255.6);
@@ -124,6 +145,14 @@
   --chart-3: oklch(0.7247 0.1345 288.42); /* #A397F5 */
   --chart-4: oklch(0.7962 0.1264 81.92); /* #E5B454 */
   --chart-5: oklch(0.6596 0.0163 251.23); /* #8B939C */
+  --categoria-azul: oklch(0.74 0.12 235);
+  --categoria-verde-agua: oklch(0.76 0.1 185);
+  --categoria-violeta: oklch(0.74 0.14 295);
+  --categoria-magenta: oklch(0.74 0.16 340);
+  --categoria-laranja: oklch(0.76 0.14 55);
+  --categoria-amarelo: oklch(0.82 0.13 92);
+  --categoria-marrom: oklch(0.68 0.07 55);
+  --categoria-cinza: oklch(0.6596 0.0163 251.23);
   --sidebar: oklch(0.2667 0.011 254.03);
   --sidebar-foreground: oklch(0.9364 0.0046 258.33);
   --sidebar-primary: oklch(0.6892 0.1528 257.77);
@@ -161,6 +190,12 @@
 
   [data-slot="button"][data-size^="icon"] {
     min-width: 44px;
+  }
+
+  /* Seletores de cor e de ícone da categoria. */
+  [data-slot="toggle-group-item"] {
+    min-width: 44px;
+    min-height: 44px;
   }
 
   /* O switch já tem uma área de toque invisível (::after); aqui ela chega a 44px de altura. */

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AutenticadoRouteImport } from './routes/_autenticado'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AutenticadoIndexRouteImport } from './routes/_autenticado/index'
+import { Route as AutenticadoCategoriasIndexRouteImport } from './routes/_autenticado/categorias/index'
 import { Route as AutenticadoContasIndexRouteImport } from './routes/_autenticado/contas/index'
 import { Route as AutenticadoContasIdRouteImport } from './routes/_autenticado/contas/$id'
 import { Route as AutenticadoContasNovaRouteImport } from './routes/_autenticado/contas/nova'
@@ -30,6 +31,12 @@ const AutenticadoIndexRoute = AutenticadoIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AutenticadoRoute,
 } as any)
+const AutenticadoCategoriasIndexRoute =
+  AutenticadoCategoriasIndexRouteImport.update({
+    id: '/categorias/',
+    path: '/categorias/',
+    getParentRoute: () => AutenticadoRoute,
+  } as any)
 const AutenticadoContasIndexRoute = AutenticadoContasIndexRouteImport.update({
   id: '/contas/',
   path: '/contas/',
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/contas/$id': typeof AutenticadoContasIdRoute
   '/contas/nova': typeof AutenticadoContasNovaRoute
+  '/categorias/': typeof AutenticadoCategoriasIndexRoute
   '/contas/': typeof AutenticadoContasIndexRoute
 }
 export interface FileRoutesByTo {
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof AutenticadoIndexRoute
   '/contas/$id': typeof AutenticadoContasIdRoute
   '/contas/nova': typeof AutenticadoContasNovaRoute
+  '/categorias': typeof AutenticadoCategoriasIndexRoute
   '/contas': typeof AutenticadoContasIndexRoute
 }
 export interface FileRoutesById {
@@ -67,13 +76,21 @@ export interface FileRoutesById {
   '/_autenticado/': typeof AutenticadoIndexRoute
   '/_autenticado/contas/$id': typeof AutenticadoContasIdRoute
   '/_autenticado/contas/nova': typeof AutenticadoContasNovaRoute
+  '/_autenticado/categorias/': typeof AutenticadoCategoriasIndexRoute
   '/_autenticado/contas/': typeof AutenticadoContasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/contas/$id' | '/contas/nova' | '/contas/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/contas/$id'
+    | '/contas/nova'
+    | '/categorias/'
+    | '/contas/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/' | '/contas/$id' | '/contas/nova' | '/contas'
+  to:
+    '/login' | '/' | '/contas/$id' | '/contas/nova' | '/categorias' | '/contas'
   id:
     | '__root__'
     | '/_autenticado'
@@ -81,6 +98,7 @@ export interface FileRouteTypes {
     | '/_autenticado/'
     | '/_autenticado/contas/$id'
     | '/_autenticado/contas/nova'
+    | '/_autenticado/categorias/'
     | '/_autenticado/contas/'
   fileRoutesById: FileRoutesById
 }
@@ -112,6 +130,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AutenticadoIndexRouteImport
       parentRoute: typeof AutenticadoRoute
     }
+    '/_autenticado/categorias/': {
+      id: '/_autenticado/categorias/'
+      path: '/categorias'
+      fullPath: '/categorias/'
+      preLoaderRoute: typeof AutenticadoCategoriasIndexRouteImport
+      parentRoute: typeof AutenticadoRoute
+    }
     '/_autenticado/contas/': {
       id: '/_autenticado/contas/'
       path: '/contas'
@@ -140,6 +165,7 @@ interface AutenticadoRouteChildren {
   AutenticadoIndexRoute: typeof AutenticadoIndexRoute
   AutenticadoContasIdRoute: typeof AutenticadoContasIdRoute
   AutenticadoContasNovaRoute: typeof AutenticadoContasNovaRoute
+  AutenticadoCategoriasIndexRoute: typeof AutenticadoCategoriasIndexRoute
   AutenticadoContasIndexRoute: typeof AutenticadoContasIndexRoute
 }
 
@@ -147,6 +173,7 @@ const AutenticadoRouteChildren: AutenticadoRouteChildren = {
   AutenticadoIndexRoute: AutenticadoIndexRoute,
   AutenticadoContasIdRoute: AutenticadoContasIdRoute,
   AutenticadoContasNovaRoute: AutenticadoContasNovaRoute,
+  AutenticadoCategoriasIndexRoute: AutenticadoCategoriasIndexRoute,
   AutenticadoContasIndexRoute: AutenticadoContasIndexRoute,
 }
 

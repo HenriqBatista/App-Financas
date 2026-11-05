@@ -59,7 +59,7 @@ export const gruposMenu: GrupoMenu[] = [
   {
     titulo: 'Cadastros',
     itens: [
-      { rotulo: 'Categorias', icone: TagsIcon },
+      { rotulo: 'Categorias', icone: TagsIcon, para: '/categorias' },
       { rotulo: 'Importar CSV', icone: FileUpIcon },
       { rotulo: 'Configurações', icone: SettingsIcon },
     ],
