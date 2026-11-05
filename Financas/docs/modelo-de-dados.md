@@ -137,12 +137,14 @@ No orçamento, a subcategoria soma na categoria mãe.
 | `categoria_pai_id` | Categoria mãe. Vazio = categoria principal. |
 | `nome` | Nome exibido. |
 | `natureza` | Se é categoria de receita ou de despesa. |
-| `cor` | Cor para gráficos (ex.: `#22c55e`). |
-| `icone` | Nome do ícone na interface (ex.: `shopping-cart`). |
+| `cor` | Só na categoria principal: chave de `CORES_CATEGORIA` (ex.: `violeta`), que vira o token `--categoria-violeta` no front. Vazio = neutra. A subcategoria fica sempre vazia e usa a cor da mãe. |
+| `icone` | Nome do ícone do lucide, de `ICONES_CATEGORIA` (ex.: `shopping-cart`). Mãe e subcategorias escolhem cada uma. Vazio = ícone padrão (`Tag`). |
 | `arquivado_em` | Quando deixou de ser usada. Vazio = ativa. |
 
 **Restrições:** único por (`casa_id`, `categoria_pai_id`, `nome`) com *nulls not distinct*: não
 pode haver dois nomes iguais debaixo da mesma mãe, nem duas categorias principais com o mesmo nome.
+As listas de cores e ícones ficam em `packages/compartilhado/src/categorias.ts` e são validadas pelo
+Zod (a coluna é `text`). Subcategoria com `cor` preenchida é recusada pela API.
 
 ### `etiquetas`: marcadores livres
 

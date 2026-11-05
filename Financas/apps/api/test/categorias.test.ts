@@ -161,6 +161,62 @@ describe('rotas de categorias', () => {
     expect(linha?.arquivadoEm).not.toBeNull();
   });
 
+  it('grava cor e ícone e move a subcategoria para outra mãe', async () => {
+    const { api } = await prepararCasa('Casa das cores');
+    const alimentacao = await criarCategoria(api, {
+      nome: 'Alimentação',
+      natureza: 'despesa',
+      cor: 'laranja',
+      icone: 'utensils-crossed',
+    });
+    const lazer = await criarCategoria(api, { nome: 'Lazer', natureza: 'despesa', cor: 'violeta' });
+    const delivery = await criarCategoria(api, {
+      nome: 'Delivery',
+      natureza: 'despesa',
+      categoriaPaiId: alimentacao.id,
+      icone: 'bike',
+    });
+
+    const movida = await api.patch(`/categorias/${delivery.id}`, { categoriaPaiId: lazer.id });
+    expect(movida.status).toBe(200);
+
+    const resposta = await api.get(`/categorias/${lazer.id}`);
+    const corpo = z
+      .object({ cor: z.string(), subcategorias: z.array(z.object({ id: z.uuid(), icone: z.string().nullable() })) })
+      .parse(await resposta.json());
+    expect(corpo.cor).toBe('violeta');
+    expect(corpo.subcategorias).toEqual([{ id: delivery.id, icone: 'bike' }]);
+  });
+
+  it('rejeita cor própria na subcategoria, inclusive ao virar subcategoria', async () => {
+    const { api } = await prepararCasa('Casa da cor herdada');
+    const mae = await criarCategoria(api, { nome: 'Saúde', natureza: 'despesa', cor: 'marrom' });
+
+    const criacao = await api.post('/categorias', {
+      nome: 'Farmácia',
+      natureza: 'despesa',
+      categoriaPaiId: mae.id,
+      cor: 'azul',
+    });
+    expect(criacao.status).toBe(400);
+
+    // Uma principal com cor só vira subcategoria se a cor for limpa junto.
+    const academia = await criarCategoria(api, { nome: 'Academia', natureza: 'despesa', cor: 'magenta' });
+    const semLimpar = await api.patch(`/categorias/${academia.id}`, { categoriaPaiId: mae.id });
+    expect(semLimpar.status).toBe(400);
+    expect(respostaErroSchema.parse(await semLimpar.json()).erro.codigo).toBe('VALIDACAO');
+
+    const limpando = await api.patch(`/categorias/${academia.id}`, { categoriaPaiId: mae.id, cor: null });
+    expect(limpando.status).toBe(200);
+  });
+
+  it('rejeita cor e ícone fora da lista', async () => {
+    const { api } = await prepararCasa('Casa da lista');
+
+    expect((await api.post('/categorias', { nome: 'X', natureza: 'despesa', cor: '#ff0000' })).status).toBe(400);
+    expect((await api.post('/categorias', { nome: 'Y', natureza: 'despesa', icone: 'nao-existe' })).status).toBe(400);
+  });
+
   it('responde 404 para categoria inexistente', async () => {
     const { api } = await prepararCasa('Casa do inexistente');
     const id = randomUUID();
