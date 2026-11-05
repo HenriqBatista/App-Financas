@@ -11,14 +11,11 @@ import { useCriarLancamento } from './api';
 import { FormLancamentoRapido } from './FormLancamentoRapido';
 import { guardarUltimaConta, lerUltimaConta } from './ultima-conta';
 
-/** Compra no cartão precisa entrar na fatura certa, o que a API ainda não faz (#16). */
-const podeLancarRapido = (conta: Conta) => conta.tipo !== 'cartao_credito';
-
-/** Última conta usada; se ela sumiu, a primeira disponível para gastar; senão, a primeira. */
+/** Última conta usada; se ela sumiu, a primeira disponível para gastar que não é cartão; senão, a primeira. */
 function escolherContaPadrao(contas: Conta[], ultimaContaId: string | null) {
   return (
     contas.find((conta) => conta.id === ultimaContaId) ??
-    contas.find((conta) => conta.disponivelParaGastar) ??
+    contas.find((conta) => conta.disponivelParaGastar && conta.tipo !== 'cartao_credito') ??
     contas[0]
   )?.id;
 }
@@ -29,13 +26,12 @@ function escolherContaPadrao(contas: Conta[], ultimaContaId: string | null) {
  */
 export function LancamentoRapido({ perfil }: { perfil: Perfil }) {
   // Busca já no layout para a folha abrir com as listas prontas.
-  const { data: todasContas = [] } = useContas();
+  const { data: contas = [] } = useContas();
   const { data: categorias = [] } = useCategorias();
   const criar = useCriarLancamento();
   /** `null` = fechada. Com valores = aberta para revisar um envio que falhou. */
   const [aberta, setAberta] = useState<{ rascunho: CriarLancamento | null } | null>(null);
 
-  const contas = todasContas.filter(podeLancarRapido);
   const hoje = hojeNoFuso(perfil.casa.fusoHorario);
   const contaPadraoId = escolherContaPadrao(contas, lerUltimaConta(perfil.id));
 
