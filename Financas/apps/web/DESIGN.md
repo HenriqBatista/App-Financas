@@ -199,8 +199,10 @@ aponta para a mesma Geist.
   alinharem em colunas.
 - O nome do app no cabeçalho usa 600 no tamanho do corpo.
 
-Display e headline ainda não existem. O destaque do "livre para gastar" e dos dashboards vai
-definir esse degrau quando for construído.
+- **Display** (500, 1.875rem / `text-3xl`, `tabular-nums`): só o valor do "livre para gastar" na
+  página inicial. O saldo total logo abaixo usa `text-xl`.
+
+Headline ainda não existe; os dashboards vão definir esse degrau quando forem construídos.
 
 ### Named Rules
 **The Coluna Rule.** Todo valor em dinheiro usa números tabulares (`tabular-nums`) e é
