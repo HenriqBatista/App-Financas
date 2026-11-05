@@ -6,14 +6,14 @@ const tipoLancamentoReceitaDespesaSchema = z.enum(TIPOS_LANCAMENTO).extract(['re
 const situacaoLancamentoObrigatoriaSchema = z.enum(SITUACOES_LANCAMENTO);
 
 const camposLancamentoSchema = z.object({
-  contaId: idSchema,
+  contaId: z.uuid({ error: 'Escolha uma conta.' }),
   tipo: tipoLancamentoReceitaDespesaSchema,
   valorCentavos: centavosPositivoSchema,
   data: dataISOSchema,
   situacao: situacaoLancamentoObrigatoriaSchema,
   descricao: z.string().trim().min(1).nullable().optional(),
   observacoes: z.string().nullable().optional(),
-  categoriaId: idSchema,
+  categoriaId: z.uuid({ error: 'Escolha uma categoria.' }),
   responsavelId: idSchema.nullable().optional(),
 });
 
