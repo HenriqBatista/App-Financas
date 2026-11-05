@@ -126,3 +126,17 @@ ocorrência apagada.
 `POST /lancamentos/:id/restaurar` volta `excluido_em` para nulo (a "lixeira"). Restaurar com a
 conta ou a categoria arquivada retorna `409`. Listar a lixeira e limpá-la por prazo ficam como
 tarefa futura.
+
+## 2026-11-05 — Saldo previsto no fim do mês
+
+### `GET /saldos` corta o previsto no último dia do mês atual
+A view `saldos_contas` soma **todos** os previstos, que com as recorrências vão até ~12 meses à
+frente. Para a página inicial isso não serve: o que importa é como o mês termina. Por isso a API
+usa a view só para o realizado e soma por conta os previstos com `data <= previstoAte`, em que
+`previstoAte = fimDoMes(hojeNoFuso(casa.fusoHorario))`. Previstos atrasados entram, porque ainda
+não aconteceram. A resposta devolve `previstoAte` para a tela exibir a data. A view não mudou.
+
+### O pagamento da fatura ainda não entra
+O pagamento previsto da fatura é derivado pelo motor e não existe em `lancamentos`, então o
+previsto da conta corrente ainda não o desconta. A previsão completa vem de `preverFluxo`, na
+tela de previsão.

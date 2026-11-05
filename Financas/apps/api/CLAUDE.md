@@ -20,7 +20,8 @@ src/
 
 Módulos disponíveis: `usuarios` (`GET /eu`, `GET /usuarios` com as pessoas da casa), `casa` (`GET/PATCH /casa`,
 a casa da sessão; por enquanto o `PATCH` só altera a taxa do CDI), `contas` (`GET/POST /contas`, `GET/PATCH/DELETE /contas/:id`),
-`categorias` (`GET/POST /categorias`, `GET/PATCH/DELETE /categorias/:id`) e `lancamentos` (`POST /lancamentos`,
+`categorias` (`GET/POST /categorias`, `GET/PATCH/DELETE /categorias/:id`), `saldos` (`GET /saldos`, realizado
+e previsto até o fim do mês por conta, mais o consolidado) e `lancamentos` (`POST /lancamentos`,
 `PATCH/DELETE /lancamentos/:id`, `POST /lancamentos/:id/restaurar`).
 No `PATCH /contas/:id`, informar um dos rendimentos (taxa ao mês ou % do CDI) apaga o outro.
 Contas e categorias são arquivadas por `DELETE`; use `?incluirArquivadas=true` para incluí-las na listagem.

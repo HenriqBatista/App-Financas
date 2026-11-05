@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { centavosSchema, idSchema } from './comuns';
+import { centavosSchema, dataISOSchema, idSchema } from './comuns';
 import { tipoContaSchema } from './enums';
 
 export const saldoContaSchema = z.object({
@@ -16,6 +16,8 @@ export const saldoConsolidadoGrupoSchema = z.object({
 });
 
 export const saldosSchema = z.object({
+  /** Último dia do mês atual (no fuso da casa): o previsto soma os previstos até esta data. */
+  previstoAte: dataISOSchema,
   contas: z.array(saldoContaSchema),
   consolidado: z.object({
     geral: saldoConsolidadoGrupoSchema,
