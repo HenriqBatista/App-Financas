@@ -7,3 +7,4 @@ export * from './enums';
 export * from './erros';
 export * from './lancamentos';
 export * from './saldos';
+export * from './transferencias';

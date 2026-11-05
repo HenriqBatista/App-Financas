@@ -32,10 +32,11 @@ cobrem boa parte das fases 1 e 2.
   padrão inteligentes (última conta usada, data de hoje) e ficar a no máximo dois toques de distância.
   A tabela `lancamentos` existe, mas não há rota nem formulário. A issue #14 entrega só a API de
   receita e despesa (`POST`, `PATCH`, `DELETE` com soft delete e `POST /lancamentos/:id/restaurar`);
-  transferência e formulário continuam a fazer.
+  a API de transferência vem em issue separada e o formulário continua a fazer.
 - 🟡 **Transferências entre contas, que não contam como receita nem despesa.** É o caso das
   aplicações e resgates nas caixinhas.
-  Modelo de duas pernas com `transferenciaId` pronto no banco e tratado pelo motor. Falta API e tela.
+  Modelo de duas pernas com `transferenciaId` pronto no banco e tratado pelo motor. API pronta
+  (`POST/PATCH/DELETE /transferencias` e `POST /transferencias/:id/restaurar`); falta a tela.
 - 🟡 **Fatura do cartão: cada compra entra automaticamente na fatura certa conforme a data de fechamento.** O pagamento da fatura é feito a partir da conta corrente.
   Cálculo do ciclo (`cicloDaCompra`, `cicloDoMes`) e pagamento previsto derivado no
   `preverFluxo` prontos e testados; tabela `faturas` pronta. Falta API e tela da fatura e do pagamento.

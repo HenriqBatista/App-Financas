@@ -21,11 +21,14 @@ src/
 Módulos disponíveis: `usuarios` (`GET /eu`, `GET /usuarios` com as pessoas da casa), `casa` (`GET/PATCH /casa`,
 a casa da sessão; por enquanto o `PATCH` só altera a taxa do CDI), `contas` (`GET/POST /contas`, `GET/PATCH/DELETE /contas/:id`),
 `categorias` (`GET/POST /categorias`, `GET/PATCH/DELETE /categorias/:id`), `saldos` (`GET /saldos`, realizado
-e previsto até o fim do mês por conta, mais o consolidado) e `lancamentos` (`POST /lancamentos`,
-`PATCH/DELETE /lancamentos/:id`, `POST /lancamentos/:id/restaurar`).
+e previsto até o fim do mês por conta, mais o consolidado), `lancamentos` (`POST /lancamentos`,
+`PATCH/DELETE /lancamentos/:id`, `POST /lancamentos/:id/restaurar`) e `transferencias`
+(`POST /transferencias`, `PATCH/DELETE /transferencias/:id`, `POST /transferencias/:id/restaurar`;
+as operações sempre afetam as duas pernas e o `:id` pode ser o `transferenciaId` ou o id de qualquer perna).
 No `PATCH /contas/:id`, informar um dos rendimentos (taxa ao mês ou % do CDI) apaga o outro.
 Contas e categorias são arquivadas por `DELETE`; use `?incluirArquivadas=true` para incluí-las na listagem.
 A exclusão de lançamentos é lógica (`excluido_em`); use `POST /lancamentos/:id/restaurar` para restaurar.
+Transferências têm categoria nula, `tipo = 'transferencia'` nas duas pernas e não entram em receita/despesa.
 Lançamento em cartão de crédito recebe o `faturaId` da fatura do ciclo da data (`cicloDaCompra`); a fatura é criada
 se ainda não existir. Mudar `data` ou `contaId` no `PATCH` recalcula a fatura (fora do cartão, `faturaId` fica `null`).
 A listagem de categorias vem em árvore (principais com subcategorias); a subcategoria precisa ter a mesma
