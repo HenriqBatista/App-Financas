@@ -35,9 +35,9 @@ pnpm db:migrate             # aplica migrações
 pnpm db:seed                # dados de exemplo
 ```
 
-**Antes de dizer que terminou uma tarefa:** rode `pnpm typecheck`, `pnpm lint` e `pnpm test`.
-Só conclua com os três passando. Se algo falhar e não for relacionado à sua mudança, avise em
-vez de "consertar" por conta própria.
+**Ao terminar uma tarefa:** não rode `pnpm typecheck`, `pnpm lint` e `pnpm test` por conta
+própria. **Pergunte** se é para rodá-los. Se a resposta for sim, só conclua com os três passando.
+Se algo falhar e não for relacionado à sua mudança, avise em vez de "consertar" por conta própria.
 
 ## Regras invioláveis
 
