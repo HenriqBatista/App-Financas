@@ -11,6 +11,7 @@ import {
   hojeNoFuso,
   ocorrencias,
   paraCentavos,
+  situacaoDaFatura,
   somarMeses,
 } from '../src';
 
@@ -107,6 +108,25 @@ describe('ciclo da fatura', () => {
   });
   it('fechamento dia 30 em fevereiro vira dia 28', () => {
     expect(cicloDaCompra('2026-02-15', { diaFechamento: 30, diaVencimento: 7 }).dataFechamento).toBe('2026-02-28');
+  });
+});
+
+describe('situação da fatura', () => {
+  const fatura = { situacao: 'aberta' as const, dataFechamento: '2026-10-03' };
+
+  it('fica aberta até a véspera do fechamento', () => {
+    expect(situacaoDaFatura(fatura, '2026-10-02')).toBe('aberta');
+  });
+  it('fecha no próprio dia do fechamento, como a compra desse dia vai para a próxima', () => {
+    expect(situacaoDaFatura(fatura, '2026-10-03')).toBe('fechada');
+    expect(situacaoDaFatura(fatura, '2026-10-20')).toBe('fechada');
+  });
+  it('paga continua paga em qualquer data', () => {
+    expect(situacaoDaFatura({ ...fatura, situacao: 'paga' }, '2026-10-01')).toBe('paga');
+    expect(situacaoDaFatura({ ...fatura, situacao: 'paga' }, '2026-12-01')).toBe('paga');
+  });
+  it('ignora uma situação fechada gravada antes do fechamento', () => {
+    expect(situacaoDaFatura({ ...fatura, situacao: 'fechada' }, '2026-10-01')).toBe('aberta');
   });
 });
 

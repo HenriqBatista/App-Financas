@@ -39,7 +39,9 @@ cobrem boa parte das fases 1 e 2.
   lançamento rápido. Editar e excluir pela tela dependem da lista de lançamentos.
 - 🟡 **Fatura do cartão: cada compra entra automaticamente na fatura certa conforme a data de fechamento.** O pagamento da fatura é feito a partir da conta corrente.
   Cálculo do ciclo (`cicloDaCompra`, `cicloDoMes`) e pagamento previsto derivado no
-  `preverFluxo` prontos e testados; tabela `faturas` pronta. Falta API e tela da fatura e do pagamento.
+  `preverFluxo` prontos e testados; tabela `faturas` pronta. A compra no cartão já entra na fatura do
+  ciclo. API (`GET /faturas`, `GET /faturas/do-mes`) e telas prontas: lista no menu (`/faturas`, com
+  abertas, fechadas e pagas) e detalhe (`/contas/:id/fatura`, com navegação mês a mês). Falta o pagamento (#25).
 - 🟡 **Status previsto ou realizado em todo lançamento.** É a base de toda a previsão, então precisa existir desde o início.
   Coluna `situacao` em `lancamentos`, regras no motor e exposição obrigatória na API prontas. Falta a tela.
 - ⬜ **Lista de lançamentos agrupada por data, com saldo corrente e filtro por mês, conta e categoria.**
