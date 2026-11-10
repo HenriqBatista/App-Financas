@@ -2,6 +2,7 @@ import type { SituacaoLancamento } from '@financas/compartilhado';
 import type { DataISO } from '@financas/previsao';
 import { ArrowDownLeftIcon, ArrowLeftRightIcon, ArrowUpRightIcon } from 'lucide-react';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { cn } from '@/lib/utils';
 
 /** O que o lançamento rápido cria. A transferência vai para outra rota, mas fica no mesmo seletor. */
 export type TipoRapido = 'despesa' | 'receita' | 'transferencia';
@@ -20,6 +21,12 @@ interface PropsSeletorTipo {
   onChange: (tipo: TipoRapido) => void;
 }
 
+/**
+ * Aqui os textos têm tamanhos bem diferentes ("Transferência" é o dobro de "Receita"): cada item parte
+ * da largura do próprio conteúdo e só a sobra é dividida igualmente, então a folga até a borda é a mesma nos três.
+ */
+const classeItemTipo = cn(classeItemAlternancia, 'flex-auto');
+
 export function SeletorTipo({ value, onChange }: PropsSeletorTipo) {
   return (
     <ToggleGroup
@@ -31,15 +38,15 @@ export function SeletorTipo({ value, onChange }: PropsSeletorTipo) {
       className="w-full"
       aria-label="Tipo do lançamento"
     >
-      <ToggleGroupItem value="despesa" className={classeItemAlternancia}>
+      <ToggleGroupItem value="despesa" className={classeItemTipo}>
         <ArrowUpRightIcon aria-hidden="true" />
         Despesa
       </ToggleGroupItem>
-      <ToggleGroupItem value="receita" className={classeItemAlternancia}>
+      <ToggleGroupItem value="receita" className={classeItemTipo}>
         <ArrowDownLeftIcon aria-hidden="true" />
         Receita
       </ToggleGroupItem>
-      <ToggleGroupItem value="transferencia" className={classeItemAlternancia}>
+      <ToggleGroupItem value="transferencia" className={classeItemTipo}>
         <ArrowLeftRightIcon aria-hidden="true" />
         Transferência
       </ToggleGroupItem>
