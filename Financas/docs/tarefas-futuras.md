@@ -28,15 +28,15 @@ cobrem boa parte das fases 1 e 2.
   CRUD na API e tela de cadastro prontos: abas Despesas e Receitas, criar, renomear, mover para
   outra mãe, cor (herdada pelas subcategorias), ícone e arquivar. Uma mãe só é arquivada depois
   das subcategorias ativas. Falta desarquivar, que depende de rota nova na API.
-- ⬜ **Lançamento rápido de receita, despesa e transferência.** Deve ter poucos campos, valores
+- ✅ **Lançamento rápido de receita, despesa e transferência.** Deve ter poucos campos, valores
   padrão inteligentes (última conta usada, data de hoje) e ficar a no máximo dois toques de distância.
-  A tabela `lancamentos` existe, mas não há rota nem formulário. A issue #14 entrega só a API de
-  receita e despesa (`POST`, `PATCH`, `DELETE` com soft delete e `POST /lancamentos/:id/restaurar`);
-  a API de transferência vem em issue separada e o formulário continua a fazer.
+  Botão fixo que abre uma folha com Despesa, Receita e Transferência; a conta começa na última usada
+  e, na transferência, o destino começa na primeira caixinha. O saldo da tela muda na hora (otimista).
 - 🟡 **Transferências entre contas, que não contam como receita nem despesa.** É o caso das
   aplicações e resgates nas caixinhas.
   Modelo de duas pernas com `transferenciaId` pronto no banco e tratado pelo motor. API pronta
-  (`POST/PATCH/DELETE /transferencias` e `POST /transferencias/:id/restaurar`); falta a tela.
+  (`POST/PATCH/DELETE /transferencias` e `POST /transferencias/:id/restaurar`) e criação pelo
+  lançamento rápido. Editar e excluir pela tela dependem da lista de lançamentos.
 - 🟡 **Fatura do cartão: cada compra entra automaticamente na fatura certa conforme a data de fechamento.** O pagamento da fatura é feito a partir da conta corrente.
   Cálculo do ciclo (`cicloDaCompra`, `cicloDoMes`) e pagamento previsto derivado no
   `preverFluxo` prontos e testados; tabela `faturas` pronta. Falta API e tela da fatura e do pagamento.
