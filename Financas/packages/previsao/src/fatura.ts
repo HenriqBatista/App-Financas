@@ -71,6 +71,18 @@ export function situacaoDaFatura(
   return hoje >= fatura.dataFechamento ? 'fechada' : 'aberta';
 }
 
+/**
+ * O que a coluna `faturas.situacao` deve guardar, pelos valores da fatura: `paga` quando os pagamentos
+ * cobrem o total (pagar a mais também quita), senão `aberta`. `fechada` não é gravada: sai da data
+ * em `situacaoDaFatura`. Fatura sem nada a cobrar (total zero ou negativo) não fica paga.
+ */
+export function situacaoGravadaDaFatura(valores: {
+  totalCentavos: number;
+  pagoCentavos: number;
+}): Extract<SituacaoFatura, 'aberta' | 'paga'> {
+  return valores.totalCentavos > 0 && valores.pagoCentavos >= valores.totalCentavos ? 'paga' : 'aberta';
+}
+
 /** O ciclo `n` faturas depois. Usado para distribuir parcelas. */
 export function avancarCiclo(ciclo: CicloFatura, n: number, cfg: ConfigCartao): CicloFatura {
   return cicloDoMes(somarMeses(ciclo.mesReferencia, n), cfg);

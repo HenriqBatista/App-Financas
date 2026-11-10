@@ -1,5 +1,7 @@
 import type { CriarTransferencia, EditarTransferencia } from '@financas/compartilhado';
+import { db } from '../../db';
 import { ErroNegocio, NaoEncontradoError } from '../../middlewares/erros';
+import { sincronizarSituacao } from '../faturas/faturas.repositorio';
 import * as repositorio from './transferencias.repositorio';
 
 type LancamentoTransferencia = repositorio.LancamentoTransferencia;
@@ -82,7 +84,9 @@ export async function editar(
   if (entrada.contaDestinoId !== undefined) await validarConta(casaId, contaDestinoId, 'destino');
   if (entrada.responsavelId !== undefined) await validarResponsavel(casaId, entrada.responsavelId);
 
-  const pernas = await repositorio.editarPar(casaId, {
+  // Pagamento de fatura: se o destino deixa de ser o cartão, a perna sai da fatura.
+  const faturaIdDestino = contaDestinoId === atual.destino.contaId ? atual.destino.faturaId : null;
+  const dados = {
     origemId: atual.origem.id,
     destinoId: atual.destino.id,
     transferenciaId: atual.transferenciaId,
@@ -94,13 +98,24 @@ export async function editar(
     descricao: entrada.descricao !== undefined ? entrada.descricao : atual.origem.descricao,
     observacoes: entrada.observacoes !== undefined ? entrada.observacoes : atual.origem.observacoes,
     responsavelId: entrada.responsavelId !== undefined ? entrada.responsavelId : atual.origem.responsavelId,
+    faturaIdDestino,
+  };
+  const pernas = await db.transaction(async (tx) => {
+    const editadas = await repositorio.editarPar(casaId, dados, tx);
+    // Valor, situação ou destino do pagamento mudam o pago da fatura.
+    await sincronizarSituacao(tx, casaId, [atual.origem.faturaId, atual.destino.faturaId]);
+    return editadas;
   });
   return separarPernas(pernas);
 }
 
 export async function excluir(casaId: string, referencia: string): Promise<void> {
   const atual = await obterAtivas(casaId, referencia);
-  await repositorio.excluirPar(casaId, atual.transferenciaId);
+  await db.transaction(async (tx) => {
+    await repositorio.excluirPar(casaId, atual.transferenciaId, tx);
+    // Desfazer um pagamento devolve a fatura para aberta.
+    await sincronizarSituacao(tx, casaId, [atual.origem.faturaId, atual.destino.faturaId]);
+  });
 }
 
 export async function restaurar(casaId: string, referencia: string): Promise<ParTransferencia> {
@@ -116,6 +131,10 @@ export async function restaurar(casaId: string, referencia: string): Promise<Par
     );
   }
 
-  const pernas = await repositorio.restaurarPar(casaId, atual.transferenciaId);
+  const pernas = await db.transaction(async (tx) => {
+    const restauradas = await repositorio.restaurarPar(casaId, atual.transferenciaId, tx);
+    await sincronizarSituacao(tx, casaId, [atual.origem.faturaId, atual.destino.faturaId]);
+    return restauradas;
+  });
   return separarPernas(pernas);
 }

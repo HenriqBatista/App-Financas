@@ -50,8 +50,8 @@ export async function editar(
   return lancamento;
 }
 
-export async function excluir(casaId: string, id: string) {
-  const [lancamento] = await db
+export async function excluir(casaId: string, id: string, executor: Executor = db) {
+  const [lancamento] = await executor
     .update(lancamentos)
     .set({ excluidoEm: new Date() })
     .where(and(eq(lancamentos.casaId, casaId), eq(lancamentos.id, id), isNull(lancamentos.excluidoEm)))
@@ -59,8 +59,8 @@ export async function excluir(casaId: string, id: string) {
   return lancamento;
 }
 
-export async function restaurar(casaId: string, id: string) {
-  const [lancamento] = await db
+export async function restaurar(casaId: string, id: string, executor: Executor = db) {
+  const [lancamento] = await executor
     .update(lancamentos)
     .set({ excluidoEm: null })
     .where(and(eq(lancamentos.casaId, casaId), eq(lancamentos.id, id), isNotNull(lancamentos.excluidoEm)))

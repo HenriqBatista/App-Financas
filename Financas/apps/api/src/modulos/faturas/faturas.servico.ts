@@ -1,4 +1,4 @@
-import type { FaturaDetalhe, FaturaResumo } from '@financas/compartilhado';
+import type { FaturaDetalhe, FaturaResumo, PagarFatura } from '@financas/compartilhado';
 import {
   type CicloFatura,
   cicloDaCompra,
@@ -7,7 +7,9 @@ import {
   hojeNoFuso,
   situacaoDaFatura,
 } from '@financas/previsao';
+import { db } from '../../db';
 import { ErroNegocio, NaoEncontradoError } from '../../middlewares/erros';
+import * as repositorioTransferencias from '../transferencias/transferencias.repositorio';
 import * as repositorio from './faturas.repositorio';
 
 type LinhaFatura = Awaited<ReturnType<typeof repositorio.listar>>[number];
@@ -77,14 +79,78 @@ export async function obterDoMes(casaId: string, contaId: string, mes: DataISO):
   const hoje = await obterHoje(casaId);
 
   const registro = await repositorio.buscarDoMes(casaId, contaId, mes);
-  if (registro) {
-    const compras = await repositorio.listarCompras(casaId, registro.id);
-    return { ...paraResumo(registro, hoje), compras };
-  }
+  if (registro) return detalhar(casaId, registro, hoje);
 
   if (!cartao.diaFechamento || !cartao.diaVencimento) {
     throw new ErroNegocio('CARTAO_SEM_CICLO', 'O cartão não tem dia de fechamento e vencimento configurados.', 409);
   }
   const ciclo = cicloDoMes(mes, { diaFechamento: cartao.diaFechamento, diaVencimento: cartao.diaVencimento });
-  return { ...faturaVazia(contaId, ciclo, hoje), compras: [] };
+  return { ...faturaVazia(contaId, ciclo, hoje), compras: [], pagamentos: [] };
+}
+
+async function detalhar(casaId: string, registro: LinhaFatura, hoje: DataISO): Promise<FaturaDetalhe> {
+  const [compras, pagamentos] = await Promise.all([
+    repositorio.listarCompras(casaId, registro.id),
+    repositorio.listarPagamentos(casaId, registro.id),
+  ]);
+  return { ...paraResumo(registro, hoje), compras, pagamentos };
+}
+
+/** A conta que paga precisa ser da casa, estar ativa e não ser outro cartão. */
+async function validarContaPagadora(casaId: string, contaId: string) {
+  const conta = await repositorio.buscarConta(casaId, contaId);
+  if (!conta) throw new NaoEncontradoError('Conta de origem não encontrada.');
+  if (conta.arquivadoEm) {
+    throw new ErroNegocio('REFERENCIA_ARQUIVADA', 'A conta de origem está arquivada.', 409);
+  }
+  if (conta.tipo === 'cartao_credito') {
+    throw new ErroNegocio(
+      'CONTA_ORIGEM_INVALIDA',
+      'A fatura é paga a partir de uma conta, e não de outro cartão.',
+      409,
+    );
+  }
+}
+
+/**
+ * Paga a fatura (inteira, em parte ou a mais) com uma transferência **realizada** da conta para o
+ * cartão, com `fatura_id` na perna do cartão. Nunca cria pagamento previsto: esse é derivado pelo
+ * `preverFluxo`. A situação gravada vira `paga` quando os pagamentos cobrem o total.
+ */
+export async function pagar(
+  casaId: string,
+  usuarioId: string,
+  faturaId: string,
+  dados: PagarFatura,
+): Promise<FaturaDetalhe> {
+  const fatura = await repositorio.buscarPorId(casaId, faturaId);
+  if (!fatura) throw new NaoEncontradoError('Fatura não encontrada.');
+  const cartao = await repositorio.buscarConta(casaId, fatura.contaId);
+  if (!cartao) throw new NaoEncontradoError('Cartão não encontrado.');
+  await validarContaPagadora(casaId, dados.contaOrigemId);
+
+  const [ano, mes] = fatura.mesReferencia.split('-');
+  await db.transaction(async (tx) => {
+    await repositorioTransferencias.criarPar(
+      casaId,
+      usuarioId,
+      {
+        contaOrigemId: dados.contaOrigemId,
+        contaDestinoId: cartao.id,
+        valorCentavos: dados.valorCentavos,
+        data: dados.data,
+        situacao: 'realizado',
+        descricao: dados.descricao ?? `Fatura ${cartao.nome} ${mes}/${ano}`,
+        observacoes: null,
+        responsavelId: null,
+        faturaIdDestino: fatura.id,
+      },
+      tx,
+    );
+    await repositorio.sincronizarSituacao(tx, casaId, [fatura.id]);
+  });
+
+  const atualizada = await repositorio.buscarPorId(casaId, faturaId);
+  if (!atualizada) throw new NaoEncontradoError('Fatura não encontrada.');
+  return detalhar(casaId, atualizada, await obterHoje(casaId));
 }

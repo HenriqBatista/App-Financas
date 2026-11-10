@@ -31,6 +31,11 @@ Fatura sem compra vem calculada pelo ciclo, com `id: null`, sem gravar nada).
 O total da fatura não é gravado: é a soma das compras (estorno reduz), sem excluídos nem simulações; as
 pernas de transferência no cartão contam como pagamento (`pagoCentavos`, só as realizadas). A situação
 `aberta`/`fechada` sai da data (`situacaoDaFatura`); só `paga` vem do banco.
+`POST /faturas/:id/pagar` grava o pagamento (parcial, total ou a mais) como transferência **realizada** da conta
+para o cartão, com `fatura_id` na perna do cartão; o detalhe da fatura lista os `pagamentos`, e desfazer é
+`DELETE /transferencias/:id`. Uma transferência comum para o cartão (`POST /transferencias`) não tem `fatura_id`
+e não conta como pagamento de fatura. Toda gravação que muda o total ou o pago de uma fatura chama
+`sincronizarSituacao` na mesma transação, que grava `paga` ou `aberta` (ADR 0019).
 No `PATCH /contas/:id`, informar um dos rendimentos (taxa ao mês ou % do CDI) apaga o outro.
 Contas e categorias são arquivadas por `DELETE`; use `?incluirArquivadas=true` para incluí-las na listagem.
 A exclusão de lançamentos é lógica (`excluido_em`); use `POST /lancamentos/:id/restaurar` para restaurar.

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { centavosSchema, dataISOSchema, idSchema, mesReferenciaSchema } from './comuns';
+import { centavosPositivoSchema, centavosSchema, dataISOSchema, idSchema, mesReferenciaSchema } from './comuns';
 import { situacaoFaturaSchema, situacaoLancamentoSchema } from './enums';
 
 /**
@@ -42,9 +42,38 @@ export const compraFaturaSchema = z.object({
   situacao: situacaoLancamentoSchema,
 });
 
+/** Um pagamento da fatura: a transferência de uma conta para o cartão, com `fatura_id` na perna do cartão. */
+export const pagamentoFaturaSchema = z.object({
+  /** Para desfazer: `DELETE /transferencias/:transferenciaId`. */
+  transferenciaId: idSchema,
+  data: dataISOSchema,
+  descricao: z.string().nullable(),
+  /** Conta de onde o dinheiro saiu. */
+  contaOrigemId: idSchema,
+  /** Sem sinal: quanto foi pago. */
+  valorCentavos: centavosSchema,
+  situacao: situacaoLancamentoSchema,
+});
+
 export const faturaDetalheSchema = faturaResumoSchema.extend({
   /** Da mais recente para a mais antiga. */
   compras: z.array(compraFaturaSchema),
+  /** Da mais recente para a mais antiga. */
+  pagamentos: z.array(pagamentoFaturaSchema),
+});
+
+export const faturaIdParamsSchema = z.object({ id: idSchema });
+
+/**
+ * `POST /faturas/:id/pagar`: grava uma transferência **realizada** da conta para o cartão. Aceita
+ * pagamento parcial e pagamento a mais; a fatura fica paga quando os pagamentos cobrem o total.
+ */
+export const pagarFaturaSchema = z.object({
+  contaOrigemId: z.uuid({ error: 'Escolha a conta que paga a fatura.' }),
+  valorCentavos: centavosPositivoSchema,
+  data: dataISOSchema,
+  /** Sem descrição, a API usa "Fatura <cartão> MM/AAAA". */
+  descricao: z.string().trim().min(1).nullable().optional(),
 });
 
 export type ListarFaturasQuery = z.infer<typeof listarFaturasQuerySchema>;
@@ -52,3 +81,5 @@ export type FaturaDoMesQuery = z.infer<typeof faturaDoMesQuerySchema>;
 export type FaturaResumo = z.infer<typeof faturaResumoSchema>;
 export type CompraFatura = z.infer<typeof compraFaturaSchema>;
 export type FaturaDetalhe = z.infer<typeof faturaDetalheSchema>;
+export type PagamentoFatura = z.infer<typeof pagamentoFaturaSchema>;
+export type PagarFatura = z.infer<typeof pagarFaturaSchema>;

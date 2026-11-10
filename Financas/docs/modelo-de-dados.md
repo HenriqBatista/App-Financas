@@ -239,7 +239,7 @@ Cada cartão tem uma fatura por mês.
 | `mes_referencia` | Mês do **vencimento**, sempre dia 1 (ex.: `2026-10-01` = fatura que vence em outubro). |
 | `data_fechamento` | Data exata de fechamento desta fatura. |
 | `data_vencimento` | Data exata de vencimento desta fatura. |
-| `situacao` | Ver `situacao_fatura`. Padrão `aberta`. Na prática só `paga` é gravada: `aberta` e `fechada` saem da data (`situacaoDaFatura`, [ADR 0018](adr/0018-situacao-da-fatura-derivada-da-data.md)). |
+| `situacao` | Ver `situacao_fatura`. Padrão `aberta`. Grava-se só `aberta` ou `paga`, sincronizada com os pagamentos a cada gravação que muda o total ou o pago ([ADR 0019](adr/0019-situacao-paga-sincronizada-com-os-pagamentos.md)). `fechada` sai da data na leitura (`situacaoDaFatura`, [ADR 0018](adr/0018-situacao-da-fatura-derivada-da-data.md)). |
 
 **Restrições:** `mes_referencia` é dia 1; único por (`conta_id`, `mes_referencia`): um cartão só
 tem uma fatura por mês.

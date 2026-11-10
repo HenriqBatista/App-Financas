@@ -12,6 +12,7 @@ import {
   ocorrencias,
   paraCentavos,
   situacaoDaFatura,
+  situacaoGravadaDaFatura,
   somarMeses,
 } from '../src';
 
@@ -127,6 +128,22 @@ describe('situação da fatura', () => {
   });
   it('ignora uma situação fechada gravada antes do fechamento', () => {
     expect(situacaoDaFatura({ ...fatura, situacao: 'fechada' }, '2026-10-01')).toBe('aberta');
+  });
+});
+
+describe('situação gravada da fatura', () => {
+  it('fica paga quando os pagamentos cobrem o total, inclusive pagando a mais', () => {
+    expect(situacaoGravadaDaFatura({ totalCentavos: 10000, pagoCentavos: 10000 })).toBe('paga');
+    expect(situacaoGravadaDaFatura({ totalCentavos: 10000, pagoCentavos: 12000 })).toBe('paga');
+  });
+  it('pagamento parcial continua aberta', () => {
+    expect(situacaoGravadaDaFatura({ totalCentavos: 10000, pagoCentavos: 9999 })).toBe('aberta');
+    expect(situacaoGravadaDaFatura({ totalCentavos: 10000, pagoCentavos: 0 })).toBe('aberta');
+  });
+  it('fatura sem nada a cobrar não fica paga', () => {
+    expect(situacaoGravadaDaFatura({ totalCentavos: 0, pagoCentavos: 0 })).toBe('aberta');
+    expect(situacaoGravadaDaFatura({ totalCentavos: 0, pagoCentavos: 500 })).toBe('aberta');
+    expect(situacaoGravadaDaFatura({ totalCentavos: -1500, pagoCentavos: 0 })).toBe('aberta');
   });
 });
 
