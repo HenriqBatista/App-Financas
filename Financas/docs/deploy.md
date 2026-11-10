@@ -13,7 +13,7 @@ Os limites dos planos mudam; confira nos sites.
 
 ## Antes de tudo: não coloque dados reais ainda
 
-Hoje **todo usuário novo entra na casa existente** (ver `decisoes.md`, "Login com Google") e o
+Hoje **todo usuário novo entra na casa existente** (ver [ADR 0010](adr/0010-todo-login-entra-na-casa-existente.md)) e o
 `/auth/sign-up/email` está aberto. Com a API pública, qualquer pessoa que chame esse endpoint
 passa a ver os dados da casa. E o `pnpm db:seed` cria logins com a senha de exemplo, que está no
 repositório.

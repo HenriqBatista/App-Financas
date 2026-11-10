@@ -15,7 +15,7 @@ apps/api/              Backend HTTP: Node + Hono + Drizzle + Better Auth   → v
 apps/web/              Frontend: React + Vite + TanStack Router/Query + shadcn → ver apps/web/CLAUDE.md
 packages/compartilhado Schemas Zod e tipos usados pela API E pelo front
 packages/previsao      Motor de previsão: funções puras, sem banco, 100% testado
-docs/                  modelo-de-dados.md, previsao-regras.md, decisoes.md, tarefas-futuras.md
+docs/                  modelo-de-dados.md, previsao-regras.md, tarefas-futuras.md, adr/ (decisões)
 ```
 
 Gerenciador: **pnpm workspaces**. Pacotes internos são importados como `@financas/compartilhado`
@@ -120,6 +120,9 @@ mexer em qualquer coisa ligada a saldo, fatura, parcela, recorrência ou orçame
 
 - Em tarefas grandes (mais de 3 arquivos ou mudança de banco), **apresente um plano curto
   antes** de escrever código.
+- Decisão de arquitetura nova vira um ADR em `docs/adr/` (copie o `_modelo.md` e acrescente a linha
+  no índice do `README.md`). Para mudar uma decisão, crie um ADR novo e marque o antigo como
+  "substituída por NNNN", sem reescrever o texto dele.
 - Faça mudanças pequenas e focadas no que foi pedido. Não refatore código que não tem relação com a tarefa.
 - **Não adicione dependência nova sem perguntar.** A stack já está definida.
 - Não use `any`. Se o tipo for difícil, pergunte ou use `unknown` com validação.
