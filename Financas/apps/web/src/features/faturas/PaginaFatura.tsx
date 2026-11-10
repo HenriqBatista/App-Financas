@@ -1,7 +1,8 @@
 import type { Conta, FaturaDetalhe, SituacaoFatura } from '@financas/compartilhado';
 import { cicloDaCompra, type DataISO, hojeNoFuso, somarMeses } from '@financas/previsao';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon, PencilIcon, ReceiptIcon } from 'lucide-react';
+import { ArrowLeftIcon, BanknoteIcon, ChevronLeftIcon, ChevronRightIcon, PencilIcon, ReceiptIcon } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { usePerfil } from '@/features/autenticacao/api';
@@ -10,7 +11,9 @@ import { ErroApi } from '@/lib/api';
 import { formatarData, formatarReais } from '@/lib/formatar';
 import { cn } from '@/lib/utils';
 import { useFaturaDoMes } from './api';
+import { FolhaPagarFatura } from './FolhaPagarFatura';
 import { ListaComprasFatura } from './ListaComprasFatura';
+import { PagamentosFatura } from './PagamentosFatura';
 
 interface PropsPaginaFatura {
   contaId: string;
@@ -57,7 +60,7 @@ export function PaginaFatura({ contaId, mes }: PropsPaginaFatura) {
     <div className="flex flex-col gap-4">
       <Cabecalho conta={conta} />
       <NavegacaoMes contaId={conta.id} mes={mesDaFatura} />
-      <ConteudoFatura contaId={conta.id} mes={mesDaFatura} hoje={hoje} />
+      <ConteudoFatura cartao={conta} mes={mesDaFatura} hoje={hoje} />
     </div>
   );
 }
@@ -116,8 +119,9 @@ function NavegacaoMes({ contaId, mes }: { contaId: string; mes: DataISO }) {
   );
 }
 
-function ConteudoFatura({ contaId, mes, hoje }: { contaId: string; mes: DataISO; hoje: DataISO }) {
-  const { data: fatura, error, isPending, refetch } = useFaturaDoMes(contaId, mes);
+function ConteudoFatura({ cartao, mes, hoje }: { cartao: Conta; mes: DataISO; hoje: DataISO }) {
+  const { data: fatura, error, isPending, refetch } = useFaturaDoMes(cartao.id, mes);
+  const [pagando, setPagando] = useState(false);
 
   if (isPending) return <p className="text-sm text-muted-foreground">Carregando fatura...</p>;
 
@@ -137,10 +141,24 @@ function ConteudoFatura({ contaId, mes, hoje }: { contaId: string; mes: DataISO;
     );
   }
 
+  // Só fatura registrada (com compra) recebe pagamento; quitada não mostra mais o botão.
+  const id = fatura.id;
+  const podePagar = id !== null && fatura.situacao !== 'paga' && fatura.totalCentavos > 0;
+
   return (
     <>
-      <ResumoFatura fatura={fatura} hoje={hoje} />
+      <ResumoFatura fatura={fatura} hoje={hoje} aoPagar={podePagar ? () => setPagando(true) : undefined} />
+      <PagamentosFatura pagamentos={fatura.pagamentos} />
       <ListaComprasFatura compras={fatura.compras} />
+      {id !== null && (
+        <FolhaPagarFatura
+          aberta={pagando}
+          aoMudarAberta={setPagando}
+          cartao={cartao}
+          fatura={{ ...fatura, id }}
+          hoje={hoje}
+        />
+      )}
     </>
   );
 }
@@ -151,7 +169,14 @@ const rotulosSituacao: Record<SituacaoFatura, string> = {
   paga: 'Paga',
 };
 
-function ResumoFatura({ fatura, hoje }: { fatura: FaturaDetalhe; hoje: DataISO }) {
+interface PropsResumoFatura {
+  fatura: FaturaDetalhe;
+  hoje: DataISO;
+  /** Sem ele, não há o que pagar (fatura vazia ou já paga) e o botão não aparece. */
+  aoPagar?: () => void;
+}
+
+function ResumoFatura({ fatura, hoje, aoPagar }: PropsResumoFatura) {
   const faltaPagar = fatura.totalCentavos - fatura.pagoCentavos;
   return (
     <Card>
@@ -182,6 +207,12 @@ function ResumoFatura({ fatura, hoje }: { fatura: FaturaDetalhe; hoje: DataISO }
             </>
           )}
         </dl>
+        {aoPagar && (
+          <Button className="mt-4 w-full" onClick={aoPagar}>
+            <BanknoteIcon />
+            Pagar fatura
+          </Button>
+        )}
       </CardContent>
     </Card>
   );

@@ -37,11 +37,12 @@ cobrem boa parte das fases 1 e 2.
   Modelo de duas pernas com `transferenciaId` pronto no banco e tratado pelo motor. API pronta
   (`POST/PATCH/DELETE /transferencias` e `POST /transferencias/:id/restaurar`) e criação pelo
   lançamento rápido. Editar e excluir pela tela dependem da lista de lançamentos.
-- 🟡 **Fatura do cartão: cada compra entra automaticamente na fatura certa conforme a data de fechamento.** O pagamento da fatura é feito a partir da conta corrente.
+- ✅ **Fatura do cartão: cada compra entra automaticamente na fatura certa conforme a data de fechamento.** O pagamento da fatura é feito a partir da conta corrente.
   Cálculo do ciclo (`cicloDaCompra`, `cicloDoMes`) e pagamento previsto derivado no
   `preverFluxo` prontos e testados; tabela `faturas` pronta. A compra no cartão já entra na fatura do
   ciclo. API (`GET /faturas`, `GET /faturas/do-mes`) e telas prontas: lista no menu (`/faturas`, com
-  abertas, fechadas e pagas) e detalhe (`/contas/:id/fatura`, com navegação mês a mês). Falta o pagamento (#25).
+  abertas, fechadas e pagas) e detalhe (`/contas/:id/fatura`, com navegação mês a mês). Pagamento pela tela
+  da fatura (`POST /faturas/:id/pagar`): parcial, total ou a mais, com a lista de pagamentos e desfazer.
 - 🟡 **Status previsto ou realizado em todo lançamento.** É a base de toda a previsão, então precisa existir desde o início.
   Coluna `situacao` em `lancamentos`, regras no motor e exposição obrigatória na API prontas. Falta a tela.
 - ⬜ **Lista de lançamentos agrupada por data, com saldo corrente e filtro por mês, conta e categoria.**

@@ -333,6 +333,7 @@ telas vazias, categorias ou textos. Onde caberia um emoji, entra um ícone do lu
 | Cartão de crédito | `CreditCard` |
 | Investimento | `TrendingUp` |
 | Fatura | `Receipt` |
+| Pagar fatura | `Banknote` |
 | Recorrência | `Repeat` |
 | Compra parcelada | `Layers` |
 | Orçamento | `Target` |

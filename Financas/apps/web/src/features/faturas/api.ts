@@ -1,6 +1,6 @@
-import type { FaturaDetalhe, FaturaResumo } from '@financas/compartilhado';
+import type { FaturaDetalhe, FaturaResumo, PagarFatura } from '@financas/compartilhado';
 import type { DataISO } from '@financas/previsao';
-import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 
 export const chavesFaturas = {
@@ -29,4 +29,43 @@ export const consultaFaturaDoMes = (contaId: string, mes: DataISO) =>
 export function useFaturaDoMes(contaId: string, mes: DataISO) {
   // Ao trocar de mês, a fatura anterior fica na tela até a nova chegar, sem piscar o "Carregando".
   return useQuery({ ...consultaFaturaDoMes(contaId, mes), placeholderData: keepPreviousData });
+}
+
+/** Pagamento mexe na fatura, no saldo da conta que pagou e na previsão (o pagamento previsto diminui). */
+function useInvalidarAposPagamento() {
+  const queryClient = useQueryClient();
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: chavesFaturas.todos }),
+      queryClient.invalidateQueries({ queryKey: ['lancamentos'] }),
+      queryClient.invalidateQueries({ queryKey: ['saldos'] }),
+      queryClient.invalidateQueries({ queryKey: ['previsao'] }),
+    ]);
+}
+
+/** Registra um pagamento (parcial, total ou a mais) como transferência realizada da conta para o cartão. */
+export function usePagarFatura(faturaId: string) {
+  const invalidar = useInvalidarAposPagamento();
+  return useMutation({
+    mutationFn: (entrada: PagarFatura) => api.post<FaturaDetalhe>(`/faturas/${faturaId}/pagar`, entrada),
+    onSuccess: invalidar,
+  });
+}
+
+/** Desfaz um pagamento: exclui (logicamente) as duas pernas da transferência. */
+export function useDesfazerPagamento() {
+  const invalidar = useInvalidarAposPagamento();
+  return useMutation({
+    mutationFn: (transferenciaId: string) => api.delete(`/transferencias/${transferenciaId}`),
+    onSuccess: invalidar,
+  });
+}
+
+/** Volta um pagamento desfeito por engano. */
+export function useRefazerPagamento() {
+  const invalidar = useInvalidarAposPagamento();
+  return useMutation({
+    mutationFn: (transferenciaId: string) => api.post<unknown>(`/transferencias/${transferenciaId}/restaurar`),
+    onSuccess: invalidar,
+  });
 }

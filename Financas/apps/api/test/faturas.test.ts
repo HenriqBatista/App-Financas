@@ -260,6 +260,7 @@ describe('rotas de faturas', () => {
       pagoCentavos: 0,
       quantidadeCompras: 0,
       compras: [],
+      pagamentos: [],
     });
     expect(await db.select().from(faturas).where(eq(faturas.contaId, contexto.cartaoId))).toHaveLength(0);
   });
@@ -286,5 +287,157 @@ describe('rotas de faturas', () => {
     const diaErrado = await contexto.api.get(`/faturas/do-mes?contaId=${contexto.cartaoId}&mes=2026-10-15`);
     expect(diaErrado.status).toBe(400);
     expect(respostaErroSchema.parse(await diaErrado.json()).erro.codigo).toBe('VALIDACAO');
+  });
+});
+
+describe('pagamento da fatura', () => {
+  beforeEach(async () => {
+    await limparBanco();
+  });
+
+  /** Fatura de jan/2020 (já fechada) com uma compra de R$ 100. */
+  async function prepararFatura() {
+    const contexto = await prepararCasa();
+    const compra = await lancarNoCartao(contexto, { data: '2020-01-02', valorCentavos: 10000 });
+    return { ...contexto, faturaId: compra.faturaId };
+  }
+
+  async function pagar(contexto: Contexto & { faturaId: string }, valorCentavos: number, contaOrigemId?: string) {
+    return contexto.api.post(`/faturas/${contexto.faturaId}/pagar`, {
+      contaOrigemId: contaOrigemId ?? contexto.correnteId,
+      valorCentavos,
+      data: '2020-01-10',
+    });
+  }
+
+  async function pagarComSucesso(contexto: Contexto & { faturaId: string }, valorCentavos: number) {
+    const resposta = await pagar(contexto, valorCentavos);
+    expect(resposta.status).toBe(201);
+    return faturaDetalheSchema.parse(await resposta.json());
+  }
+
+  async function situacaoGravada(faturaId: string) {
+    const [fatura] = await db.select({ situacao: faturas.situacao }).from(faturas).where(eq(faturas.id, faturaId));
+    return fatura?.situacao;
+  }
+
+  it('paga em parte com uma transferência realizada da conta para o cartão, com a fatura na perna do cartão', async () => {
+    const contexto = await prepararFatura();
+
+    const fatura = await pagarComSucesso(contexto, 4000);
+
+    expect(fatura).toMatchObject({
+      id: contexto.faturaId,
+      totalCentavos: 10000,
+      pagoCentavos: 4000,
+      situacao: 'fechada',
+    });
+    expect(fatura.pagamentos).toEqual([
+      {
+        transferenciaId: expect.any(String),
+        data: '2020-01-10',
+        descricao: 'Fatura Cartão 01/2020',
+        contaOrigemId: contexto.correnteId,
+        valorCentavos: 4000,
+        situacao: 'realizado',
+      },
+    ]);
+    const pernas = await db
+      .select()
+      .from(lancamentos)
+      .where(eq(lancamentos.transferenciaId, fatura.pagamentos[0]?.transferenciaId ?? ''));
+    expect(pernas.map((perna) => [perna.contaId, perna.valorCentavos, perna.situacao, perna.faturaId]).sort()).toEqual(
+      [
+        [contexto.cartaoId, 4000, 'realizado', contexto.faturaId],
+        [contexto.correnteId, -4000, 'realizado', null],
+      ].sort(),
+    );
+    expect(await situacaoGravada(contexto.faturaId)).toBe('aberta');
+  });
+
+  it('grava paga ao quitar o restante e aceita pagar a mais', async () => {
+    const contexto = await prepararFatura();
+    await pagarComSucesso(contexto, 4000);
+
+    const quitada = await pagarComSucesso(contexto, 6000);
+    expect(quitada).toMatchObject({ pagoCentavos: 10000, situacao: 'paga' });
+    expect(await situacaoGravada(contexto.faturaId)).toBe('paga');
+
+    const aMais = await pagarComSucesso(contexto, 500);
+    expect(aMais).toMatchObject({ pagoCentavos: 10500, situacao: 'paga' });
+  });
+
+  it('desfazer o pagamento devolve a fatura para aberta no banco', async () => {
+    const contexto = await prepararFatura();
+    const quitada = await pagarComSucesso(contexto, 10000);
+    const transferenciaId = quitada.pagamentos[0]?.transferenciaId;
+
+    expect((await contexto.api.delete(`/transferencias/${transferenciaId}`)).status).toBe(204);
+
+    expect(await situacaoGravada(contexto.faturaId)).toBe('aberta');
+    const fatura = await doMes(contexto.api, contexto.cartaoId, '2020-01-01');
+    expect(fatura).toMatchObject({ pagoCentavos: 0, situacao: 'fechada', pagamentos: [] });
+
+    expect((await contexto.api.post(`/transferencias/${transferenciaId}/restaurar`)).status).toBe(200);
+    expect(await situacaoGravada(contexto.faturaId)).toBe('paga');
+  });
+
+  it('editar o valor do pagamento ressincroniza a fatura', async () => {
+    const contexto = await prepararFatura();
+    const quitada = await pagarComSucesso(contexto, 10000);
+
+    const resposta = await contexto.api.patch(`/transferencias/${quitada.pagamentos[0]?.transferenciaId}`, {
+      valorCentavos: 3000,
+    });
+
+    expect(resposta.status).toBe(200);
+    expect(await situacaoGravada(contexto.faturaId)).toBe('aberta');
+  });
+
+  it('compra nova, excluída ou restaurada numa fatura paga ressincroniza a situação', async () => {
+    const contexto = await prepararFatura();
+    await pagarComSucesso(contexto, 10000);
+    expect(await situacaoGravada(contexto.faturaId)).toBe('paga');
+
+    const nova = await lancarNoCartao(contexto, { data: '2020-01-01', valorCentavos: 2000 });
+    expect(nova.faturaId).toBe(contexto.faturaId);
+    expect(await situacaoGravada(contexto.faturaId)).toBe('aberta');
+
+    expect((await contexto.api.delete(`/lancamentos/${nova.id}`)).status).toBe(204);
+    expect(await situacaoGravada(contexto.faturaId)).toBe('paga');
+
+    expect((await contexto.api.post(`/lancamentos/${nova.id}/restaurar`)).status).toBe(200);
+    expect(await situacaoGravada(contexto.faturaId)).toBe('aberta');
+
+    // Mudar a compra para outra fatura tira o total desta e a deixa quitada de novo.
+    expect((await contexto.api.patch(`/lancamentos/${nova.id}`, { data: '2020-02-01' })).status).toBe(200);
+    expect(await situacaoGravada(contexto.faturaId)).toBe('paga');
+  });
+
+  it('recusa fatura de outra casa, conta de outra casa, outro cartão como origem e valor zero', async () => {
+    const contexto = await prepararFatura();
+    const outra = await prepararFatura();
+    const [outroCartao] = await db
+      .insert(contas)
+      .values({
+        casaId: contexto.casaId,
+        nome: 'Outro cartão',
+        tipo: 'cartao_credito',
+        diaFechamento: 3,
+        diaVencimento: 10,
+      })
+      .returning();
+    if (!outroCartao) throw new Error('Não foi possível preparar o outro cartão.');
+
+    expect((await pagar({ ...contexto, faturaId: outra.faturaId }, 1000)).status).toBe(404);
+    expect((await pagar(contexto, 1000, outra.correnteId)).status).toBe(404);
+
+    const deCartao = await pagar(contexto, 1000, outroCartao.id);
+    expect(deCartao.status).toBe(409);
+    expect(respostaErroSchema.parse(await deCartao.json()).erro.codigo).toBe('CONTA_ORIGEM_INVALIDA');
+
+    const zero = await pagar(contexto, 0);
+    expect(zero.status).toBe(400);
+    expect(await situacaoGravada(contexto.faturaId)).toBe('aberta');
   });
 });

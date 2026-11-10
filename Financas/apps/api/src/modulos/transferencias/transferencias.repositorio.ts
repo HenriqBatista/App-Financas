@@ -1,11 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import type { SituacaoLancamento } from '@financas/compartilhado';
 import { and, eq, isNotNull, isNull, or } from 'drizzle-orm';
-import { db } from '../../db';
+import { type BancoDeDados, db, type Transacao } from '../../db';
 import { contas, lancamentos, usuarios } from '../../db/schema';
 import { ErroNegocio } from '../../middlewares/erros';
 
 export type LancamentoTransferencia = typeof lancamentos.$inferSelect;
+
+/** Dentro de uma transação de fora, as operações viram um savepoint dela. */
+type Executor = BancoDeDados | Transacao;
 
 export interface DadosCriacaoPar {
   contaOrigemId: string;
@@ -16,6 +19,8 @@ export interface DadosCriacaoPar {
   descricao: string | null;
   observacoes: string | null;
   responsavelId: string | null;
+  /** Só no pagamento de fatura: a perna do cartão (destino) aponta para a fatura paga. */
+  faturaIdDestino?: string | null;
 }
 
 export interface DadosEdicaoPar {
@@ -30,16 +35,19 @@ export interface DadosEdicaoPar {
   descricao: string | null;
   observacoes: string | null;
   responsavelId: string | null;
+  /** A fatura da perna de destino (pagamento de fatura), ou `null` para tirar o vínculo. */
+  faturaIdDestino: string | null;
 }
 
 export async function criarPar(
   casaId: string,
   usuarioId: string,
   dados: DadosCriacaoPar,
+  executor: Executor = db,
 ): Promise<LancamentoTransferencia[]> {
   const transferenciaId = randomUUID();
 
-  return db.transaction(async (tx) => {
+  return executor.transaction(async (tx) => {
     const pernas = await tx
       .insert(lancamentos)
       .values([
@@ -69,6 +77,7 @@ export async function criarPar(
           responsavelId: dados.responsavelId,
           transferenciaId,
           categoriaId: null,
+          faturaId: dados.faturaIdDestino ?? null,
           criadoPor: usuarioId,
         },
       ])
@@ -122,8 +131,12 @@ async function buscarPernas(casaId: string, referencia: string, excluidas: boole
     );
 }
 
-export async function editarPar(casaId: string, dados: DadosEdicaoPar): Promise<LancamentoTransferencia[]> {
-  return db.transaction(async (tx) => {
+export async function editarPar(
+  casaId: string,
+  dados: DadosEdicaoPar,
+  executor: Executor = db,
+): Promise<LancamentoTransferencia[]> {
+  return executor.transaction(async (tx) => {
     const [origem] = await tx
       .update(lancamentos)
       .set({
@@ -150,6 +163,7 @@ export async function editarPar(casaId: string, dados: DadosEdicaoPar): Promise<
       .update(lancamentos)
       .set({
         contaId: dados.contaDestinoId,
+        faturaId: dados.faturaIdDestino,
         valorCentavos: dados.valorCentavos,
         data: dados.data,
         situacao: dados.situacao,
@@ -175,8 +189,8 @@ export async function editarPar(casaId: string, dados: DadosEdicaoPar): Promise<
   });
 }
 
-export async function excluirPar(casaId: string, transferenciaId: string): Promise<void> {
-  await db.transaction(async (tx) => {
+export async function excluirPar(casaId: string, transferenciaId: string, executor: Executor = db): Promise<void> {
+  await executor.transaction(async (tx) => {
     const excluidas = await tx
       .update(lancamentos)
       .set({ excluidoEm: new Date() })
@@ -196,8 +210,12 @@ export async function excluirPar(casaId: string, transferenciaId: string): Promi
   });
 }
 
-export async function restaurarPar(casaId: string, transferenciaId: string): Promise<LancamentoTransferencia[]> {
-  return db.transaction(async (tx) => {
+export async function restaurarPar(
+  casaId: string,
+  transferenciaId: string,
+  executor: Executor = db,
+): Promise<LancamentoTransferencia[]> {
+  return executor.transaction(async (tx) => {
     const restauradas = await tx
       .update(lancamentos)
       .set({ excluidoEm: null })

@@ -2,6 +2,7 @@ import type { CriarLancamento, EditarLancamento } from '@financas/compartilhado'
 import { cicloDaCompra, type DataISO } from '@financas/previsao';
 import { db, type Transacao } from '../../db';
 import { ErroNegocio, NaoEncontradoError } from '../../middlewares/erros';
+import { sincronizarSituacao } from '../faturas/faturas.repositorio';
 import * as repositorio from './lancamentos.repositorio';
 
 function assinarValor(tipo: 'receita' | 'despesa', magnitude: number) {
@@ -79,6 +80,8 @@ export async function criar(casaId: string, usuarioId: string, dados: CriarLanca
       tx,
     );
     if (!criado) throw new ErroNegocio('ERRO_INTERNO', 'Não foi possível criar o lançamento.', 500);
+    // Compra nova numa fatura já paga faz ela voltar a ter o que pagar.
+    await sincronizarSituacao(tx, casaId, [faturaId]);
     return criado;
   });
   return lancamento;
@@ -107,6 +110,8 @@ export async function editar(casaId: string, id: string, entrada: EditarLancamen
     if (conta) dados.faturaId = await faturaDaCompra(casaId, conta, entrada.data ?? atual.data, tx);
     const editado = await repositorio.editar(casaId, id, dados, tx);
     if (!editado) throw new NaoEncontradoError('Lançamento não encontrado.');
+    // A compra pode ter mudado de valor ou de fatura: as duas (a de antes e a de agora) mudam de total.
+    await sincronizarSituacao(tx, casaId, [atual.faturaId, editado.faturaId]);
     return editado;
   });
   return lancamento;
@@ -114,8 +119,11 @@ export async function editar(casaId: string, id: string, entrada: EditarLancamen
 
 export async function excluir(casaId: string, id: string) {
   const atual = validarEditavel(await repositorio.buscarAtivoPorId(casaId, id));
-  const excluido = await repositorio.excluir(casaId, atual.id);
-  if (!excluido) throw new NaoEncontradoError('Lançamento não encontrado.');
+  await db.transaction(async (tx) => {
+    const excluido = await repositorio.excluir(casaId, atual.id, tx);
+    if (!excluido) throw new NaoEncontradoError('Lançamento não encontrado.');
+    await sincronizarSituacao(tx, casaId, [atual.faturaId]);
+  });
 }
 
 export async function restaurar(casaId: string, id: string) {
@@ -129,7 +137,10 @@ export async function restaurar(casaId: string, id: string) {
   if (dependencias.contaArquivada || dependencias.categoriaArquivada) {
     throw new ErroNegocio('REFERENCIA_ARQUIVADA', 'Não é possível restaurar com a conta ou categoria arquivada.', 409);
   }
-  const restaurado = await repositorio.restaurar(casaId, id);
-  if (!restaurado) throw new NaoEncontradoError('Lançamento excluído não encontrado.');
-  return restaurado;
+  return db.transaction(async (tx) => {
+    const restaurado = await repositorio.restaurar(casaId, id, tx);
+    if (!restaurado) throw new NaoEncontradoError('Lançamento excluído não encontrado.');
+    await sincronizarSituacao(tx, casaId, [restaurado.faturaId]);
+    return restaurado;
+  });
 }
