@@ -35,3 +35,4 @@ Status possíveis: `proposta`, `aceita`, `substituída por NNNN`, `abandonada`.
 | [0015](0015-taxa-cdi-informada-a-mao.md) | A taxa do CDI é da casa e é informada à mão | aceita | 2026-10-21 |
 | [0016](0016-soft-delete-de-lancamentos.md) | Exclusão de lançamento é soft delete, com restaurar | aceita | 2026-10-23 |
 | [0017](0017-saldo-previsto-ate-o-fim-do-mes.md) | `GET /saldos` corta o previsto no fim do mês atual | aceita | 2026-11-05 |
+| [0018](0018-situacao-da-fatura-derivada-da-data.md) | Situação aberta/fechada da fatura sai da data | aceita | 2026-11-10 |

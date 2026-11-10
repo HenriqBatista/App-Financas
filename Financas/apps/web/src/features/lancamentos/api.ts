@@ -9,6 +9,7 @@ import type {
 import type { DataISO } from '@financas/previsao';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { chavesContas } from '@/features/contas/api';
+import { chavesFaturas } from '@/features/faturas/api';
 import { chavesSaldos } from '@/features/saldos/api';
 import { api } from '@/lib/api';
 
@@ -110,6 +111,8 @@ export function useCriarLancamento() {
         queryClient.invalidateQueries({ queryKey: chavesLancamentos.todos }),
         queryClient.invalidateQueries({ queryKey: chavesSaldos.todos }),
         queryClient.invalidateQueries({ queryKey: ['previsao'] }),
+        // Compra no cartão (e pagamento) muda a fatura.
+        queryClient.invalidateQueries({ queryKey: chavesFaturas.todos }),
       ]),
   });
 }
@@ -142,6 +145,8 @@ export function useCriarTransferencia() {
         queryClient.invalidateQueries({ queryKey: chavesLancamentos.todos }),
         queryClient.invalidateQueries({ queryKey: chavesSaldos.todos }),
         queryClient.invalidateQueries({ queryKey: ['previsao'] }),
+        // Compra no cartão (e pagamento) muda a fatura.
+        queryClient.invalidateQueries({ queryKey: chavesFaturas.todos }),
       ]),
   });
 }

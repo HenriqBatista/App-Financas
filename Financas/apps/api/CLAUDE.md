@@ -24,7 +24,13 @@ a casa da sessão; por enquanto o `PATCH` só altera a taxa do CDI), `contas` (`
 e previsto até o fim do mês por conta, mais o consolidado), `lancamentos` (`POST /lancamentos`,
 `PATCH/DELETE /lancamentos/:id`, `POST /lancamentos/:id/restaurar`) e `transferencias`
 (`POST /transferencias`, `PATCH/DELETE /transferencias/:id`, `POST /transferencias/:id/restaurar`;
-as operações sempre afetam as duas pernas e o `:id` pode ser o `transferenciaId` ou o id de qualquer perna).
+as operações sempre afetam as duas pernas e o `:id` pode ser o `transferenciaId` ou o id de qualquer perna)
+e `faturas` (`GET /faturas` com as faturas de todos os cartões, ou de um só com `?contaId=`, mais a fatura
+do ciclo de hoje de cada cartão ativo mesmo sem compra; e `GET /faturas/do-mes?contaId=&mes=` com as compras.
+Fatura sem compra vem calculada pelo ciclo, com `id: null`, sem gravar nada).
+O total da fatura não é gravado: é a soma das compras (estorno reduz), sem excluídos nem simulações; as
+pernas de transferência no cartão contam como pagamento (`pagoCentavos`, só as realizadas). A situação
+`aberta`/`fechada` sai da data (`situacaoDaFatura`); só `paga` vem do banco.
 No `PATCH /contas/:id`, informar um dos rendimentos (taxa ao mês ou % do CDI) apaga o outro.
 Contas e categorias são arquivadas por `DELETE`; use `?incluirArquivadas=true` para incluí-las na listagem.
 A exclusão de lançamentos é lógica (`excluido_em`); use `POST /lancamentos/:id/restaurar` para restaurar.

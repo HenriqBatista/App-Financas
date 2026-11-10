@@ -11,7 +11,7 @@
  * que fecha 03/10 e vence 10/10, então o mês de referência é 2026-10-01.
  */
 import { criarData, inicioDoMes, partes, somarMeses } from './datas';
-import type { Conta, DataISO } from './tipos';
+import type { Conta, DataISO, SituacaoFatura } from './tipos';
 
 export interface ConfigCartao {
   diaFechamento: number;
@@ -57,6 +57,18 @@ export function cicloDoMes(mesReferencia: DataISO, cfg: ConfigCartao): CicloFatu
   const fechamento =
     cfg.diaVencimento > cfg.diaFechamento ? criarData(a, m, cfg.diaFechamento) : criarData(a, m - 1, cfg.diaFechamento);
   return cicloPeloFechamento(fechamento, cfg);
+}
+
+/**
+ * Situação da fatura na data `hoje`. Só `paga` é gravada (ao pagar); aberta e fechada saem da data:
+ * a partir do dia do fechamento a fatura está fechada, já que a compra desse dia vai para a próxima.
+ */
+export function situacaoDaFatura(
+  fatura: { situacao: SituacaoFatura; dataFechamento: DataISO },
+  hoje: DataISO,
+): SituacaoFatura {
+  if (fatura.situacao === 'paga') return 'paga';
+  return hoje >= fatura.dataFechamento ? 'fechada' : 'aberta';
 }
 
 /** O ciclo `n` faturas depois. Usado para distribuir parcelas. */
