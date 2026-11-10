@@ -11,7 +11,7 @@ O que cada tabela guarda, para que serve cada coluna e quais regras de negócio 
 
 As regras da previsão (saldo projetado, fatura, orçamento, livre para gastar) estão em
 [`previsao-regras.md`](previsao-regras.md). As decisões de modelo e o porquê delas estão em
-[`decisoes.md`](decisoes.md).
+[`adr/`](adr/README.md), um arquivo por decisão.
 
 ---
 
@@ -90,7 +90,7 @@ pertença a um grupo e, se um dia outro casal usar o sistema, os dados não se m
 Perfil da pessoa e o vínculo com a casa. O `id` é o **mesmo** do `user` do Better Auth
 (`usuarios.id → user.id`, apagar o `user` apaga o perfil).
 Criado automaticamente na casa mais antiga quando um `user` novo é criado (hook em
-`apps/api/src/auth.ts`, ver `decisoes.md`).
+`apps/api/src/auth.ts`, ver [ADR 0010](adr/0010-todo-login-entra-na-casa-existente.md)).
 
 | Coluna | Significado |
 |---|---|
@@ -230,7 +230,7 @@ Cada cartão tem uma fatura por mês.
   da soma das compras. **Não crie transferência prevista de pagamento de fatura.** Ao pagar de
   verdade, grava-se a transferência realizada (corrente → cartão) com `fatura_id` na perna do
   cartão, ou marca-se a fatura como `paga`. Ver `previsao-regras.md`, regra 4.
-- O `casa_id` foi adicionado para filtrar por casa sem join com `contas` (ver `decisoes.md`).
+- O `casa_id` foi adicionado para filtrar por casa sem join com `contas` (ver [ADR 0001](adr/0001-casa-id-em-faturas.md)).
   Quem cria a fatura grava o mesmo `casa_id` da conta do cartão.
 
 | Coluna | Significado |
