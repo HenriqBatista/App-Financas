@@ -21,6 +21,25 @@ describe('schemas de transferências', () => {
     expect(criarTransferenciaSchema.safeParse({ ...entradaValida, situacao: 'pendente' }).success).toBe(false);
   });
 
+  it('recusa a mesma conta na origem e no destino, com o erro no destino', () => {
+    const resultado = criarTransferenciaSchema.safeParse({
+      ...entradaValida,
+      contaDestinoId: entradaValida.contaOrigemId,
+    });
+    expect(resultado.success).toBe(false);
+    expect(resultado.error?.issues[0]?.path).toEqual(['contaDestinoId']);
+    expect(resultado.error?.issues[0]?.message).toBe('A conta de destino deve ser diferente da de origem.');
+  });
+
+  it('pede para escolher as contas quando vêm vazias', () => {
+    const resultado = criarTransferenciaSchema.safeParse({ ...entradaValida, contaOrigemId: '', contaDestinoId: '' });
+    const mensagens = resultado.error?.issues.map((issue) => [issue.path[0], issue.message]);
+    expect(mensagens).toEqual([
+      ['contaOrigemId', 'Escolha a conta de origem.'],
+      ['contaDestinoId', 'Escolha a conta de destino.'],
+    ]);
+  });
+
   it('permite edição parcial e rejeita valor zero', () => {
     expect(editarTransferenciaSchema.safeParse({}).success).toBe(true);
     expect(editarTransferenciaSchema.safeParse({ valorCentavos: 1000 }).success).toBe(true);

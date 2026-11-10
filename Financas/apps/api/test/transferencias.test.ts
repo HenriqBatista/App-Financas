@@ -124,8 +124,11 @@ describe('rotas de transferências', () => {
     const contexto = await prepararCasa();
     const resposta = await contexto.api.post('/transferencias', entrada(contexto.origemId, contexto.origemId));
 
-    expect(resposta.status).toBe(409);
-    expect(respostaErroSchema.parse(await resposta.json()).erro.codigo).toBe('CONTA_ORIGEM_IGUAL_DESTINO');
+    // Na criação, o próprio schema recusa (o formulário mostra o erro no campo destino).
+    expect(resposta.status).toBe(400);
+    const corpo = respostaErroSchema.parse(await resposta.json());
+    expect(corpo.erro.codigo).toBe('VALIDACAO');
+    expect(corpo.erro.detalhes?.campos).toHaveProperty('contaDestinoId');
     expect(await contarLancamentosDaCasa(contexto.casaId)).toBe(0);
   });
 
