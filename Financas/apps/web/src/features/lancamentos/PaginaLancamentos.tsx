@@ -49,7 +49,7 @@ export function PaginaLancamentos({ mes, contaId, categoriaId }: PropsPaginaLanc
   const { data: categorias = [] } = useCategorias(true);
   const [editando, setEditando] = useState<LancamentoListado | null>(null);
   const [confirmando, setConfirmando] = useState<LancamentoListado | null>(null);
-  const voltarParaPrevisto = useVoltarParaPrevisto();
+  const { voltar: voltarParaPrevisto, pendentes: situacaoPendente } = useVoltarParaPrevisto();
 
   if (estaSemCasa(error)) return <FormCriarCasa />;
 
@@ -139,6 +139,7 @@ export function PaginaLancamentos({ mes, contaId, categoriaId }: PropsPaginaLanc
             hoje={hoje}
             aoAbrir={setEditando}
             aoAlternarSituacao={alternarSituacao}
+            situacaoPendente={situacaoPendente}
           />
           {lista.saldoAberturaCentavos !== null && (
             <p className="flex items-baseline justify-between gap-3 px-1 text-xs text-muted-foreground">

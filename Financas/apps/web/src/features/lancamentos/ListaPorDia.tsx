@@ -1,6 +1,6 @@
 import type { DiaDeLancamentos, LancamentoListado } from '@financas/compartilhado';
 import type { DataISO } from '@financas/previsao';
-import { ArrowLeftRightIcon, CircleAlertIcon, CircleCheckIcon, CircleDashedIcon } from 'lucide-react';
+import { ArrowLeftRightIcon, CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, Loader2Icon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ValorEmReais } from '@/components/ValorEmReais';
@@ -21,6 +21,8 @@ interface PropsListaPorDia {
   aoAbrir: (lancamento: LancamentoListado) => void;
   /** Ação rápida: previsto pede a confirmação; realizado volta para previsto. */
   aoAlternarSituacao: (lancamento: LancamentoListado) => void;
+  /** Ids com a troca de situação em andamento: o ícone vira um spinner até a lista voltar atualizada. */
+  situacaoPendente: ReadonlySet<string>;
 }
 
 /**
@@ -46,6 +48,7 @@ export function ListaPorDia({
   hoje,
   aoAbrir,
   aoAlternarSituacao,
+  situacaoPendente,
 }: PropsListaPorDia) {
   return (
     <div className="flex flex-col gap-3">
@@ -82,6 +85,7 @@ export function ListaPorDia({
                       atrasado={hoje !== undefined && lancamento.situacao === 'previsto' && lancamento.data < hoje}
                       aoAbrir={aoAbrir}
                       aoAlternarSituacao={aoAlternarSituacao}
+                      mudandoSituacao={situacaoPendente.has(lancamento.id)}
                     />
                   </li>
                 ))}
@@ -102,6 +106,7 @@ interface PropsItemLancamento {
   atrasado: boolean;
   aoAbrir: (lancamento: LancamentoListado) => void;
   aoAlternarSituacao: (lancamento: LancamentoListado) => void;
+  mudandoSituacao: boolean;
 }
 
 function ItemLancamento({
@@ -112,6 +117,7 @@ function ItemLancamento({
   atrasado,
   aoAbrir,
   aoAlternarSituacao,
+  mudandoSituacao,
 }: PropsItemLancamento) {
   const previsto = lancamento.situacao === 'previsto';
   const transferencia = lancamento.tipo === 'transferencia';
@@ -190,7 +196,12 @@ function ItemLancamento({
         )}
         <SeloAutor nome={lancamento.criadoPorNome} />
       </button>
-      <BotaoSituacao lancamento={lancamento} titulo={titulo} aoAlternar={aoAlternarSituacao} />
+      <BotaoSituacao
+        lancamento={lancamento}
+        titulo={titulo}
+        carregando={mudandoSituacao}
+        aoAlternar={aoAlternarSituacao}
+      />
     </div>
   );
 }
@@ -199,6 +210,8 @@ interface PropsBotaoSituacao {
   lancamento: LancamentoListado;
   /** Para o leitor de tela saber de qual lançamento é o botão. */
   titulo: string;
+  /** A troca está a caminho da API: spinner no lugar do ícone, com o mesmo tamanho, e o botão travado. */
+  carregando: boolean;
   aoAlternar: (lancamento: LancamentoListado) => void;
 }
 
@@ -206,19 +219,27 @@ interface PropsBotaoSituacao {
  * Círculo tracejado = previsto (ainda vai acontecer); círculo com check = realizado. Fica neutro e não azul:
  * com um por linha, a lista inteira ficaria azul (Caneta Rule).
  */
-function BotaoSituacao({ lancamento, titulo, aoAlternar }: PropsBotaoSituacao) {
+function BotaoSituacao({ lancamento, titulo, carregando, aoAlternar }: PropsBotaoSituacao) {
   const previsto = lancamento.situacao === 'previsto';
-  const rotulo = previsto ? `Marcar "${titulo}" como realizado` : `Voltar "${titulo}" para previsto`;
+  const rotulo = carregando
+    ? `Mudando a situação de "${titulo}"`
+    : previsto
+      ? `Marcar "${titulo}" como realizado`
+      : `Voltar "${titulo}" para previsto`;
+  const Icone = carregando ? Loader2Icon : previsto ? CircleDashedIcon : CircleCheckIcon;
   return (
     <Button
       variant="ghost"
       size="icon"
-      className="mr-2 self-center text-muted-foreground"
+      // Travado com aria-disabled, e não disabled: não fica com 50% de opacidade nem perde o foco.
+      className="mr-2 self-center text-muted-foreground aria-disabled:pointer-events-none"
       aria-label={rotulo}
-      title={previsto ? 'Marcar como realizado' : 'Voltar para previsto'}
-      onClick={() => aoAlternar(lancamento)}
+      aria-disabled={carregando || undefined}
+      aria-busy={carregando || undefined}
+      title={carregando ? 'Mudando a situação...' : previsto ? 'Marcar como realizado' : 'Voltar para previsto'}
+      onClick={() => !carregando && aoAlternar(lancamento)}
     >
-      {previsto ? <CircleDashedIcon /> : <CircleCheckIcon />}
+      <Icone className={carregando ? 'animate-spin' : undefined} />
     </Button>
   );
 }

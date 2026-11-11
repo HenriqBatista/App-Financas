@@ -2,6 +2,7 @@ import { criarLancamentoSchema, type LancamentoListado, type SituacaoLancamento 
 import type { DataISO } from '@financas/previsao';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CircleCheckIcon } from 'lucide-react';
+import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import type { z } from 'zod';
@@ -38,23 +39,47 @@ function useMudarSituacao() {
   const editarTransferencia = useEditarTransferencia();
   return {
     pendente: editarLancamento.isPending || editarTransferencia.isPending,
+    /**
+     * Usa `mutateAsync`, que resolve cada chamada: com `mutate`, só a última chamada recebe os callbacks,
+     * e um toque em outro item no meio do caminho deixaria o anterior sem toast e com o spinner preso.
+     * A promessa só resolve depois de a lista ser buscada de novo, então o ícone novo já chega junto.
+     */
     mudar(alvo: LancamentoListado, entrada: MudancaSituacao, aoTerminar: { ok: () => void; erro: (e: Error) => void }) {
-      const opcoes = { onSuccess: () => aoTerminar.ok(), onError: aoTerminar.erro };
-      if (alvo.transferenciaId) {
-        editarTransferencia.mutate({ transferenciaId: alvo.transferenciaId, entrada }, opcoes);
-      } else {
-        editarLancamento.mutate({ id: alvo.id, entrada }, opcoes);
-      }
+      const pedido = alvo.transferenciaId
+        ? editarTransferencia.mutateAsync({ transferenciaId: alvo.transferenciaId, entrada })
+        : editarLancamento.mutateAsync({ id: alvo.id, entrada });
+      return pedido.then(aoTerminar.ok, aoTerminar.erro);
     },
   };
 }
 
-/** Realizado volta para previsto sem perguntar: o toast traz "Desfazer" para o toque errado. */
+/**
+ * Realizado volta para previsto sem perguntar: o toast traz "Desfazer" para o toque errado.
+ * `pendentes` guarda os itens com a troca em andamento, para a lista mostrar um spinner no lugar do ícone.
+ */
 export function useVoltarParaPrevisto() {
   const { mudar } = useMudarSituacao();
-  return (alvo: LancamentoListado) => {
+  const [pendentes, setPendentes] = useState<ReadonlySet<string>>(new Set());
+
+  function marcarPendente(id: string, pendente: boolean) {
+    setPendentes((atuais) => {
+      const proximos = new Set(atuais);
+      if (pendente) proximos.add(id);
+      else proximos.delete(id);
+      return proximos;
+    });
+  }
+
+  function mudarComSpinner(...[alvo, entrada, aoTerminar]: Parameters<typeof mudar>) {
+    marcarPendente(alvo.id, true);
+    void mudar(alvo, entrada, aoTerminar).finally(() => marcarPendente(alvo.id, false));
+  }
+
+  function voltar(alvo: LancamentoListado) {
+    // Toque repetido enquanto a API responde não manda outro pedido.
+    if (pendentes.has(alvo.id)) return;
     const rotulo = rotulosTipo[alvo.tipo];
-    mudar(
+    mudarComSpinner(
       alvo,
       { situacao: 'previsto' },
       {
@@ -63,7 +88,7 @@ export function useVoltarParaPrevisto() {
             action: {
               label: 'Desfazer',
               onClick: () =>
-                mudar(
+                mudarComSpinner(
                   alvo,
                   { situacao: 'realizado' },
                   { ok: () => undefined, erro: (erro) => toast.error(`Não foi possível desfazer: ${erro.message}`) },
@@ -73,7 +98,9 @@ export function useVoltarParaPrevisto() {
         erro: (erro) => toast.error(`${rotulo} não voltou para prevista: ${erro.message}`),
       },
     );
-  };
+  }
+
+  return { voltar, pendentes };
 }
 
 /** Previsto para o futuro que já aconteceu aconteceu hoje; o que já venceu costuma ter sido pago na data. */
@@ -140,7 +167,7 @@ function FormConfirmacao({
     if (dados.valorCentavos !== Math.abs(lancamento.valorCentavos)) entrada.valorCentavos = dados.valorCentavos;
     if (dados.data !== lancamento.data) entrada.data = dados.data;
     const rotulo = rotulosTipo[lancamento.tipo];
-    mudar(lancamento, entrada, {
+    void mudar(lancamento, entrada, {
       ok: () => {
         toast.success(`${rotulo} marcada como realizada.`);
         aoFechar();
