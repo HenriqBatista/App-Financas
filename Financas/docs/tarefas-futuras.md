@@ -18,9 +18,9 @@ cobrem boa parte das fases 1 e 2.
 
 ## Fase 1: MVP (substituir o que vocês já fazem)
 
-- 🟡 **Login para os dois usuários, com dados compartilhados e cada lançamento registrando quem o fez.**
+- ✅ **Login para os dois usuários, com dados compartilhados e cada lançamento registrando quem o fez.**
   Login (Better Auth), tela de login, isolamento por `casa` e gravação de `criado_por` pela API
-  de lançamentos já existem. Falta mostrar quem lançou na tela.
+  de lançamentos já existem. A lista de lançamentos mostra a inicial de quem lançou.
 - 🟡 **Contas: corrente, caixinha CDI, carteira ou dinheiro, e cartão de crédito com dia de fechamento, dia de vencimento e limite.**
   CRUD na API e tela de cadastro (lista por tipo, responsável, criar, editar e arquivar) prontos.
   Falta desarquivar, que depende de rota nova na API.
@@ -32,11 +32,11 @@ cobrem boa parte das fases 1 e 2.
   padrão inteligentes (última conta usada, data de hoje) e ficar a no máximo dois toques de distância.
   Botão fixo que abre uma folha com Despesa, Receita e Transferência; a conta começa na última usada
   e, na transferência, o destino começa na primeira caixinha. O saldo da tela muda na hora (otimista).
-- 🟡 **Transferências entre contas, que não contam como receita nem despesa.** É o caso das
+- ✅ **Transferências entre contas, que não contam como receita nem despesa.** É o caso das
   aplicações e resgates nas caixinhas.
   Modelo de duas pernas com `transferenciaId` pronto no banco e tratado pelo motor. API pronta
   (`POST/PATCH/DELETE /transferencias` e `POST /transferencias/:id/restaurar`) e criação pelo
-  lançamento rápido. Editar e excluir pela tela dependem da lista de lançamentos.
+  lançamento rápido. Editar e excluir (com desfazer) pela lista de lançamentos.
 - ✅ **Fatura do cartão: cada compra entra automaticamente na fatura certa conforme a data de fechamento.** O pagamento da fatura é feito a partir da conta corrente.
   Cálculo do ciclo (`cicloDaCompra`, `cicloDoMes`) e pagamento previsto derivado no
   `preverFluxo` prontos e testados; tabela `faturas` pronta. A compra no cartão já entra na fatura do
@@ -45,8 +45,9 @@ cobrem boa parte das fases 1 e 2.
   da fatura (`POST /faturas/:id/pagar`): parcial, total ou a mais, com a lista de pagamentos e desfazer.
 - 🟡 **Status previsto ou realizado em todo lançamento.** É a base de toda a previsão, então precisa existir desde o início.
   Coluna `situacao` em `lancamentos`, regras no motor e exposição obrigatória na API prontas. Falta a tela.
-- 🟡 **Lista de lançamentos agrupada por data, com saldo corrente e filtro por mês, conta e categoria.**
-  API pronta (`GET /lancamentos`); falta a tela.
+- ✅ **Lista de lançamentos agrupada por data, com saldo corrente e filtro por mês, conta e categoria.**
+  API (`GET /lancamentos`) e tela (`/lancamentos`) prontas: cabeçalho por dia com o saldo da conta filtrada,
+  previsto esmaecido, inicial de quem lançou e edição ou exclusão (com desfazer) ao tocar no item.
 - ⬜ **Lixeira de lançamentos: ver os excluídos e restaurá-los.**
   O `DELETE /lancamentos/:id` é soft delete (`lancamentos.excluido_em`) e a restauração
   (`POST /lancamentos/:id/restaurar`) vem na issue #14. Falta listar os excluídos

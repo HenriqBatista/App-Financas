@@ -2,12 +2,16 @@ import type {
   Conta,
   CriarLancamento,
   CriarTransferencia,
+  EditarLancamento,
+  EditarTransferencia,
+  FiltrosLancamentos,
+  ListaDeLancamentos,
   SaldoConsolidadoGrupo,
   Saldos,
   SituacaoLancamento,
 } from '@financas/compartilhado';
 import type { DataISO } from '@financas/previsao';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { chavesContas } from '@/features/contas/api';
 import { chavesFaturas } from '@/features/faturas/api';
 import { chavesSaldos } from '@/features/saldos/api';
@@ -15,7 +19,27 @@ import { api } from '@/lib/api';
 
 export const chavesLancamentos = {
   todos: ['lancamentos'] as const,
+  lista: (filtros: FiltrosLancamentos) => ['lancamentos', 'lista', filtros] as const,
 };
+
+/** O mês agrupado por dia, do mais recente para o mais antigo. Sem `mes`, a API usa o mês de hoje. */
+export const consultaListaLancamentos = (filtros: FiltrosLancamentos) =>
+  queryOptions({
+    queryKey: chavesLancamentos.lista(filtros),
+    queryFn: () => {
+      const busca = new URLSearchParams();
+      if (filtros.mes) busca.set('mes', filtros.mes);
+      if (filtros.contaId) busca.set('contaId', filtros.contaId);
+      if (filtros.categoriaId) busca.set('categoriaId', filtros.categoriaId);
+      const texto = busca.toString();
+      return api.get<ListaDeLancamentos>(`/lancamentos${texto ? `?${texto}` : ''}`);
+    },
+  });
+
+export function useListaLancamentos(filtros: FiltrosLancamentos) {
+  // Ao trocar de mês ou de filtro, a lista anterior fica na tela até a nova chegar, sem piscar o "Carregando".
+  return useQuery({ ...consultaListaLancamentos(filtros), placeholderData: keepPreviousData });
+}
 
 /** Quanto o lançamento soma no saldo realizado e no previsto até o fim do mês, como `GET /saldos` calcula. */
 function efeitoNoSaldo(valor: number, movimento: { data: DataISO; situacao: SituacaoLancamento }, previstoAte: string) {
@@ -148,5 +172,73 @@ export function useCriarTransferencia() {
         // Compra no cartão (e pagamento) muda a fatura.
         queryClient.invalidateQueries({ queryKey: chavesFaturas.todos }),
       ]),
+  });
+}
+
+/** Editar, excluir ou restaurar mexe na lista, no saldo, na previsão e, no cartão, na fatura. */
+function useInvalidarAposMudanca() {
+  const queryClient = useQueryClient();
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: chavesLancamentos.todos }),
+      queryClient.invalidateQueries({ queryKey: chavesSaldos.todos }),
+      queryClient.invalidateQueries({ queryKey: ['previsao'] }),
+      queryClient.invalidateQueries({ queryKey: chavesFaturas.todos }),
+    ]);
+}
+
+/** Edita uma receita ou despesa. Só vai o que mudou. */
+export function useEditarLancamento() {
+  const invalidar = useInvalidarAposMudanca();
+  return useMutation({
+    mutationFn: ({ id, entrada }: { id: string; entrada: EditarLancamento }) =>
+      api.patch<unknown>(`/lancamentos/${id}`, entrada),
+    onSuccess: invalidar,
+  });
+}
+
+/** `DELETE /lancamentos/:id` não apaga: marca `excluido_em`, e dá para restaurar. */
+export function useExcluirLancamento() {
+  const invalidar = useInvalidarAposMudanca();
+  return useMutation({
+    mutationFn: (id: string) => api.delete(`/lancamentos/${id}`),
+    onSuccess: invalidar,
+  });
+}
+
+/** Volta um lançamento excluído por engano. */
+export function useRestaurarLancamento() {
+  const invalidar = useInvalidarAposMudanca();
+  return useMutation({
+    mutationFn: (id: string) => api.post<unknown>(`/lancamentos/${id}/restaurar`),
+    onSuccess: invalidar,
+  });
+}
+
+/** Edita as duas pernas da transferência de uma vez. Só vai o que mudou. */
+export function useEditarTransferencia() {
+  const invalidar = useInvalidarAposMudanca();
+  return useMutation({
+    mutationFn: ({ transferenciaId, entrada }: { transferenciaId: string; entrada: EditarTransferencia }) =>
+      api.patch<unknown>(`/transferencias/${transferenciaId}`, entrada),
+    onSuccess: invalidar,
+  });
+}
+
+/** Exclui (logicamente) as duas pernas da transferência. */
+export function useExcluirTransferencia() {
+  const invalidar = useInvalidarAposMudanca();
+  return useMutation({
+    mutationFn: (transferenciaId: string) => api.delete(`/transferencias/${transferenciaId}`),
+    onSuccess: invalidar,
+  });
+}
+
+/** Volta uma transferência excluída por engano. */
+export function useRestaurarTransferencia() {
+  const invalidar = useInvalidarAposMudanca();
+  return useMutation({
+    mutationFn: (transferenciaId: string) => api.post<unknown>(`/transferencias/${transferenciaId}/restaurar`),
+    onSuccess: invalidar,
   });
 }

@@ -1,6 +1,7 @@
 import type { CriarLancamento, EditarLancamento } from '@financas/compartilhado';
 import type { CicloFatura } from '@financas/previsao';
-import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, type SQL, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, ne, type SQL, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { type BancoDeDados, db, type Transacao } from '../../db';
 import { casas, categorias, contas, faturas, lancamentos, usuarios } from '../../db/schema';
 
@@ -150,6 +151,9 @@ interface FiltrosLista {
   categoriaIds?: string[];
 }
 
+/** A outra perna da transferência, para a lista dizer de onde veio ou para onde foi o dinheiro. */
+const contraparte = alias(lancamentos, 'contraparte');
+
 /** Lançamentos do mês para a lista, do dia mais recente para o mais antigo. */
 export async function listar(casaId: string, { mes, fimMes, contaId, categoriaIds }: FiltrosLista) {
   const filtros: SQL[] = [
@@ -175,6 +179,7 @@ export async function listar(casaId: string, { mes, fimMes, contaId, categoriaId
       categoriaId: lancamentos.categoriaId,
       responsavelId: lancamentos.responsavelId,
       transferenciaId: lancamentos.transferenciaId,
+      contaContraparteId: contraparte.contaId,
       faturaId: lancamentos.faturaId,
       recorrenciaId: lancamentos.recorrenciaId,
       compraParceladaId: lancamentos.compraParceladaId,
@@ -184,6 +189,15 @@ export async function listar(casaId: string, { mes, fimMes, contaId, categoriaId
     })
     .from(lancamentos)
     .leftJoin(usuarios, and(eq(usuarios.id, lancamentos.criadoPor), eq(usuarios.casaId, casaId)))
+    .leftJoin(
+      contraparte,
+      and(
+        eq(contraparte.casaId, casaId),
+        eq(contraparte.transferenciaId, lancamentos.transferenciaId),
+        ne(contraparte.id, lancamentos.id),
+        isNull(contraparte.excluidoEm),
+      ),
+    )
     .where(and(...filtros))
     .orderBy(desc(lancamentos.data), desc(lancamentos.criadoEm), desc(lancamentos.id));
 }

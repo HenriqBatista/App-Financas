@@ -1,28 +1,12 @@
-import type { CategoriaComSubcategorias, CompraFatura, CorCategoria, IconeCategoria } from '@financas/compartilhado';
+import type { CompraFatura } from '@financas/compartilhado';
 import { ReceiptIcon } from 'lucide-react';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ValorEmReais } from '@/components/ValorEmReais';
 import { useCategorias } from '@/features/categorias/api';
+import { type InfoCategoria, indexarCategorias } from '@/features/categorias/indexar-categorias';
 import { SeloCategoria } from '@/features/categorias/SeloCategoria';
 import { formatarData } from '@/lib/formatar';
 import { cn } from '@/lib/utils';
-
-interface InfoCategoria {
-  nome: string;
-  icone: IconeCategoria | null;
-  /** Na subcategoria, a cor da mãe. */
-  cor: CorCategoria | null;
-}
-
-/** Categoria por id, com as arquivadas (compra antiga pode ter categoria arquivada). */
-function indexarCategorias(arvore: CategoriaComSubcategorias[]) {
-  const porId = new Map<string, InfoCategoria>();
-  for (const mae of arvore) {
-    porId.set(mae.id, { nome: mae.nome, icone: mae.icone, cor: mae.cor });
-    for (const sub of mae.subcategorias) porId.set(sub.id, { nome: sub.nome, icone: sub.icone, cor: mae.cor });
-  }
-  return porId;
-}
 
 /** As compras chegam da mais recente para a mais antiga; aqui só se juntam as do mesmo dia. */
 function agruparPorData(compras: CompraFatura[]) {
