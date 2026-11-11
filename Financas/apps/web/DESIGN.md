@@ -342,6 +342,8 @@ telas vazias, categorias ou textos. Onde caberia um emoji, entra um ícone do lu
 | Previsão | `CalendarClock` |
 | Fechamento do mês | `CalendarCheck` |
 | Atrasado | `CircleAlert` |
+| Previsto (marcar como realizado) | `CircleDashed` |
+| Realizado (voltar para previsto) | `CircleCheck` |
 | Simulação | `FlaskConical` |
 | Importar CSV | `FileUp` |
 | Menu lateral | `Menu` |
