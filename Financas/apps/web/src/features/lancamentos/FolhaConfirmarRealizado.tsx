@@ -1,7 +1,7 @@
 import { criarLancamentoSchema, type LancamentoListado, type SituacaoLancamento } from '@financas/compartilhado';
 import type { DataISO } from '@financas/previsao';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CircleCheckIcon } from 'lucide-react';
+import { CircleCheckIcon, Loader2Icon } from 'lucide-react';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -226,7 +226,7 @@ function FormConfirmacao({
           />
         </div>
         <Button type="submit" disabled={pendente}>
-          <CircleCheckIcon />
+          {pendente ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : <CircleCheckIcon />}
           {pendente ? 'Confirmando...' : 'Confirmar'}
         </Button>
       </FieldGroup>

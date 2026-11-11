@@ -28,6 +28,7 @@ export function PaginaFechamento() {
   const { mudar } = useMudarSituacao();
   const [ajustando, setAjustando] = useState<PendenteDoFechamento | null>(null);
   const [emAndamento, setEmAndamento] = useState<ReadonlySet<string>>(new Set());
+  const [marcandoTodos, setMarcandoTodos] = useState(false);
 
   if (estaSemCasa(error)) return <FormCriarCasa />;
 
@@ -72,9 +73,19 @@ export function PaginaFechamento() {
   // Um de cada vez: cada marcação mexe em faturas e saldos, e uma falha não deve derrubar as outras.
   async function marcarTodos() {
     const alvos = pendentes.filter((item) => !emAndamento.has(item.id));
+    // A fila inteira já gira: quem ainda espera a vez também está sendo marcado.
+    marcarEmAndamento(
+      alvos.map((item) => item.id),
+      true,
+    );
+    setMarcandoTodos(true);
     let pagos = 0;
-    for (const item of alvos) {
-      if (await marcarComoPago(item)) pagos += 1;
+    try {
+      for (const item of alvos) {
+        if (await marcarComoPago(item)) pagos += 1;
+      }
+    } finally {
+      setMarcandoTodos(false);
     }
     if (pagos > 0) toast.success(pagos === 1 ? '1 item marcado como pago.' : `${pagos} itens marcados como pagos.`);
   }
@@ -112,8 +123,8 @@ export function PaginaFechamento() {
               {pendentes.length === 1 ? '1 previsto pendente' : `${pendentes.length} previstos pendentes`}
             </p>
             <Button variant="outline" size="sm" onClick={() => void marcarTodos()} disabled={emAndamento.size > 0}>
-              <CircleCheckIcon />
-              Marcar todos como pagos
+              {marcandoTodos ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : <CircleCheckIcon />}
+              {marcandoTodos ? 'Marcando...' : 'Marcar todos como pagos'}
             </Button>
           </div>
           <Card className="py-0">

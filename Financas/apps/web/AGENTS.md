@@ -76,6 +76,10 @@ src/
 - **Nunca use emoji** na interface. Onde caberia um, use um ícone do `lucide-react` (a única
   biblioteca de ícones do projeto). Itens de menu têm ícone e texto, e cada conceito tem um ícone fixo
   (tabela em `DESIGN.md` → Components → Ícones).
+- **Botão que chama a API mostra um spinner enquanto espera** (`Loader2` com `animate-spin` no
+  lugar do ícone, no mesmo tamanho). No localhost a resposta é imediata, mas em produção leva
+  segundos, e sem o spinner parece que o botão não funcionou. Detalhes na Espera Visível Rule do
+  `DESIGN.md` → Components → Buttons.
 
 ## Cores
 
