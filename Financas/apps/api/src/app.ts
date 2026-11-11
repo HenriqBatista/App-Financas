@@ -7,6 +7,7 @@ import { rotasCasa } from './modulos/casa/casa.rotas';
 import { rotasCategorias } from './modulos/categorias/categorias.rotas';
 import { rotasContas } from './modulos/contas/contas.rotas';
 import { rotasFaturas } from './modulos/faturas/faturas.rotas';
+import { rotasFechamento } from './modulos/fechamento/fechamento.rotas';
 import { rotasLancamentos } from './modulos/lancamentos/lancamentos.rotas';
 import { rotasSaldos } from './modulos/saldos/saldos.rotas';
 import { rotasTransferencias } from './modulos/transferencias/transferencias.rotas';
@@ -23,6 +24,7 @@ const rotasProtegidas = new Hono<AmbienteApp>()
   .route('/transferencias', rotasTransferencias)
   .route('/faturas', rotasFaturas)
   .route('/saldos', rotasSaldos)
+  .route('/fechamento', rotasFechamento)
   .route('/categorias', rotasCategorias);
 
 export const app = new Hono<AmbienteApp>()
