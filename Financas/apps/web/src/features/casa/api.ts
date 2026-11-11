@@ -1,4 +1,4 @@
-import type { EntradaCriarCasa, UsuarioDaCasa } from '@financas/compartilhado';
+import type { Casa, EditarCasa, EntradaCriarCasa, UsuarioDaCasa } from '@financas/compartilhado';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { chavesAutenticacao } from '@/features/autenticacao/api';
 import { api, ErroApi } from '@/lib/api';
@@ -31,8 +31,32 @@ export function useCriarCasa() {
 }
 
 export const chavesCasa = {
+  todos: ['casa'] as const,
+  detalhe: ['casa', 'detalhe'] as const,
   usuarios: ['casa', 'usuarios'] as const,
 };
+
+/** A casa de quem está logado (`GET /casa`), com a taxa do CDI. */
+export function useCasa() {
+  return useQuery({
+    queryKey: chavesCasa.detalhe,
+    queryFn: () => api.get<Casa>('/casa'),
+  });
+}
+
+/** `PATCH /casa`. A taxa do CDI muda o rendimento das contas em % do CDI, então a previsão fica velha. */
+export function useEditarCasa() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (entrada: EditarCasa) => api.patch<Casa>('/casa', entrada),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: chavesCasa.detalhe }),
+        queryClient.invalidateQueries({ queryKey: ['previsao'] }),
+        queryClient.invalidateQueries({ queryKey: ['saldos'] }),
+      ]),
+  });
+}
 
 /** Pessoas da casa (ex.: para escolher o responsável por uma conta). */
 export function useUsuariosDaCasa() {

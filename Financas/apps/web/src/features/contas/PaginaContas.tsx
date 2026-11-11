@@ -7,9 +7,10 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { ValorEmReais } from '@/components/ValorEmReais';
 import { estaSemCasa, useUsuariosDaCasa } from '@/features/casa/api';
+import { BlocoTaxaCdi } from '@/features/casa/BlocoTaxaCdi';
 import { FormCriarCasa } from '@/features/casa/FormCriarCasa';
 import { useSaldos } from '@/features/saldos/api';
-import { formatarPercentual, formatarReais } from '@/lib/formatar';
+import { formatarPercentual, formatarPercentualSemZeros, formatarReais } from '@/lib/formatar';
 import { cn } from '@/lib/utils';
 import { useContas } from './api';
 import { infoTiposConta } from './tipos-conta';
@@ -100,6 +101,9 @@ export function PaginaContas({ mostrarArquivadas }: { mostrarArquivadas: boolean
           );
         })
       )}
+
+      {/* Enquanto não existe tela de configurações, a taxa do CDI da casa fica aqui. */}
+      {!isPending && !error && <BlocoTaxaCdi />}
     </div>
   );
 }
@@ -153,6 +157,8 @@ function descreverConta(conta: Conta, nomeDono?: string): string[] {
   }
   if (conta.rendimentoMensalEstimadoBp) {
     detalhes.push(`Rende ${formatarPercentual(conta.rendimentoMensalEstimadoBp)} ao mês`);
+  } else if (conta.rendimentoPercentualCdiBp) {
+    detalhes.push(`Rende ${formatarPercentualSemZeros(conta.rendimentoPercentualCdiBp)} do CDI`);
   }
   if (!conta.disponivelParaGastar) detalhes.push('Fora do livre para gastar');
   return detalhes;

@@ -5,8 +5,11 @@ import {
   TIPOS_CONTA,
   type TipoConta,
 } from '@financas/compartilhado';
+import { taxaMensalDoCdi } from '@financas/previsao';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Link } from '@tanstack/react-router';
 import { SaveIcon } from 'lucide-react';
+import { useState } from 'react';
 import { Controller, type UseFormReturn, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import { CampoDinheiro } from '@/components/CampoDinheiro';
@@ -25,8 +28,12 @@ import {
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { useUsuariosDaCasa } from '@/features/casa/api';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useCasa, useUsuariosDaCasa } from '@/features/casa/api';
+import { ID_BLOCO_TAXA_CDI } from '@/features/casa/BlocoTaxaCdi';
+import { classeItemAlternancia } from '@/features/lancamentos/SeletorTipo';
 import { ErroApi } from '@/lib/api';
+import { formatarPercentual, formatarPercentualSemZeros } from '@/lib/formatar';
 import { useContas } from './api';
 import { infoTiposConta } from './tipos-conta';
 
@@ -37,6 +44,16 @@ const CONTA_CONJUNTA = 'conjunta';
 /** Só caixinhas e investimentos têm rendimento estimado (usado na projeção). */
 const temRendimento = (tipo: TipoConta | undefined) => tipo === 'poupanca' || tipo === 'investimento';
 
+/** A conta rende de um jeito só: taxa fixa ao mês ou % do CDI (ADR 0014). */
+type ModoRendimento = 'nenhum' | 'mensal' | 'cdi';
+
+function modoRendimentoInicial(valores: EntradaCriarConta): ModoRendimento {
+  if (valores.rendimentoPercentualCdiBp != null) return 'cdi';
+  if (valores.rendimentoMensalEstimadoBp != null) return 'mensal';
+  return 'nenhum';
+}
+
+const camposDoRendimento = ['rendimentoMensalEstimadoBp', 'rendimentoPercentualCdiBp'] as const;
 const camposDoCartao = ['diaFechamento', 'diaVencimento', 'limiteCentavos', 'contaPagamentoPadraoId'] as const;
 const camposDoFormulario = [
   'nome',
@@ -44,7 +61,7 @@ const camposDoFormulario = [
   'donoId',
   'saldoInicialCentavos',
   'disponivelParaGastar',
-  'rendimentoMensalEstimadoBp',
+  ...camposDoRendimento,
   ...camposDoCartao,
 ] as const satisfies readonly (keyof EntradaCriarConta)[];
 
@@ -55,6 +72,7 @@ export const valoresContaNova: EntradaCriarConta = {
   saldoInicialCentavos: 0,
   disponivelParaGastar: true,
   rendimentoMensalEstimadoBp: null,
+  rendimentoPercentualCdiBp: null,
   diaFechamento: null,
   diaVencimento: null,
   limiteCentavos: null,
@@ -71,7 +89,9 @@ function montarEnvio(dados: CriarConta) {
     saldoInicialCentavos: dados.saldoInicialCentavos,
     // O motor deixa cartão fora do "livre para gastar" (docs/previsao-regras.md, regra 1).
     disponivelParaGastar: ehCartao ? false : dados.disponivelParaGastar,
+    // O formulário zera o rendimento que não está em uso, então no máximo um dos dois vai preenchido.
     rendimentoMensalEstimadoBp: temRendimento(dados.tipo) ? (dados.rendimentoMensalEstimadoBp ?? null) : null,
+    rendimentoPercentualCdiBp: temRendimento(dados.tipo) ? (dados.rendimentoPercentualCdiBp ?? null) : null,
     diaFechamento: ehCartao ? (dados.diaFechamento ?? null) : null,
     diaVencimento: ehCartao ? (dados.diaVencimento ?? null) : null,
     limiteCentavos: ehCartao ? (dados.limiteCentavos ?? null) : null,
@@ -100,6 +120,7 @@ export function FormConta({ valoresIniciais, aoEnviar, enviando, rotuloEnviar, c
   const ehCartao = tipo === 'cartao_credito';
   const editando = contaId !== undefined;
   const { data: usuarios = [] } = useUsuariosDaCasa();
+  const [modoRendimento, setModoRendimento] = useState(() => modoRendimentoInicial(valoresIniciais));
 
   const enviar = form.handleSubmit(async (dados) => {
     try {
@@ -137,10 +158,15 @@ export function FormConta({ valoresIniciais, aoEnviar, enviando, rotuloEnviar, c
       for (const campo of camposDoCartao) form.setValue(campo, null);
       form.clearErrors([...camposDoCartao]);
     }
-    if (!temRendimento(novoTipo)) {
-      form.setValue('rendimentoMensalEstimadoBp', null);
-      form.clearErrors('rendimentoMensalEstimadoBp');
-    }
+    if (!temRendimento(novoTipo)) aoMudarModoRendimento('nenhum');
+  }
+
+  function aoMudarModoRendimento(novoModo: ModoRendimento) {
+    setModoRendimento(novoModo);
+    // Só o campo do modo escolhido fica com valor, para nunca mandar os dois rendimentos.
+    if (novoModo !== 'mensal') form.setValue('rendimentoMensalEstimadoBp', null, { shouldDirty: true });
+    if (novoModo !== 'cdi') form.setValue('rendimentoPercentualCdiBp', null, { shouldDirty: true });
+    form.clearErrors([...camposDoRendimento]);
   }
 
   return (
@@ -319,33 +345,7 @@ export function FormConta({ valoresIniciais, aoEnviar, enviando, rotuloEnviar, c
         )}
 
         {temRendimento(tipo) && (
-          <Controller
-            name="rendimentoMensalEstimadoBp"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor="conta-rendimento">Rendimento estimado ao mês</FieldLabel>
-                <CampoPercentual
-                  id="conta-rendimento"
-                  name={field.name}
-                  ref={field.ref}
-                  value={field.value}
-                  onChange={field.onChange}
-                  onBlur={field.onBlur}
-                  placeholder="Opcional"
-                  aria-invalid={fieldState.invalid}
-                />
-                {fieldState.invalid ? (
-                  <FieldError errors={[fieldState.error]} />
-                ) : (
-                  <FieldDescription>
-                    Usado só para projetar a evolução do saldo. Ex.: se R$ 1.000 renderam R$ 11 no último mês, informe
-                    1,10%.
-                  </FieldDescription>
-                )}
-              </Field>
-            )}
-          />
+          <CamposDoRendimento form={form} modo={modoRendimento} aoMudarModo={aoMudarModoRendimento} />
         )}
 
         {ehCartao && <CamposDoCartao form={form} contaId={contaId} />}
@@ -360,6 +360,127 @@ export function FormConta({ valoresIniciais, aoEnviar, enviando, rotuloEnviar, c
 }
 
 type FormularioConta = UseFormReturn<EntradaCriarConta, unknown, CriarConta>;
+
+interface PropsCamposDoRendimento {
+  form: FormularioConta;
+  modo: ModoRendimento;
+  aoMudarModo: (modo: ModoRendimento) => void;
+}
+
+/** "Como rende" a caixinha ou o investimento. Usado só para projetar a evolução do saldo. */
+function CamposDoRendimento({ form, modo, aoMudarModo }: PropsCamposDoRendimento) {
+  return (
+    <FieldSet>
+      <FieldLegend variant="label">Como rende</FieldLegend>
+      <FieldGroup>
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          spacing={0}
+          value={modo}
+          onValueChange={(valor) => valor && aoMudarModo(valor as ModoRendimento)}
+          className="w-full"
+          aria-label="Como a conta rende"
+        >
+          <ToggleGroupItem value="nenhum" className={classeItemAlternancia}>
+            Não informar
+          </ToggleGroupItem>
+          <ToggleGroupItem value="mensal" className={classeItemAlternancia}>
+            % ao mês
+          </ToggleGroupItem>
+          <ToggleGroupItem value="cdi" className={classeItemAlternancia}>
+            % do CDI
+          </ToggleGroupItem>
+        </ToggleGroup>
+
+        {modo === 'mensal' && (
+          <Controller
+            name="rendimentoMensalEstimadoBp"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="conta-rendimento-mensal">Rendimento estimado ao mês</FieldLabel>
+                <CampoPercentual
+                  id="conta-rendimento-mensal"
+                  name={field.name}
+                  ref={field.ref}
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  aria-invalid={fieldState.invalid}
+                />
+                {fieldState.invalid ? (
+                  <FieldError errors={[fieldState.error]} />
+                ) : (
+                  <FieldDescription>Ex.: se R$ 1.000 renderam R$ 11 no último mês, informe 1,10%.</FieldDescription>
+                )}
+              </Field>
+            )}
+          />
+        )}
+
+        {modo === 'cdi' && (
+          <Controller
+            name="rendimentoPercentualCdiBp"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="conta-rendimento-cdi">Percentual do CDI</FieldLabel>
+                <CampoPercentual
+                  id="conta-rendimento-cdi"
+                  name={field.name}
+                  ref={field.ref}
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  aria-invalid={fieldState.invalid}
+                />
+                {fieldState.invalid ? (
+                  <FieldError errors={[fieldState.error]} />
+                ) : (
+                  <DescricaoPercentualCdi percentualCdiBp={field.value ?? null} />
+                )}
+              </Field>
+            )}
+          />
+        )}
+      </FieldGroup>
+    </FieldSet>
+  );
+}
+
+/** Mostra quanto o % do CDI dá ao mês com a taxa do CDI da casa, ou avisa que ela falta. */
+function DescricaoPercentualCdi({ percentualCdiBp }: { percentualCdiBp: number | null }) {
+  const { data: casa, isPending } = useCasa();
+  const taxaCdiAnualBp = casa?.taxaCdiAnualBp ?? null;
+
+  if (isPending) return <FieldDescription>Ex.: 100% para a maioria das caixinhas.</FieldDescription>;
+
+  if (taxaCdiAnualBp === null) {
+    return (
+      <FieldDescription>
+        A taxa do CDI da casa ainda não foi informada, e sem ela esta conta não rende na projeção. Informe no bloco{' '}
+        <Link to="/contas" hash={ID_BLOCO_TAXA_CDI}>
+          Taxa do CDI
+        </Link>
+        , no fim da tela de contas.
+      </FieldDescription>
+    );
+  }
+
+  const cdiAoAno = formatarPercentual(taxaCdiAnualBp);
+  if (!percentualCdiBp) {
+    return <FieldDescription>Ex.: 100% para a maioria das caixinhas. CDI atual: {cdiAoAno} a.a.</FieldDescription>;
+  }
+
+  // Só exibição: a fração vira pontos-base para o mesmo formatador de taxa. O dinheiro é arredondado no motor.
+  const aoMes = formatarPercentual(taxaMensalDoCdi(taxaCdiAnualBp, percentualCdiBp) * 10_000);
+  return (
+    <FieldDescription className="tabular-nums">
+      {formatarPercentualSemZeros(percentualCdiBp)} do CDI ≈ {aoMes} ao mês (CDI {cdiAoAno} a.a.)
+    </FieldDescription>
+  );
+}
 
 function CamposDoCartao({ form, contaId }: { form: FormularioConta; contaId?: string }) {
   const { data: contas = [] } = useContas();

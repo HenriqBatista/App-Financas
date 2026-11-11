@@ -72,6 +72,7 @@ function EditarConta({ conta }: { conta: Conta }) {
               saldoInicialCentavos: conta.saldoInicialCentavos,
               disponivelParaGastar: conta.disponivelParaGastar,
               rendimentoMensalEstimadoBp: conta.rendimentoMensalEstimadoBp,
+              rendimentoPercentualCdiBp: conta.rendimentoPercentualCdiBp,
               diaFechamento: conta.diaFechamento,
               diaVencimento: conta.diaVencimento,
               limiteCentavos: conta.limiteCentavos,

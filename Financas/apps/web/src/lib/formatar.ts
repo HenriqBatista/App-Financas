@@ -15,3 +15,10 @@ const percentual = new Intl.NumberFormat('pt-BR', { style: 'percent', minimumFra
 export function formatarPercentual(bp: number): string {
   return percentual.format(bp / 10_000);
 }
+
+const percentualSemZeros = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 2 });
+
+/** Como `formatarPercentual`, mas sem zeros à toa nas casas decimais: 11000 → "110%", 10250 → "102,5%". */
+export function formatarPercentualSemZeros(bp: number): string {
+  return percentualSemZeros.format(bp / 10_000);
+}
