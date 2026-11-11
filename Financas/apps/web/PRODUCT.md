@@ -49,7 +49,7 @@ mais minimalista que o Bluecoins, mas sem abrir mão de nenhuma funcionalidade.
 
 - Regras de negócio da previsão: `docs/previsao-regras.md`. Modelo de dados:
   `docs/modelo-de-dados.md`. Glossário (casa, conta, lançamento, situação, fatura, recorrência,
-  compra parcelada, simulação, orçamento): `CLAUDE.md` da raiz.
+  compra parcelada, simulação, orçamento): `AGENTS.md` da raiz.
 - Dinheiro sempre em centavos inteiros, exibido com `formatarReais`. Datas `'AAAA-MM-DD'`.
 - Valores negativos e positivos sempre com sinal, além da cor.
 - Interface toda em português, com acentos.
