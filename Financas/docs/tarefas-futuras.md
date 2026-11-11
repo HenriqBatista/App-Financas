@@ -45,7 +45,8 @@ cobrem boa parte das fases 1 e 2.
   da fatura (`POST /faturas/:id/pagar`): parcial, total ou a mais, com a lista de pagamentos e desfazer.
 - 🟡 **Status previsto ou realizado em todo lançamento.** É a base de toda a previsão, então precisa existir desde o início.
   Coluna `situacao` em `lancamentos`, regras no motor e exposição obrigatória na API prontas. Falta a tela.
-- ⬜ **Lista de lançamentos agrupada por data, com saldo corrente e filtro por mês, conta e categoria.**
+- 🟡 **Lista de lançamentos agrupada por data, com saldo corrente e filtro por mês, conta e categoria.**
+  API pronta (`GET /lancamentos`); falta a tela.
 - ⬜ **Lixeira de lançamentos: ver os excluídos e restaurá-los.**
   O `DELETE /lancamentos/:id` é soft delete (`lancamentos.excluido_em`) e a restauração
   (`POST /lancamentos/:id/restaurar`) vem na issue #14. Falta listar os excluídos
