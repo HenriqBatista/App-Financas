@@ -184,6 +184,7 @@ function useInvalidarAposMudanca() {
       queryClient.invalidateQueries({ queryKey: chavesSaldos.todos }),
       queryClient.invalidateQueries({ queryKey: ['previsao'] }),
       queryClient.invalidateQueries({ queryKey: chavesFaturas.todos }),
+      queryClient.invalidateQueries({ queryKey: ['fechamento'] }),
     ]);
 }
 

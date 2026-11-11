@@ -6,6 +6,7 @@ export * from './contas';
 export * from './enums';
 export * from './erros';
 export * from './faturas';
+export * from './fechamento';
 export * from './lancamentos';
 export * from './saldos';
 export * from './transferencias';

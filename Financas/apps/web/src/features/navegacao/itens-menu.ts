@@ -39,7 +39,7 @@ export const gruposMenu: GrupoMenu[] = [
       { rotulo: 'Lançamentos', icone: ListOrderedIcon, para: '/lancamentos' },
       { rotulo: 'Contas', icone: WalletCardsIcon, para: '/contas' },
       { rotulo: 'Faturas', icone: ReceiptIcon, para: '/faturas' },
-      { rotulo: 'Fechamento do mês', icone: CalendarCheckIcon },
+      { rotulo: 'Fechamento do mês', icone: CalendarCheckIcon, para: '/fechamento' },
     ],
   },
   {
