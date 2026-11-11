@@ -26,8 +26,19 @@ if (!raiz) throw new Error('Elemento #root não encontrado no index.html.');
 
 createRoot(raiz).render(
   <StrictMode>
-    {/* Tema na classe `dark` do <html>, como o index.css espera. A chave é a mesma do script do index.html. */}
-    <ThemeProvider attribute="class" storageKey="tema" defaultTheme="system" enableSystem disableTransitionOnChange>
+    {/*
+      Tema na classe `dark` do <html>, como o index.css espera. A chave é a mesma do script do index.html.
+      O ThemeProvider renderiza um <script> que só serve com SSR; aqui quem evita a tela piscar é o
+      script do index.html. Como bloco de dados (`application/json`), o React não avisa sobre ele.
+    */}
+    <ThemeProvider
+      attribute="class"
+      storageKey="tema"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange
+      scriptProps={{ type: 'application/json' }}
+    >
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
       </QueryClientProvider>
