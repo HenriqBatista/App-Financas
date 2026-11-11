@@ -258,6 +258,22 @@ Firmes e diretos. Cada botão é uma ação clara, nunca enfeite.
 - **Destructive:** texto vermelho sobre vermelho a 10%. Não é um bloco sólido.
 - **Ícones:** lucide, com 16px, à esquerda do texto (ver Ícones).
 
+**The Espera Visível Rule.** Todo botão que dispara um pedido à API mostra que está esperando até a
+resposta chegar. No localhost a resposta é imediata, mas a API de produção pode levar alguns segundos,
+e um botão parado parece quebrado. Enquanto o pedido está em andamento:
+- **Botão com texto:** o ícone da esquerda vira `Loader2` com `animate-spin`, no mesmo tamanho (se
+  não houver ícone, ele ganha o spinner), e o texto vira o gerúndio ("Salvar" → "Salvando...").
+  O botão fica `disabled`.
+- **Botão só com ícone** (ex.: o círculo de situação nas listas): o ícone é trocado pelo `Loader2`,
+  no mesmo tamanho e na mesma cor. Ele trava com `aria-disabled` + `aria-busy` (e não com
+  `disabled`, para não esmaecer a linha nem perder o foco), e o `aria-label` diz o que está
+  acontecendo ("Marcando...").
+- **Ação em lote** ("Marcar todos"): o botão do lote e cada item da fila mostram o spinner até a
+  sua vez terminar.
+- O spinner só some quando a lista já voltou atualizada (a mutation espera as invalidações), para
+  o ícone novo aparecer sem piscar o antigo.
+- Exceção: ação com atualização otimista, que já aparece na tela na hora (ex.: lançamento rápido).
+
 ### Cards / Containers
 - **Corner Style:** 14px (`rounded-xl`).
 - **Background:** `card`.
@@ -380,6 +396,8 @@ e acrescente a linha aqui no mesmo PR.
   próprio (fora do shadcn) precisa seguir a mesma regra.
 - **Do** usar ícones do `lucide-react` para sinalizar itens de menu, tipos de conta e tipos de
   lançamento, sempre o mesmo ícone por conceito (tabela em Components → Ícones).
+- **Do** mostrar o spinner `Loader2` em todo botão que espera a API (Espera Visível Rule, em
+  Components → Buttons).
 
 ### Don't:
 - **Don't** usar emojis em nenhum lugar da interface. Use um ícone do lucide.
