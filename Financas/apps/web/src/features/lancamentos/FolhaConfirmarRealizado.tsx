@@ -24,6 +24,12 @@ const rotulosTipo: Record<LancamentoListado['tipo'], string> = {
   transferencia: 'Transferência',
 };
 
+/** O que a confirmação precisa do lançamento: a lista e o fechamento do mês trazem campos diferentes. */
+export type AlvoConfirmacao = Pick<
+  LancamentoListado,
+  'id' | 'transferenciaId' | 'tipo' | 'descricao' | 'data' | 'valorCentavos'
+>;
+
 interface MudancaSituacao {
   situacao: SituacaoLancamento;
   valorCentavos?: number;
@@ -34,7 +40,7 @@ interface MudancaSituacao {
  * Muda a situação (e, na confirmação, o valor e a data) pela rota certa: na transferência,
  * as duas pernas mudam juntas.
  */
-function useMudarSituacao() {
+export function useMudarSituacao() {
   const editarLancamento = useEditarLancamento();
   const editarTransferencia = useEditarTransferencia();
   return {
@@ -44,7 +50,7 @@ function useMudarSituacao() {
      * e um toque em outro item no meio do caminho deixaria o anterior sem toast e com o spinner preso.
      * A promessa só resolve depois de a lista ser buscada de novo, então o ícone novo já chega junto.
      */
-    mudar(alvo: LancamentoListado, entrada: MudancaSituacao, aoTerminar: { ok: () => void; erro: (e: Error) => void }) {
+    mudar(alvo: AlvoConfirmacao, entrada: MudancaSituacao, aoTerminar: { ok: () => void; erro: (e: Error) => void }) {
       const pedido = alvo.transferenciaId
         ? editarTransferencia.mutateAsync({ transferenciaId: alvo.transferenciaId, entrada })
         : editarLancamento.mutateAsync({ id: alvo.id, entrada });
@@ -110,7 +116,7 @@ function sugerirData(data: DataISO, hoje: DataISO): DataISO {
 
 interface PropsFolhaConfirmarRealizado {
   /** `null` = fechada. */
-  lancamento: LancamentoListado | null;
+  lancamento: AlvoConfirmacao | null;
   hoje: DataISO;
   aoFechar: () => void;
 }
@@ -149,7 +155,7 @@ function FormConfirmacao({
   hoje,
   aoFechar,
 }: {
-  lancamento: LancamentoListado;
+  lancamento: AlvoConfirmacao;
   hoje: DataISO;
   aoFechar: () => void;
 }) {
