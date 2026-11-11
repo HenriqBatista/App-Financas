@@ -344,6 +344,7 @@ telas vazias, categorias ou textos. Onde caberia um emoji, entra um ícone do lu
 | Atrasado | `CircleAlert` |
 | Previsto (marcar como realizado) | `CircleDashed` |
 | Realizado (voltar para previsto) | `CircleCheck` |
+| Carregando (no lugar de um ícone, com `animate-spin`) | `Loader2` |
 | Simulação | `FlaskConical` |
 | Importar CSV | `FileUp` |
 | Menu lateral | `Menu` |
