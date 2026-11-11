@@ -1,5 +1,11 @@
-import type { CriarLancamento, EditarLancamento } from '@financas/compartilhado';
-import { cicloDaCompra, type DataISO } from '@financas/previsao';
+import type {
+  CriarLancamento,
+  DiaDeLancamentos,
+  EditarLancamento,
+  FiltrosLancamentos,
+  ListaDeLancamentos,
+} from '@financas/compartilhado';
+import { cicloDaCompra, type DataISO, fimDoMes, hojeNoFuso, inicioDoMes } from '@financas/previsao';
 import { db, type Transacao } from '../../db';
 import { ErroNegocio, NaoEncontradoError } from '../../middlewares/erros';
 import { sincronizarSituacao } from '../faturas/faturas.repositorio';
@@ -143,4 +149,62 @@ export async function restaurar(casaId: string, id: string) {
     await sincronizarSituacao(tx, casaId, [restaurado.faturaId]);
     return restaurado;
   });
+}
+
+/**
+ * Lista do mês agrupada por data. O saldo corrente (só com `contaId`) é o da conta inteira:
+ * inclui previstos e realizados e não é afetado pelo filtro de categoria.
+ */
+export async function listar(casaId: string, filtros: FiltrosLancamentos): Promise<ListaDeLancamentos> {
+  let mes = filtros.mes;
+  if (!mes) {
+    const fusoHorario = await repositorio.buscarFusoHorario(casaId);
+    if (!fusoHorario) throw new NaoEncontradoError('Casa não encontrada.');
+    mes = inicioDoMes(hojeNoFuso(fusoHorario));
+  }
+  const fimMes = fimDoMes(mes);
+
+  const conta = filtros.contaId ? await repositorio.buscarContaParaLista(casaId, filtros.contaId) : undefined;
+  if (filtros.contaId && !conta) throw new NaoEncontradoError('Conta não encontrada.');
+
+  let categoriaIds: string[] | undefined;
+  if (filtros.categoriaId) {
+    const categoria = await repositorio.buscarCategoria(casaId, filtros.categoriaId);
+    if (!categoria) throw new NaoEncontradoError('Categoria não encontrada.');
+    const subcategorias = await repositorio.listarSubcategorias(casaId, filtros.categoriaId);
+    categoriaIds = [filtros.categoriaId, ...subcategorias.map((subcategoria) => subcategoria.id)];
+  }
+
+  const somasVazias: Awaited<ReturnType<typeof repositorio.somarPorDia>> = [];
+  const [linhas, abertura, somasPorDia] = await Promise.all([
+    repositorio.listar(casaId, { mes, fimMes, contaId: filtros.contaId, categoriaIds }),
+    conta ? repositorio.saldoAbertura(casaId, conta.id, mes) : Promise.resolve(0),
+    conta ? repositorio.somarPorDia(casaId, conta.id, mes, fimMes) : Promise.resolve(somasVazias),
+  ]);
+
+  const saldoAberturaCentavos = conta ? conta.saldoInicialCentavos + abertura : null;
+  const saldoPorDia = new Map<string, number>();
+  if (saldoAberturaCentavos !== null) {
+    let saldo = saldoAberturaCentavos;
+    for (const soma of [...somasPorDia].sort((a, b) => a.data.localeCompare(b.data))) {
+      saldo += soma.totalCentavos;
+      saldoPorDia.set(soma.data, saldo);
+    }
+  }
+
+  const dias: DiaDeLancamentos[] = [];
+  for (const linha of linhas) {
+    let dia = dias.at(-1);
+    if (!dia || dia.data !== linha.data) {
+      dia = {
+        data: linha.data,
+        saldoAoFimDoDiaCentavos: saldoPorDia.get(linha.data) ?? null,
+        lancamentos: [],
+      };
+      dias.push(dia);
+    }
+    dia.lancamentos.push(linha);
+  }
+
+  return { mes, saldoAberturaCentavos, dias };
 }

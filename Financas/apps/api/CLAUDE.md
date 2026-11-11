@@ -21,8 +21,9 @@ src/
 Módulos disponíveis: `usuarios` (`GET /eu`, `GET /usuarios` com as pessoas da casa), `casa` (`GET/PATCH /casa`,
 a casa da sessão; por enquanto o `PATCH` só altera a taxa do CDI), `contas` (`GET/POST /contas`, `GET/PATCH/DELETE /contas/:id`),
 `categorias` (`GET/POST /categorias`, `GET/PATCH/DELETE /categorias/:id`), `saldos` (`GET /saldos`, realizado
-e previsto até o fim do mês por conta, mais o consolidado), `lancamentos` (`POST /lancamentos`,
-`PATCH/DELETE /lancamentos/:id`, `POST /lancamentos/:id/restaurar`) e `transferencias`
+e previsto até o fim do mês por conta, mais o consolidado), `lancamentos` (`GET /lancamentos` com filtros
+de mês, conta e categoria, agrupado por data e com o saldo corrente de cada dia quando há conta;
+`POST /lancamentos`, `PATCH/DELETE /lancamentos/:id`, `POST /lancamentos/:id/restaurar`) e `transferencias`
 (`POST /transferencias`, `PATCH/DELETE /transferencias/:id`, `POST /transferencias/:id/restaurar`;
 as operações sempre afetam as duas pernas e o `:id` pode ser o `transferenciaId` ou o id de qualquer perna)
 e `faturas` (`GET /faturas` com as faturas de todos os cartões, ou de um só com `?contaId=`, mais a fatura

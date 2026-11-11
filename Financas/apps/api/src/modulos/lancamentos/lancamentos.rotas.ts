@@ -1,10 +1,19 @@
-import { criarLancamentoSchema, editarLancamentoSchema, lancamentoIdParamsSchema } from '@financas/compartilhado';
+import {
+  criarLancamentoSchema,
+  editarLancamentoSchema,
+  lancamentoIdParamsSchema,
+  listarLancamentosQuerySchema,
+} from '@financas/compartilhado';
 import { Hono } from 'hono';
 import { validar } from '../../middlewares/validacao';
 import type { AmbienteApp } from '../../tipos';
 import * as servico from './lancamentos.servico';
 
 export const rotasLancamentos = new Hono<AmbienteApp>()
+  .get('/', validar('query', listarLancamentosQuerySchema), async (c) => {
+    const lista = await servico.listar(c.get('casaId'), c.req.valid('query'));
+    return c.json(lista);
+  })
   .post('/', validar('json', criarLancamentoSchema), async (c) => {
     const lancamento = await servico.criar(c.get('casaId'), c.get('usuarioId'), c.req.valid('json'));
     return c.json(lancamento, 201);

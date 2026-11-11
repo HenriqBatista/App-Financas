@@ -1,8 +1,8 @@
 import type { CriarLancamento, EditarLancamento } from '@financas/compartilhado';
 import type { CicloFatura } from '@financas/previsao';
-import { and, eq, isNotNull, isNull } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, type SQL, sql } from 'drizzle-orm';
 import { type BancoDeDados, db, type Transacao } from '../../db';
-import { categorias, contas, faturas, lancamentos, usuarios } from '../../db/schema';
+import { casas, categorias, contas, faturas, lancamentos, usuarios } from '../../db/schema';
 
 type Executor = BancoDeDados | Transacao;
 
@@ -119,4 +119,111 @@ export async function dependenciasArquivadas(casaId: string, contaId: string, ca
     .where(and(eq(contas.casaId, casaId), eq(contas.id, contaId)));
   const categoria = await buscarCategoria(casaId, categoriaId);
   return { contaArquivada: conta?.arquivadoEm != null, categoriaArquivada: categoria?.arquivadoEm != null };
+}
+
+export async function buscarFusoHorario(casaId: string) {
+  const [casa] = await db.select({ fusoHorario: casas.fusoHorario }).from(casas).where(eq(casas.id, casaId));
+  return casa?.fusoHorario;
+}
+
+/** Conta para a lista do mês: mesmo arquivada, o histórico continua listável. */
+export async function buscarContaParaLista(casaId: string, contaId: string) {
+  const [conta] = await db
+    .select({ id: contas.id, saldoInicialCentavos: contas.saldoInicialCentavos })
+    .from(contas)
+    .where(and(eq(contas.casaId, casaId), eq(contas.id, contaId)));
+  return conta;
+}
+
+/** Filhas da categoria, mesmo arquivadas: só existem dois níveis. */
+export async function listarSubcategorias(casaId: string, categoriaPaiId: string) {
+  return db
+    .select({ id: categorias.id })
+    .from(categorias)
+    .where(and(eq(categorias.casaId, casaId), eq(categorias.categoriaPaiId, categoriaPaiId)));
+}
+
+interface FiltrosLista {
+  mes: string;
+  fimMes: string;
+  contaId?: string;
+  categoriaIds?: string[];
+}
+
+/** Lançamentos do mês para a lista, do dia mais recente para o mais antigo. */
+export async function listar(casaId: string, { mes, fimMes, contaId, categoriaIds }: FiltrosLista) {
+  const filtros: SQL[] = [
+    eq(lancamentos.casaId, casaId),
+    gte(lancamentos.data, mes),
+    lte(lancamentos.data, fimMes),
+    isNull(lancamentos.excluidoEm),
+    isNull(lancamentos.simulacaoId),
+  ];
+  if (contaId) filtros.push(eq(lancamentos.contaId, contaId));
+  if (categoriaIds) filtros.push(inArray(lancamentos.categoriaId, categoriaIds));
+
+  return db
+    .select({
+      id: lancamentos.id,
+      data: lancamentos.data,
+      tipo: lancamentos.tipo,
+      valorCentavos: lancamentos.valorCentavos,
+      situacao: lancamentos.situacao,
+      descricao: lancamentos.descricao,
+      observacoes: lancamentos.observacoes,
+      contaId: lancamentos.contaId,
+      categoriaId: lancamentos.categoriaId,
+      responsavelId: lancamentos.responsavelId,
+      transferenciaId: lancamentos.transferenciaId,
+      faturaId: lancamentos.faturaId,
+      recorrenciaId: lancamentos.recorrenciaId,
+      compraParceladaId: lancamentos.compraParceladaId,
+      numeroParcela: lancamentos.numeroParcela,
+      criadoPor: lancamentos.criadoPor,
+      criadoPorNome: usuarios.nome,
+    })
+    .from(lancamentos)
+    .leftJoin(usuarios, and(eq(usuarios.id, lancamentos.criadoPor), eq(usuarios.casaId, casaId)))
+    .where(and(...filtros))
+    .orderBy(desc(lancamentos.data), desc(lancamentos.criadoEm), desc(lancamentos.id));
+}
+
+/** Saldo da conta antes do dia 1: saldo inicial + tudo que aconteceu antes do mês. */
+export async function saldoAbertura(casaId: string, contaId: string, mes: string) {
+  const [linha] = await db
+    .select({
+      totalCentavos: sql<number>`coalesce(sum(${lancamentos.valorCentavos}), 0)`.mapWith(Number),
+    })
+    .from(lancamentos)
+    .where(
+      and(
+        eq(lancamentos.casaId, casaId),
+        eq(lancamentos.contaId, contaId),
+        lt(lancamentos.data, mes),
+        isNull(lancamentos.excluidoEm),
+        isNull(lancamentos.simulacaoId),
+      ),
+    );
+  return linha?.totalCentavos ?? 0;
+}
+
+/** Soma da conta por dia no mês, sem filtro de categoria: o saldo é o da conta inteira. */
+export async function somarPorDia(casaId: string, contaId: string, mes: string, fimMes: string) {
+  return db
+    .select({
+      data: lancamentos.data,
+      totalCentavos: sql<number>`sum(${lancamentos.valorCentavos})`.mapWith(Number),
+    })
+    .from(lancamentos)
+    .where(
+      and(
+        eq(lancamentos.casaId, casaId),
+        eq(lancamentos.contaId, contaId),
+        gte(lancamentos.data, mes),
+        lte(lancamentos.data, fimMes),
+        isNull(lancamentos.excluidoEm),
+        isNull(lancamentos.simulacaoId),
+      ),
+    )
+    .groupBy(lancamentos.data);
 }

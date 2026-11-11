@@ -37,3 +37,4 @@ Status possíveis: `proposta`, `aceita`, `substituída por NNNN`, `abandonada`.
 | [0017](0017-saldo-previsto-ate-o-fim-do-mes.md) | `GET /saldos` corta o previsto no fim do mês atual | aceita | 2026-11-05 |
 | [0018](0018-situacao-da-fatura-derivada-da-data.md) | Situação aberta/fechada da fatura sai da data | aceita | 2026-11-10 |
 | [0019](0019-situacao-paga-sincronizada-com-os-pagamentos.md) | A situação `paga` é gravada e sincronizada com os pagamentos | aceita | 2026-11-10 |
+| [0020](0020-saldo-corrente-da-lista.md) | Saldo corrente da lista de lançamentos | aceita | 2026-11-11 |

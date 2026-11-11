@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { centavosPositivoSchema, dataISOSchema, idSchema } from './comuns';
-import { SITUACOES_LANCAMENTO, TIPOS_LANCAMENTO } from './enums';
+import { centavosPositivoSchema, centavosSchema, dataISOSchema, idSchema, mesReferenciaSchema } from './comuns';
+import { SITUACOES_LANCAMENTO, situacaoLancamentoSchema, TIPOS_LANCAMENTO, tipoLancamentoSchema } from './enums';
 
 const tipoLancamentoReceitaDespesaSchema = z.enum(TIPOS_LANCAMENTO).extract(['receita', 'despesa']);
 const situacaoLancamentoObrigatoriaSchema = z.enum(SITUACOES_LANCAMENTO);
@@ -21,5 +21,52 @@ export const criarLancamentoSchema = camposLancamentoSchema;
 export const editarLancamentoSchema = camposLancamentoSchema.partial();
 export const lancamentoIdParamsSchema = z.object({ id: idSchema });
 
+/** `GET /lancamentos?mes=AAAA-MM-01&contaId=&categoriaId=` */
+export const listarLancamentosQuerySchema = z.object({
+  mes: mesReferenciaSchema.optional(),
+  contaId: idSchema.optional(),
+  categoriaId: idSchema.optional(),
+});
+
+/** Um lançamento da lista do mês, sem campos internos (`casaId`, `excluidoEm`, `simulacaoId`). */
+export const lancamentoListadoSchema = z.object({
+  id: idSchema,
+  data: dataISOSchema,
+  tipo: tipoLancamentoSchema,
+  valorCentavos: centavosSchema,
+  situacao: situacaoLancamentoSchema,
+  descricao: z.string().nullable(),
+  observacoes: z.string().nullable(),
+  contaId: idSchema,
+  categoriaId: idSchema.nullable(),
+  responsavelId: idSchema.nullable(),
+  transferenciaId: idSchema.nullable(),
+  faturaId: idSchema.nullable(),
+  recorrenciaId: idSchema.nullable(),
+  compraParceladaId: idSchema.nullable(),
+  numeroParcela: z.int().nullable(),
+  criadoPor: idSchema.nullable(),
+  criadoPorNome: z.string().nullable(),
+});
+
+/** Lançamentos de um dia, com o saldo da conta ao fim dele (só quando há `contaId`). */
+export const diaDeLancamentosSchema = z.object({
+  data: dataISOSchema,
+  saldoAoFimDoDiaCentavos: centavosSchema.nullable(),
+  lancamentos: z.array(lancamentoListadoSchema),
+});
+
+/** `GET /lancamentos`: o mês agrupado por data, do dia mais recente para o mais antigo. */
+export const listaDeLancamentosSchema = z.object({
+  mes: dataISOSchema,
+  /** Saldo da conta antes do dia 1; `null` sem `contaId`. */
+  saldoAberturaCentavos: centavosSchema.nullable(),
+  dias: z.array(diaDeLancamentosSchema),
+});
+
 export type CriarLancamento = z.infer<typeof criarLancamentoSchema>;
 export type EditarLancamento = z.infer<typeof editarLancamentoSchema>;
+export type FiltrosLancamentos = z.infer<typeof listarLancamentosQuerySchema>;
+export type LancamentoListado = z.infer<typeof lancamentoListadoSchema>;
+export type DiaDeLancamentos = z.infer<typeof diaDeLancamentosSchema>;
+export type ListaDeLancamentos = z.infer<typeof listaDeLancamentosSchema>;
