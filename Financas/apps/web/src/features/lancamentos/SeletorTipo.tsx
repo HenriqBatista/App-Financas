@@ -19,6 +19,8 @@ export function situacaoPelaData(data: DataISO, hoje: DataISO): SituacaoLancamen
 interface PropsSeletorTipo {
   value: TipoRapido;
   onChange: (tipo: TipoRapido) => void;
+  /** Na edição, receita e despesa trocam entre si, mas não viram transferência. */
+  semTransferencia?: boolean;
 }
 
 /**
@@ -27,7 +29,7 @@ interface PropsSeletorTipo {
  */
 const classeItemTipo = cn(classeItemAlternancia, 'flex-auto');
 
-export function SeletorTipo({ value, onChange }: PropsSeletorTipo) {
+export function SeletorTipo({ value, onChange, semTransferencia = false }: PropsSeletorTipo) {
   return (
     <ToggleGroup
       type="single"
@@ -46,10 +48,12 @@ export function SeletorTipo({ value, onChange }: PropsSeletorTipo) {
         <ArrowDownLeftIcon aria-hidden="true" />
         Receita
       </ToggleGroupItem>
-      <ToggleGroupItem value="transferencia" className={classeItemTipo}>
-        <ArrowLeftRightIcon aria-hidden="true" />
-        Transferência
-      </ToggleGroupItem>
+      {!semTransferencia && (
+        <ToggleGroupItem value="transferencia" className={classeItemTipo}>
+          <ArrowLeftRightIcon aria-hidden="true" />
+          Transferência
+        </ToggleGroupItem>
+      )}
     </ToggleGroup>
   );
 }

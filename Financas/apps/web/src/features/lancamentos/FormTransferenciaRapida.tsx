@@ -23,10 +23,17 @@ interface PropsFormTransferenciaRapida {
   contaOrigemPadraoId: string | undefined;
   contaDestinoPadraoId: string | undefined;
   aoEnviar: (dados: CriarTransferencia) => void;
-  /** Volta para receita ou despesa levando o que já foi digitado; a conta de origem vira a conta. */
-  aoTrocarParaLancamento: (tipo: Exclude<TipoRapido, 'transferencia'>, comuns: CamposComuns, contaId: string) => void;
+  /**
+   * Volta para receita ou despesa levando o que já foi digitado; a conta de origem vira a conta.
+   * Sem ele (edição), o seletor de tipo some: transferência não vira receita nem despesa.
+   */
+  aoTrocarParaLancamento?: (tipo: Exclude<TipoRapido, 'transferencia'>, comuns: CamposComuns, contaId: string) => void;
   /** Leva o foco ao valor quando o formulário aparece por troca de tipo (a folha já aberta). */
   focarValor: boolean;
+  /** Texto do botão. Sem ele, "Salvar transferência". */
+  rotuloEnviar?: string;
+  /** Desabilita o botão enquanto a API responde (a edição não é otimista). */
+  enviando?: boolean;
 }
 
 /**
@@ -42,6 +49,8 @@ export function FormTransferenciaRapida({
   aoEnviar,
   aoTrocarParaLancamento,
   focarValor,
+  rotuloEnviar = 'Salvar transferência',
+  enviando = false,
 }: PropsFormTransferenciaRapida) {
   const form = useForm<CriarTransferencia>({
     resolver: zodResolver(criarTransferenciaSchema),
@@ -64,7 +73,7 @@ export function FormTransferenciaRapida({
   }, [focarValor, form]);
 
   function aoMudarTipo(novoTipo: TipoRapido) {
-    if (novoTipo === 'transferencia') return;
+    if (novoTipo === 'transferencia' || !aoTrocarParaLancamento) return;
     const { valorCentavos, descricao, data, situacao, contaOrigemId } = form.getValues();
     aoTrocarParaLancamento(novoTipo, { valorCentavos, descricao, data, situacao }, contaOrigemId);
   }
@@ -80,7 +89,7 @@ export function FormTransferenciaRapida({
   return (
     <form onSubmit={form.handleSubmit(aoEnviar)} noValidate>
       <FieldGroup>
-        <SeletorTipo value="transferencia" onChange={aoMudarTipo} />
+        {aoTrocarParaLancamento && <SeletorTipo value="transferencia" onChange={aoMudarTipo} />}
 
         <Controller
           name="valorCentavos"
@@ -213,9 +222,9 @@ export function FormTransferenciaRapida({
           />
         </div>
 
-        <Button type="submit">
+        <Button type="submit" disabled={enviando}>
           <SaveIcon />
-          Salvar transferência
+          {rotuloEnviar}
         </Button>
       </FieldGroup>
     </form>

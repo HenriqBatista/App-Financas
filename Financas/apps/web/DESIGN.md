@@ -347,6 +347,7 @@ telas vazias, categorias ou textos. Onde caberia um emoji, entra um ícone do lu
 | Menu lateral | `Menu` |
 | Configurações | `Settings` |
 | Arquivar | `Archive` |
+| Excluir | `Trash2` |
 | Salvar | `Save` |
 | Voltar | `ArrowLeft` |
 | Inverter o sinal do valor | `Diff` |

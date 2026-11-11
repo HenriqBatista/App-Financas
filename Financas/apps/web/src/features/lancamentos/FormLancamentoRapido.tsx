@@ -33,10 +33,14 @@ interface PropsFormLancamentoRapido {
   /** Conta escolhida quando as contas chegam depois de o formulário abrir. */
   contaPadraoId: string | undefined;
   aoEnviar: (dados: CriarLancamento) => void;
-  /** Troca para o formulário de transferência levando o que já foi digitado. */
-  aoTrocarParaTransferencia: (comuns: CamposComuns, contaId: string) => void;
+  /** Troca para o formulário de transferência levando o que já foi digitado. Sem ele (edição), a opção some. */
+  aoTrocarParaTransferencia?: (comuns: CamposComuns, contaId: string) => void;
   /** Leva o foco ao valor quando o formulário aparece por troca de tipo (a folha já aberta). */
   focarValor: boolean;
+  /** Texto do botão. Sem ele, "Salvar despesa" ou "Salvar receita". */
+  rotuloEnviar?: string;
+  /** Desabilita o botão enquanto a API responde (a edição não é otimista). */
+  enviando?: boolean;
 }
 
 /** Receita ou despesa em poucos campos. O valor recebe o foco quando a folha abre. */
@@ -49,6 +53,8 @@ export function FormLancamentoRapido({
   aoEnviar,
   aoTrocarParaTransferencia,
   focarValor,
+  rotuloEnviar,
+  enviando = false,
 }: PropsFormLancamentoRapido) {
   const form = useForm<CriarLancamento>({
     resolver: zodResolver(criarLancamentoSchema),
@@ -68,6 +74,7 @@ export function FormLancamentoRapido({
 
   function aoMudarTipo(novoTipo: TipoRapido) {
     if (novoTipo === 'transferencia') {
+      if (!aoTrocarParaTransferencia) return;
       const { valorCentavos, descricao, data, situacao, contaId } = form.getValues();
       aoTrocarParaTransferencia({ valorCentavos, descricao, data, situacao }, contaId);
       return;
@@ -84,7 +91,9 @@ export function FormLancamentoRapido({
         <Controller
           name="tipo"
           control={form.control}
-          render={({ field }) => <SeletorTipo value={field.value} onChange={aoMudarTipo} />}
+          render={({ field }) => (
+            <SeletorTipo value={field.value} onChange={aoMudarTipo} semTransferencia={!aoTrocarParaTransferencia} />
+          )}
         />
 
         <Controller
@@ -219,9 +228,9 @@ export function FormLancamentoRapido({
           />
         </div>
 
-        <Button type="submit">
+        <Button type="submit" disabled={enviando}>
           <SaveIcon />
-          Salvar {tipo}
+          {rotuloEnviar ?? `Salvar ${tipo}`}
         </Button>
       </FieldGroup>
     </form>
@@ -236,7 +245,7 @@ interface PropsItemCategoria {
 }
 
 /** Subcategoria aparece recuada logo abaixo da mãe. */
-function ItemCategoria({ id, nome, icone, subcategoria = false }: PropsItemCategoria) {
+export function ItemCategoria({ id, nome, icone, subcategoria = false }: PropsItemCategoria) {
   const Icone = icone ? infoIconesCategoria[icone].icone : iconeCategoriaPadrao;
   return (
     <SelectItem value={id} className={subcategoria ? 'pl-7' : undefined}>

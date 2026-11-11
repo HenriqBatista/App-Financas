@@ -41,6 +41,8 @@ export const lancamentoListadoSchema = z.object({
   categoriaId: idSchema.nullable(),
   responsavelId: idSchema.nullable(),
   transferenciaId: idSchema.nullable(),
+  /** Na transferência, a conta da outra perna (o destino na saída, a origem na entrada). */
+  contaContraparteId: idSchema.nullable(),
   faturaId: idSchema.nullable(),
   recorrenciaId: idSchema.nullable(),
   compraParceladaId: idSchema.nullable(),

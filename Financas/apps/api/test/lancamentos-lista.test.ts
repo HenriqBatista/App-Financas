@@ -425,10 +425,14 @@ describe('lista de lançamentos', () => {
 
     const todas = await listar(contexto, '?mes=2026-11-01');
     expect(todas.dias[0]?.lancamentos.map((lancamento) => lancamento.tipo)).toEqual(['transferencia', 'transferencia']);
+    const entrada = todas.dias[0]?.lancamentos.find((lancamento) => lancamento.descricao === 'Entrada');
+    expect(entrada?.contaContraparteId).toBe(contexto.contaId);
 
     const daConta = await listar(contexto, `?mes=2026-11-01&contaId=${contexto.contaId}`);
     expect(daConta.dias[0]?.lancamentos).toHaveLength(1);
     expect(daConta.dias[0]?.lancamentos[0]?.descricao).toBe('Saída');
+    // A outra conta vem mesmo quando a perna dela ficou fora do filtro.
+    expect(daConta.dias[0]?.lancamentos[0]?.contaContraparteId).toBe(contexto.outraContaId);
     expect(daConta.dias[0]?.saldoAoFimDoDiaCentavos).toBe(-1000);
 
     const porCategoria = await listar(contexto, `?mes=2026-11-01&categoriaId=${contexto.categoriaMaeId}`);
