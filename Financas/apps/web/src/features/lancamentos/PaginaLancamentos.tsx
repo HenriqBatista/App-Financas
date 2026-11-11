@@ -15,6 +15,7 @@ import { formatarData, formatarReais } from '@/lib/formatar';
 import { cn } from '@/lib/utils';
 import { useListaLancamentos } from './api';
 import { FiltrosLancamentos } from './FiltrosLancamentos';
+import { FolhaConfirmarRealizado, useVoltarParaPrevisto } from './FolhaConfirmarRealizado';
 import { FolhaEditarLancamento } from './FolhaEditarLancamento';
 import { ListaPorDia } from './ListaPorDia';
 
@@ -27,7 +28,7 @@ interface PropsPaginaLancamentos {
 
 /**
  * Lançamentos do mês agrupados por dia, com filtro de conta e de categoria. Com conta, cada dia mostra
- * o saldo dela ao fim do dia. Tocar num lançamento abre a edição.
+ * o saldo dela ao fim do dia. Tocar num lançamento abre a edição; o ícone à direita alterna a situação.
  */
 export function PaginaLancamentos({ mes, contaId, categoriaId }: PropsPaginaLancamentos) {
   const navigate = useNavigate();
@@ -47,6 +48,8 @@ export function PaginaLancamentos({ mes, contaId, categoriaId }: PropsPaginaLanc
   const { data: contas = [] } = useContas(true);
   const { data: categorias = [] } = useCategorias(true);
   const [editando, setEditando] = useState<LancamentoListado | null>(null);
+  const [confirmando, setConfirmando] = useState<LancamentoListado | null>(null);
+  const voltarParaPrevisto = useVoltarParaPrevisto();
 
   if (estaSemCasa(error)) return <FormCriarCasa />;
 
@@ -58,6 +61,12 @@ export function PaginaLancamentos({ mes, contaId, categoriaId }: PropsPaginaLanc
     navigate({ to: '/lancamentos', search: { mes, ...filtros }, replace: true });
   }
   const limparFiltros = () => filtrar({ contaId: undefined, categoriaId: undefined });
+
+  /** Previsto pede a confirmação (com valor e data); realizado volta para previsto na hora. */
+  function alternarSituacao(lancamento: LancamentoListado) {
+    if (lancamento.situacao === 'previsto') setConfirmando(lancamento);
+    else voltarParaPrevisto(lancamento);
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -129,6 +138,7 @@ export function PaginaLancamentos({ mes, contaId, categoriaId }: PropsPaginaLanc
             nomeConta={new Map(contas.map((conta) => [conta.id, conta.nome]))}
             hoje={hoje}
             aoAbrir={setEditando}
+            aoAlternarSituacao={alternarSituacao}
           />
           {lista.saldoAberturaCentavos !== null && (
             <p className="flex items-baseline justify-between gap-3 px-1 text-xs text-muted-foreground">
@@ -141,7 +151,12 @@ export function PaginaLancamentos({ mes, contaId, categoriaId }: PropsPaginaLanc
         </div>
       )}
 
-      {hoje && <FolhaEditarLancamento lancamento={editando} hoje={hoje} aoFechar={() => setEditando(null)} />}
+      {hoje && (
+        <>
+          <FolhaEditarLancamento lancamento={editando} hoje={hoje} aoFechar={() => setEditando(null)} />
+          <FolhaConfirmarRealizado lancamento={confirmando} hoje={hoje} aoFechar={() => setConfirmando(null)} />
+        </>
+      )}
     </div>
   );
 }

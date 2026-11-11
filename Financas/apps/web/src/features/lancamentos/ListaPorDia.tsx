@@ -1,6 +1,7 @@
 import type { DiaDeLancamentos, LancamentoListado } from '@financas/compartilhado';
 import type { DataISO } from '@financas/previsao';
-import { ArrowLeftRightIcon } from 'lucide-react';
+import { ArrowLeftRightIcon, CircleAlertIcon, CircleCheckIcon, CircleDashedIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ValorEmReais } from '@/components/ValorEmReais';
 import { classeSeloSemCor } from '@/features/categorias/cores-categoria';
@@ -15,9 +16,11 @@ interface PropsListaPorDia {
   contaFiltrada: boolean;
   categoriaPorId: Map<string, InfoCategoria>;
   nomeConta: Map<string, string>;
-  /** Para marcar o dia de hoje. */
+  /** Para marcar o dia de hoje e os previstos atrasados. */
   hoje: DataISO | undefined;
   aoAbrir: (lancamento: LancamentoListado) => void;
+  /** Ação rápida: previsto pede a confirmação; realizado volta para previsto. */
+  aoAlternarSituacao: (lancamento: LancamentoListado) => void;
 }
 
 /**
@@ -35,7 +38,15 @@ function juntarTransferencias(lancamentos: LancamentoListado[]) {
 }
 
 /** Os dias do mês, do mais recente para o mais antigo, cada um com o cabeçalho e os lançamentos. */
-export function ListaPorDia({ dias, contaFiltrada, categoriaPorId, nomeConta, hoje, aoAbrir }: PropsListaPorDia) {
+export function ListaPorDia({
+  dias,
+  contaFiltrada,
+  categoriaPorId,
+  nomeConta,
+  hoje,
+  aoAbrir,
+  aoAlternarSituacao,
+}: PropsListaPorDia) {
   return (
     <div className="flex flex-col gap-3">
       {dias.map((dia) => {
@@ -67,7 +78,10 @@ export function ListaPorDia({ dias, contaFiltrada, categoriaPorId, nomeConta, ho
                       categoria={lancamento.categoriaId ? categoriaPorId.get(lancamento.categoriaId) : undefined}
                       nomeConta={nomeConta}
                       contaFiltrada={contaFiltrada}
+                      // Previsto com data passada: o dinheiro ainda não saiu, mas devia (previsao-regras.md, regra 5).
+                      atrasado={hoje !== undefined && lancamento.situacao === 'previsto' && lancamento.data < hoje}
                       aoAbrir={aoAbrir}
+                      aoAlternarSituacao={aoAlternarSituacao}
                     />
                   </li>
                 ))}
@@ -85,10 +99,20 @@ interface PropsItemLancamento {
   categoria: InfoCategoria | undefined;
   nomeConta: Map<string, string>;
   contaFiltrada: boolean;
+  atrasado: boolean;
   aoAbrir: (lancamento: LancamentoListado) => void;
+  aoAlternarSituacao: (lancamento: LancamentoListado) => void;
 }
 
-function ItemLancamento({ lancamento, categoria, nomeConta, contaFiltrada, aoAbrir }: PropsItemLancamento) {
+function ItemLancamento({
+  lancamento,
+  categoria,
+  nomeConta,
+  contaFiltrada,
+  atrasado,
+  aoAbrir,
+  aoAlternarSituacao,
+}: PropsItemLancamento) {
   const previsto = lancamento.situacao === 'previsto';
   const transferencia = lancamento.tipo === 'transferencia';
   const conta = nomeConta.get(lancamento.contaId) ?? 'Conta';
@@ -107,50 +131,95 @@ function ItemLancamento({ lancamento, categoria, nomeConta, contaFiltrada, aoAbr
     if (!contaFiltrada) detalhes.push(conta);
   }
   if (lancamento.numeroParcela !== null) detalhes.push(`Parcela ${lancamento.numeroParcela}`);
-  if (previsto) detalhes.push('Previsto');
+  // O atrasado ganha rótulo próprio, com ícone e cor de alerta, logo abaixo.
+  if (previsto && !atrasado) detalhes.push('Previsto');
   const subtitulo = detalhes.filter(Boolean).join(' · ');
 
   // Sem filtro de conta, a transferência não entra nem sai: o valor fica sem sinal e sem cor.
   const valorNeutro = transferencia && !contaFiltrada;
 
+  // Dois botões lado a lado (um botão não pode ficar dentro de outro): o item abre a edição, e o
+  // ícone à direita alterna a situação.
   return (
-    <button
-      type="button"
-      onClick={() => aoAbrir(lancamento)}
-      className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left outline-none transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
-    >
-      {transferencia ? (
-        <span
-          aria-hidden="true"
-          className={cn('inline-flex size-8 shrink-0 items-center justify-center rounded-lg', classeSeloSemCor)}
-        >
-          <ArrowLeftRightIcon className="size-4" />
-        </span>
-      ) : (
-        <SeloCategoria cor={categoria?.cor ?? null} icone={categoria?.icone ?? null} />
-      )}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className={cn('truncate text-sm font-medium', previsto && 'text-muted-foreground')}>{titulo}</span>
-        {subtitulo && <span className="truncate text-xs text-muted-foreground">{subtitulo}</span>}
-      </span>
-      {valorNeutro ? (
-        <span
-          className={cn(
-            'shrink-0 text-sm font-medium tabular-nums whitespace-nowrap',
-            previsto && 'text-muted-foreground',
+    <div className="flex items-stretch">
+      <button
+        type="button"
+        onClick={() => aoAbrir(lancamento)}
+        className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2.5 pr-1 pl-4 text-left outline-none transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        {transferencia ? (
+          <span
+            aria-hidden="true"
+            className={cn('inline-flex size-8 shrink-0 items-center justify-center rounded-lg', classeSeloSemCor)}
+          >
+            <ArrowLeftRightIcon className="size-4" />
+          </span>
+        ) : (
+          <SeloCategoria cor={categoria?.cor ?? null} icone={categoria?.icone ?? null} />
+        )}
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className={cn('truncate text-sm font-medium', previsto && 'text-muted-foreground')}>{titulo}</span>
+          {(subtitulo || atrasado) && (
+            <span className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+              {atrasado && (
+                <span className="inline-flex shrink-0 items-center gap-1 font-medium text-alerta">
+                  <CircleAlertIcon className="size-3.5" aria-hidden="true" />
+                  Atrasado
+                </span>
+              )}
+              {atrasado && subtitulo && <span aria-hidden="true">·</span>}
+              {subtitulo && <span className="truncate">{subtitulo}</span>}
+            </span>
           )}
-        >
-          {formatarReais(Math.abs(lancamento.valorCentavos))}
         </span>
-      ) : (
-        <ValorEmReais
-          centavos={lancamento.valorCentavos}
-          neutro={previsto}
-          className={cn('shrink-0 text-sm', previsto && 'text-muted-foreground')}
-        />
-      )}
-      <SeloAutor nome={lancamento.criadoPorNome} />
-    </button>
+        {valorNeutro ? (
+          <span
+            className={cn(
+              'shrink-0 text-sm font-medium tabular-nums whitespace-nowrap',
+              previsto && 'text-muted-foreground',
+            )}
+          >
+            {formatarReais(Math.abs(lancamento.valorCentavos))}
+          </span>
+        ) : (
+          <ValorEmReais
+            centavos={lancamento.valorCentavos}
+            neutro={previsto}
+            className={cn('shrink-0 text-sm', previsto && 'text-muted-foreground')}
+          />
+        )}
+        <SeloAutor nome={lancamento.criadoPorNome} />
+      </button>
+      <BotaoSituacao lancamento={lancamento} titulo={titulo} aoAlternar={aoAlternarSituacao} />
+    </div>
+  );
+}
+
+interface PropsBotaoSituacao {
+  lancamento: LancamentoListado;
+  /** Para o leitor de tela saber de qual lançamento é o botão. */
+  titulo: string;
+  aoAlternar: (lancamento: LancamentoListado) => void;
+}
+
+/**
+ * Círculo tracejado = previsto (ainda vai acontecer); círculo com check = realizado. Fica neutro e não azul:
+ * com um por linha, a lista inteira ficaria azul (Caneta Rule).
+ */
+function BotaoSituacao({ lancamento, titulo, aoAlternar }: PropsBotaoSituacao) {
+  const previsto = lancamento.situacao === 'previsto';
+  const rotulo = previsto ? `Marcar "${titulo}" como realizado` : `Voltar "${titulo}" para previsto`;
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="mr-2 self-center text-muted-foreground"
+      aria-label={rotulo}
+      title={previsto ? 'Marcar como realizado' : 'Voltar para previsto'}
+      onClick={() => aoAlternar(lancamento)}
+    >
+      {previsto ? <CircleDashedIcon /> : <CircleCheckIcon />}
+    </Button>
   );
 }
 

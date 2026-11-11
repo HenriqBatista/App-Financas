@@ -43,8 +43,10 @@ cobrem boa parte das fases 1 e 2.
   ciclo. API (`GET /faturas`, `GET /faturas/do-mes`) e telas prontas: lista no menu (`/faturas`, com
   abertas, fechadas e pagas) e detalhe (`/contas/:id/fatura`, com navegação mês a mês). Pagamento pela tela
   da fatura (`POST /faturas/:id/pagar`): parcial, total ou a mais, com a lista de pagamentos e desfazer.
-- 🟡 **Status previsto ou realizado em todo lançamento.** É a base de toda a previsão, então precisa existir desde o início.
-  Coluna `situacao` em `lancamentos`, regras no motor e exposição obrigatória na API prontas. Falta a tela.
+- ✅ **Status previsto ou realizado em todo lançamento.** É a base de toda a previsão, então precisa existir desde o início.
+  Coluna `situacao` em `lancamentos`, regras no motor e exposição obrigatória na API prontas. Na lista de
+  lançamentos, um toque alterna a situação: ao marcar como realizado dá para ajustar o valor e a data, e o
+  previsto com data passada aparece como atrasado.
 - ✅ **Lista de lançamentos agrupada por data, com saldo corrente e filtro por mês, conta e categoria.**
   API (`GET /lancamentos`) e tela (`/lancamentos`) prontas: cabeçalho por dia com o saldo da conta filtrada,
   previsto esmaecido, inicial de quem lançou e edição ou exclusão (com desfazer) ao tocar no item.
