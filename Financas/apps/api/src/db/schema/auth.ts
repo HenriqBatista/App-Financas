@@ -1,6 +1,6 @@
 /**
  * Tabelas do Better Auth. É a única exceção aos nomes em português (ver
- * apps/api/CLAUDE.md). Os ids são UUID porque `usuarios.id` usa o mesmo id do
+ * apps/api/AGENTS.md). Os ids são UUID porque `usuarios.id` usa o mesmo id do
  * `user` (o auth.ts configura o Better Auth para gerar UUID).
  */
 import { boolean, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
