@@ -64,8 +64,10 @@ cobrem boa parte das fases 1 e 2.
 - ⬜ **Deploy mínimo.** API servindo o front buildado, Postgres persistente, variáveis de ambiente
   e HTTPS, para vocês usarem com dados reais. Vale subir logo depois do login e do CRUD de contas,
   para corrigir problemas de ambiente cedo.
-- ⬜ **Fechamento do mês: tela com os previstos pendentes para marcar como pagos, ajustando o valor quando necessário.**
-  O motor já devolve a lista de `atrasados`, que pode servir de base.
+- ✅ **Fechamento do mês: tela com os previstos pendentes para marcar como pagos, ajustando o valor quando necessário.**
+  `GET /fechamento` devolve os `atrasados` do motor (a transferência vem numa linha só) e a tela
+  `/fechamento` é um checklist: o círculo marca como pago, tocar no item ajusta valor e data, e
+  "Marcar todos como pagos" confirma a lista inteira.
 - ⬜ **Backup e exportação em CSV.**
 
 ## Fase 2: previsão e planejamento (o foco do projeto)
