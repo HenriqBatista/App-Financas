@@ -4,6 +4,7 @@ import { casas } from './casas';
 import { categorias } from './categorias';
 import { comprasParceladas } from './compras-parceladas';
 import { contas } from './contas';
+import { convites } from './convites';
 import { etiquetas } from './etiquetas';
 import { faturas } from './faturas';
 import { lancamentoEtiquetas } from './lancamento-etiquetas';
@@ -17,10 +18,17 @@ export const casasRelations = relations(casas, ({ many }) => ({
   usuarios: many(usuarios),
   contas: many(contas),
   categorias: many(categorias),
+  convites: many(convites),
 }));
 
-export const usuariosRelations = relations(usuarios, ({ one }) => ({
+export const usuariosRelations = relations(usuarios, ({ one, many }) => ({
   casa: one(casas, { fields: [usuarios.casaId], references: [casas.id] }),
+  convitesEnviados: many(convites),
+}));
+
+export const convitesRelations = relations(convites, ({ one }) => ({
+  casa: one(casas, { fields: [convites.casaId], references: [casas.id] }),
+  convidante: one(usuarios, { fields: [convites.convidadoPor], references: [usuarios.id] }),
 }));
 
 export const contasRelations = relations(contas, ({ one, many }) => ({
