@@ -3,6 +3,7 @@ export * from './casas';
 export * from './categorias';
 export * from './compras-parceladas';
 export * from './contas';
+export * from './convites';
 export * from './enums';
 export * from './etiquetas';
 export * from './faturas';
