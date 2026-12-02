@@ -11,6 +11,9 @@ export const mesReferenciaSchema = dataISOSchema.refine((d) => d.endsWith('-01')
   error: 'O mês de referência deve ser o dia 1 (ex.: 2026-10-01).',
 });
 
+/** Momento exato em texto ISO, como retornado pela API para colunas timestamptz. */
+export const momentoISOSchema = z.iso.datetime({ offset: true, error: 'Momento ISO inválido.' });
+
 /** Valor em centavos, inteiro (pode ter sinal). R$ 1.234,56 = 123456. */
 export const centavosSchema = z.int({ error: 'Valor em centavos deve ser um número inteiro.' });
 

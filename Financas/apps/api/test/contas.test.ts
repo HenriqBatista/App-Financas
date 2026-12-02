@@ -30,12 +30,13 @@ describe('rotas de contas', () => {
     casaId = casa.id;
     outraCasaId = outraCasa.id;
 
+    const email = `contas-${randomUUID()}@exemplo.com`;
     const cadastro = await app.request('/auth/sign-up/email', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         name: 'Teste contas',
-        email: `contas-${randomUUID()}@exemplo.com`,
+        email,
         password: 'senha-teste-segura',
       }),
     });
@@ -44,7 +45,7 @@ describe('rotas de contas', () => {
     const cookieDefinido = cadastro.headers.get('set-cookie')?.split(';', 1)[0];
     if (!cookieDefinido) throw new Error('O cadastro não retornou cookie de sessão.');
     cookie = cookieDefinido;
-    await db.update(usuarios).set({ casaId }).where(eq(usuarios.id, usuarioId));
+    await db.insert(usuarios).values({ casaId, id: usuarioId, nome: 'Teste contas', email });
 
     const [contaEstrangeira] = await db
       .insert(contas)

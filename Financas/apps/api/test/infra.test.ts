@@ -17,6 +17,24 @@ describe('infraestrutura de testes da API', () => {
     expect(await resposta.json()).toMatchObject({ erro: { codigo: 'NAO_AUTENTICADO' } });
   });
 
+  it('login sem perfil recebe 403 SEM_CASA', async () => {
+    const cadastro = await app.request('/auth/sign-up/email', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Sem casa',
+        email: 'sem-casa@exemplo.com',
+        password: 'Senha-forte-de-teste-123!',
+      }),
+    });
+    const cookie = cadastro.headers.get('set-cookie')?.split(';', 1)[0] ?? '';
+
+    expect(cadastro.status).toBe(200);
+    const resposta = await requisicao(app, cookie).get('/eu');
+    expect(resposta.status).toBe(403);
+    expect(await resposta.json()).toMatchObject({ erro: { codigo: 'SEM_CASA' } });
+  });
+
   it('GET /eu retorna o perfil na casa do usuário', async () => {
     const casa = await criarCasa('Casa A');
     const usuario = await criarUsuarioLogado(app, { casaId: casa.id });
