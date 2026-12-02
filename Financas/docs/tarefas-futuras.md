@@ -136,3 +136,20 @@ estão nas fases 2 a 4 e nos itens restantes da fase 1 (lixeira, deploy, importa
 - ⬜ **Lançamento via WhatsApp, Telegram ou notificação do banco, para reduzir o atrito de registrar.**
 - ⬜ **Anexos, como foto do comprovante ou da nota.**
 - ⬜ **PWA ou app mobile, com widget de lançamento rápido.**
+
+## Fase 5: gestão da casa (pós #98)
+
+- 🟡 **Base de convites pronta.** A tabela `convites`, as relations, os contratos compartilhados e o
+  cadastro restrito estão implementados. Faltam a API e as telas para criar, listar, exibir e
+  aceitar convites.
+- ⬜ **Configuração de membros: sair da casa e remover membro.**
+  Depende da base de convites da issue #98. Falta implementar o fluxo para sair da própria casa e
+  para um membro remover outro membro.
+- ⬜ **Várias casas por usuário.** Permitir escolher em qual casa entrar e trocar entre casas sem
+  misturar os dados. Depende de mudar o vínculo atual de `usuarios.casa_id` para um modelo que
+  permita múltiplas casas por pessoa.
+- ⬜ **Verificação de e-mail.** Confirmar a posse do endereço antes de concluir o cadastro ou de
+  aceitar um convite. Por enquanto, o cadastro por senha não verifica o e-mail.
+- ⬜ **Editar o nome da casa.** Incluir a alteração de `casas.nome` na edição de Configurações.
+- ⬜ **Reenviar convite.** Permitir emitir novamente um convite pendente, mantendo a unicidade por
+  (`casa_id`, `email`).
