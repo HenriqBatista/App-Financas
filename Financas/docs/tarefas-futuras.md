@@ -1,7 +1,7 @@
 # Tarefas futuras
 
-Lista de funcionalidades do sistema, na ordem das fases. Situação levantada em 01/10/2026,
-na branch `feat/esqueleto-monorepo`.
+Lista de funcionalidades do sistema, na ordem das fases. Última revisão em 11/11/2026, na branch
+`main`.
 
 **Legenda**
 
@@ -10,9 +10,11 @@ na branch `feat/esqueleto-monorepo`.
   `@financas/previsao`, com teste), mas falta a API e/ou a tela.
 - ⬜ **A fazer**: ainda não tem nada implementado.
 
-Hoje a API só tem autenticação e `GET /eu`, e o front só tem login e a página inicial.
-O schema do banco (`apps/api/src/db/schema/`) e o motor de previsão (`packages/previsao`) já
-cobrem boa parte das fases 1 e 2.
+Hoje a API já cobre autenticação, contas, categorias, lançamentos, transferências, faturas,
+saldos, fechamento e a lista de lançamentos. O front tem login, início, contas, categorias,
+lançamentos, faturas e fechamento. O schema do banco (`apps/api/src/db/schema/`) e o motor de
+previsão (`packages/previsao`) já cobrem boa parte das fases 1 e 2; as pendências principais
+estão nas fases 2 a 4 e nos itens restantes da fase 1 (lixeira, deploy, importação e backup).
 
 ---
 
@@ -52,15 +54,21 @@ cobrem boa parte das fases 1 e 2.
   previsto esmaecido, inicial de quem lançou e edição ou exclusão (com desfazer) ao tocar no item.
 - ⬜ **Lixeira de lançamentos: ver os excluídos e restaurá-los.**
   O `DELETE /lancamentos/:id` é soft delete (`lancamentos.excluido_em`) e a restauração
-  (`POST /lancamentos/:id/restaurar`) vem na issue #14. Falta listar os excluídos
+  (`POST /lancamentos/:id/restaurar`) já existe. Falta listar os excluídos
   (`GET /lancamentos?excluidos=true`, junto da lista de lançamentos), a tela da lixeira e,
   opcionalmente, excluir definitivamente e limpar a lixeira após um prazo (job).
 - ✅ **Saldos por conta e saldo consolidado.**
   `GET /saldos` (previsto até o fim do mês) e cards na página inicial.
-- ⬜ **Importação do histórico em CSV, com prévia e gravação transacional.** Depende de contas,
-  categorias, lançamentos, transferências e fatura. Fica só no CSV que vocês já têm, sem OFX e sem
-  conciliação contra previstos (fase 4). Ver regras de mapeamento e pontos a confirmar em
-  [`importacao-csv.md`](importacao-csv.md).
+- ⬜ **Importação do histórico do Bluecoins, com prévia e gravação transacional.** A fonte pode
+  ser o CSV exportado pelo Bluecoins ou o backup `.fydb`; a decisão está em
+  [`importacao-csv.md`](importacao-csv.md) e
+  [`importacao-bluecoins-fydb.md`](importacao-bluecoins-fydb.md). Depende de contas, categorias,
+  etiquetas, transferências e fatura. Os cadastros precisam existir antes, numa etapa separada
+  de importação ou manualmente. Parcelas e ocorrências futuras entram como lançamentos
+  individuais; não reconstruir `compras_parceladas` nem `recorrencias` a partir do arquivo.
+  Importações que criam compras no cartão ou pagamentos de fatura precisam chamar
+  `sincronizarSituacao` na mesma transação (ADR 0019). Fica sem OFX e sem conciliação contra
+  previstos (fase 4).
 - ⬜ **Deploy mínimo.** API servindo o front buildado, Postgres persistente, variáveis de ambiente
   e HTTPS, para vocês usarem com dados reais. Vale subir logo depois do login e do CRUD de contas,
   para corrigir problemas de ambiente cedo.
@@ -68,7 +76,7 @@ cobrem boa parte das fases 1 e 2.
   `GET /fechamento` devolve os `atrasados` do motor (a transferência vem numa linha só) e a tela
   `/fechamento` é um checklist: o círculo marca como pago, tocar no item ajusta valor e data, e
   "Marcar todos como pagos" confirma a lista inteira.
-- ⬜ **Backup e exportação em CSV.**
+- ⬜ **Backup e exportação em CSV**, para não depender do Bluecoins depois da migração.
 
 ## Fase 2: previsão e planejamento (o foco do projeto)
 
@@ -112,7 +120,10 @@ cobrem boa parte das fases 1 e 2.
 
 ## Fase 4: automação e extras
 
-- ⬜ **Importação de OFX do banco, com conciliação contra os lançamentos previstos e deduplicação em reimportações.** A importação inicial do CSV está na fase 1; ver [`importacao-csv.md`](importacao-csv.md).
+- ⬜ **Importação de OFX do banco, com conciliação contra os lançamentos previstos e deduplicação
+  em reimportações.** A importação inicial do histórico (CSV ou backup do Bluecoins) está na
+  fase 1; ver [`importacao-csv.md`](importacao-csv.md) e
+  [`importacao-bluecoins-fydb.md`](importacao-bluecoins-fydb.md).
 - ⬜ **Conciliação da fatura, conferindo o total do app contra a fatura real.**
 - 🟡 **Rendimento estimado das caixinhas CDI na projeção.**
   Taxa fixa ao mês (`contas.rendimento_mensal_estimado_bp`) ou % do CDI
