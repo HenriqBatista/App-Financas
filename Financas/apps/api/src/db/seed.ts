@@ -2,18 +2,29 @@
  * Dados de exemplo para desenvolvimento: uma casa, dois logins, contas e categorias.
  * Rode com `pnpm db:seed` depois de `pnpm db:migrate`. Não roda de novo se já houver casa.
  */
+import { randomUUID } from 'node:crypto';
 import { paraCentavos } from '@financas/previsao';
-import { auth } from '../auth';
+import { hashPassword } from 'better-auth/crypto';
+import { env } from '../env';
 import { conexao, db } from './index';
-import { casas, categorias, contas, usuarios } from './schema';
+import { account, casas, categorias, contas, user, usuarios } from './schema';
+import { garantirSeedPermitido } from './seed-seguro';
 
 const SENHA_EXEMPLO = 'senha-de-exemplo';
 
-/** Cria o login de autenticação e seu perfil na casa do seed. */
+/** Cria diretamente o login e o perfil do seed, sem passar pelo hook de cadastro. */
 async function criarLogin(nome: string, email: string, casaId: string) {
-  const { user } = await auth.api.signUpEmail({ body: { name: nome, email, password: SENHA_EXEMPLO } });
-  await db.insert(usuarios).values({ id: user.id, casaId, nome, email });
-  return user.id;
+  const id = randomUUID();
+  await db.insert(user).values({ id, name: nome, email });
+  await db.insert(account).values({
+    id: randomUUID(),
+    accountId: id,
+    providerId: 'credential',
+    userId: id,
+    password: await hashPassword(SENHA_EXEMPLO),
+  });
+  await db.insert(usuarios).values({ id, casaId, nome, email });
+  return id;
 }
 
 async function semear() {
@@ -102,6 +113,7 @@ async function semear() {
 }
 
 try {
+  garantirSeedPermitido(env.NODE_ENV);
   await semear();
 } finally {
   await conexao.end();
