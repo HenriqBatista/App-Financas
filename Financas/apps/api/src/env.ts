@@ -10,6 +10,17 @@ import { z } from 'zod';
 const arquivoEnv = fileURLToPath(new URL('../../../.env', import.meta.url));
 if (existsSync(arquivoEnv)) process.loadEnvFile(arquivoEnv);
 
+/**
+ * Variável opcional em que o valor vazio (ou só com espaços) conta como ausente. O `.env.example`
+ * deixa as opcionais vazias (`BREVO_API_KEY=`), e sem isso a validação recusaria a string vazia.
+ */
+function opcional<T extends z.ZodType>(schema: T) {
+  return z.preprocess(
+    (valor) => (typeof valor === 'string' && valor.trim() === '' ? undefined : valor),
+    schema.optional(),
+  );
+}
+
 export const esquemaEnv = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -20,12 +31,12 @@ export const esquemaEnv = z
     PORTA: z.coerce.number().int().positive().default(3000),
     WEB_URL: z.url().default('http://localhost:5173'),
     // Login com Google: opcional. Sem as duas, só o login com e-mail e senha fica ativo.
-    GOOGLE_CLIENT_ID: z.string().min(1).optional(),
-    GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+    GOOGLE_CLIENT_ID: opcional(z.string().min(1)),
+    GOOGLE_CLIENT_SECRET: opcional(z.string().min(1)),
     // Envio de e-mail (verificação do cadastro) pela API da Brevo, com um remetente verificado lá.
     // Opcionais em dev e teste (o link vai para o console); obrigatórias em produção.
-    BREVO_API_KEY: z.string().min(1).optional(),
-    EMAIL_REMETENTE: z.email().optional(),
+    BREVO_API_KEY: opcional(z.string().min(1)),
+    EMAIL_REMETENTE: opcional(z.email()),
     EMAILS_PERMITIDOS: z
       .string()
       .optional()

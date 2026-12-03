@@ -196,6 +196,52 @@ describe('infraestrutura de testes da API', () => {
     expect(completo.success).toBe(true);
   });
 
+  it('variáveis opcionais vazias, como no .env.example, contam como ausentes', () => {
+    const resultado = esquemaEnv.parse({
+      NODE_ENV: 'development',
+      DATABASE_URL: 'postgres://localhost/financas',
+      BETTER_AUTH_SECRET: 'x'.repeat(32),
+      GOOGLE_CLIENT_ID: '',
+      GOOGLE_CLIENT_SECRET: '  ',
+      BREVO_API_KEY: '',
+      EMAIL_REMETENTE: '',
+      EMAILS_PERMITIDOS: '',
+    });
+
+    expect(resultado).toMatchObject({
+      GOOGLE_CLIENT_ID: undefined,
+      GOOGLE_CLIENT_SECRET: undefined,
+      BREVO_API_KEY: undefined,
+      EMAIL_REMETENTE: undefined,
+      EMAILS_PERMITIDOS: [],
+    });
+  });
+
+  it('produção com BREVO_API_KEY e EMAIL_REMETENTE vazias faz a validação de ambiente falhar', () => {
+    const resultado = esquemaEnv.safeParse({
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgres://localhost/financas',
+      BETTER_AUTH_SECRET: 'x'.repeat(32),
+      EMAILS_PERMITIDOS: 'pessoa@exemplo.com',
+      BREVO_API_KEY: '',
+      EMAIL_REMETENTE: '',
+    });
+
+    expect(resultado.success).toBe(false);
+    if (!resultado.success) expect(resultado.error.issues).toMatchObject([{ path: ['BREVO_API_KEY'] }]);
+  });
+
+  it('EMAIL_REMETENTE preenchida com valor inválido continua sendo recusada', () => {
+    const resultado = esquemaEnv.safeParse({
+      NODE_ENV: 'development',
+      DATABASE_URL: 'postgres://localhost/financas',
+      BETTER_AUTH_SECRET: 'x'.repeat(32),
+      EMAIL_REMETENTE: 'não é e-mail',
+    });
+
+    expect(resultado.success).toBe(false);
+  });
+
   it('seed é recusado em produção', () => {
     expect(() => garantirSeedPermitido('production')).toThrow(/credenciais de exemplo.*produção/);
   });
