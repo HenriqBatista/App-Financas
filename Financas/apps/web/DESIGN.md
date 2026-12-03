@@ -365,6 +365,8 @@ telas vazias, categorias ou textos. Onde caberia um emoji, entra um ícone do lu
 | Importar CSV | `FileUp` |
 | Menu lateral | `Menu` |
 | Configurações | `Settings` |
+| Convidar pessoa para a casa | `UserPlus` |
+| Cancelar (convite) | `X` |
 | Arquivar | `Archive` |
 | Excluir | `Trash2` |
 | Salvar | `Save` |

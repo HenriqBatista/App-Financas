@@ -15,6 +15,7 @@ import { Route as CadastroRouteImport } from './routes/cadastro'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AutenticadoIndexRouteImport } from './routes/_autenticado/index'
 import { Route as AutenticadoCategoriasIndexRouteImport } from './routes/_autenticado/categorias/index'
+import { Route as AutenticadoConfiguracoesIndexRouteImport } from './routes/_autenticado/configuracoes/index'
 import { Route as AutenticadoContasIndexRouteImport } from './routes/_autenticado/contas/index'
 import { Route as AutenticadoContasIdRouteImport } from './routes/_autenticado/contas/$id'
 import { Route as AutenticadoContasNovaRouteImport } from './routes/_autenticado/contas/nova'
@@ -51,6 +52,12 @@ const AutenticadoCategoriasIndexRoute =
   AutenticadoCategoriasIndexRouteImport.update({
     id: '/categorias/',
     path: '/categorias/',
+    getParentRoute: () => AutenticadoRoute,
+  } as any)
+const AutenticadoConfiguracoesIndexRoute =
+  AutenticadoConfiguracoesIndexRouteImport.update({
+    id: '/configuracoes/',
+    path: '/configuracoes/',
     getParentRoute: () => AutenticadoRoute,
   } as any)
 const AutenticadoContasIndexRoute = AutenticadoContasIndexRouteImport.update({
@@ -100,6 +107,7 @@ export interface FileRoutesByFullPath {
   '/contas/$id': typeof AutenticadoContasIdRoute
   '/contas/nova': typeof AutenticadoContasNovaRoute
   '/categorias/': typeof AutenticadoCategoriasIndexRoute
+  '/configuracoes/': typeof AutenticadoConfiguracoesIndexRoute
   '/contas/': typeof AutenticadoContasIndexRoute
   '/faturas/': typeof AutenticadoFaturasIndexRoute
   '/fechamento/': typeof AutenticadoFechamentoIndexRoute
@@ -114,6 +122,7 @@ export interface FileRoutesByTo {
   '/contas/$id': typeof AutenticadoContasIdRoute
   '/contas/nova': typeof AutenticadoContasNovaRoute
   '/categorias': typeof AutenticadoCategoriasIndexRoute
+  '/configuracoes': typeof AutenticadoConfiguracoesIndexRoute
   '/contas': typeof AutenticadoContasIndexRoute
   '/faturas': typeof AutenticadoFaturasIndexRoute
   '/fechamento': typeof AutenticadoFechamentoIndexRoute
@@ -130,6 +139,7 @@ export interface FileRoutesById {
   '/_autenticado/contas/$id': typeof AutenticadoContasIdRoute
   '/_autenticado/contas/nova': typeof AutenticadoContasNovaRoute
   '/_autenticado/categorias/': typeof AutenticadoCategoriasIndexRoute
+  '/_autenticado/configuracoes/': typeof AutenticadoConfiguracoesIndexRoute
   '/_autenticado/contas/': typeof AutenticadoContasIndexRoute
   '/_autenticado/faturas/': typeof AutenticadoFaturasIndexRoute
   '/_autenticado/fechamento/': typeof AutenticadoFechamentoIndexRoute
@@ -146,6 +156,7 @@ export interface FileRouteTypes {
     | '/contas/$id'
     | '/contas/nova'
     | '/categorias/'
+    | '/configuracoes/'
     | '/contas/'
     | '/faturas/'
     | '/fechamento/'
@@ -160,6 +171,7 @@ export interface FileRouteTypes {
     | '/contas/$id'
     | '/contas/nova'
     | '/categorias'
+    | '/configuracoes'
     | '/contas'
     | '/faturas'
     | '/fechamento'
@@ -175,6 +187,7 @@ export interface FileRouteTypes {
     | '/_autenticado/contas/$id'
     | '/_autenticado/contas/nova'
     | '/_autenticado/categorias/'
+    | '/_autenticado/configuracoes/'
     | '/_autenticado/contas/'
     | '/_autenticado/faturas/'
     | '/_autenticado/fechamento/'
@@ -231,6 +244,13 @@ declare module '@tanstack/react-router' {
       path: '/categorias'
       fullPath: '/categorias/'
       preLoaderRoute: typeof AutenticadoCategoriasIndexRouteImport
+      parentRoute: typeof AutenticadoRoute
+    }
+    '/_autenticado/configuracoes/': {
+      id: '/_autenticado/configuracoes/'
+      path: '/configuracoes'
+      fullPath: '/configuracoes/'
+      preLoaderRoute: typeof AutenticadoConfiguracoesIndexRouteImport
       parentRoute: typeof AutenticadoRoute
     }
     '/_autenticado/contas/': {
@@ -290,6 +310,7 @@ interface AutenticadoRouteChildren {
   AutenticadoContasIdRoute: typeof AutenticadoContasIdRoute
   AutenticadoContasNovaRoute: typeof AutenticadoContasNovaRoute
   AutenticadoCategoriasIndexRoute: typeof AutenticadoCategoriasIndexRoute
+  AutenticadoConfiguracoesIndexRoute: typeof AutenticadoConfiguracoesIndexRoute
   AutenticadoContasIndexRoute: typeof AutenticadoContasIndexRoute
   AutenticadoFaturasIndexRoute: typeof AutenticadoFaturasIndexRoute
   AutenticadoFechamentoIndexRoute: typeof AutenticadoFechamentoIndexRoute
@@ -302,6 +323,7 @@ const AutenticadoRouteChildren: AutenticadoRouteChildren = {
   AutenticadoContasIdRoute: AutenticadoContasIdRoute,
   AutenticadoContasNovaRoute: AutenticadoContasNovaRoute,
   AutenticadoCategoriasIndexRoute: AutenticadoCategoriasIndexRoute,
+  AutenticadoConfiguracoesIndexRoute: AutenticadoConfiguracoesIndexRoute,
   AutenticadoContasIndexRoute: AutenticadoContasIndexRoute,
   AutenticadoFaturasIndexRoute: AutenticadoFaturasIndexRoute,
   AutenticadoFechamentoIndexRoute: AutenticadoFechamentoIndexRoute,
