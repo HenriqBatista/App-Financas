@@ -30,7 +30,9 @@ export function PessoasDaCasa() {
 
 function Membros() {
   const { data: perfil } = usePerfil();
-  const { data: usuarios = [], isPending, error, refetch } = useUsuariosDaCasa();
+  // Mesmo staleTime dos convites (o padrão do query-client): quem aceitou um convite some dos
+  // pendentes e aparece aqui ao mesmo tempo.
+  const { data: usuarios = [], isPending, isFetching, error, refetch } = useUsuariosDaCasa({ staleTime: 30_000 });
 
   return (
     <section aria-labelledby="titulo-membros" className="flex flex-col gap-2">
@@ -40,7 +42,11 @@ function Membros() {
       {isPending ? (
         <p className="text-sm text-muted-foreground">Carregando...</p>
       ) : error ? (
-        <ErroAoCarregar mensagem={`Não foi possível carregar os membros: ${error.message}`} aoTentar={refetch} />
+        <ErroAoCarregar
+          mensagem={`Não foi possível carregar os membros: ${error.message}`}
+          tentando={isFetching}
+          aoTentar={refetch}
+        />
       ) : (
         <ul className="flex flex-col divide-y rounded-lg border">
           {usuarios.map((usuario) => (
@@ -56,7 +62,7 @@ function Membros() {
 }
 
 function ConvitesPendentes() {
-  const { data: convites = [], isPending, error, refetch } = useConvitesDaCasa();
+  const { data: convites = [], isPending, isFetching, error, refetch } = useConvitesDaCasa();
   const cancelar = useCancelarConvite();
 
   function cancelarConvite(conviteId: string, email: string) {
@@ -74,7 +80,11 @@ function ConvitesPendentes() {
       {isPending ? (
         <p className="text-sm text-muted-foreground">Carregando...</p>
       ) : error ? (
-        <ErroAoCarregar mensagem={`Não foi possível carregar os convites: ${error.message}`} aoTentar={refetch} />
+        <ErroAoCarregar
+          mensagem={`Não foi possível carregar os convites: ${error.message}`}
+          tentando={isFetching}
+          aoTentar={refetch}
+        />
       ) : convites.length === 0 ? (
         <p className="text-sm text-muted-foreground">Nenhum convite pendente.</p>
       ) : (
@@ -114,7 +124,7 @@ function FormConvidar() {
     convidar.mutate(dados, {
       onSuccess: (convite) => {
         form.reset({ email: '' });
-        toast.success(`Convite enviado para ${convite.email}.`);
+        toast.success(`Convite criado para ${convite.email}. Peça para a pessoa entrar com este e-mail.`);
       },
       onError: (erro) => {
         const mensagemNoCampo = mensagemDoCampoEmail(erro);
@@ -176,12 +186,21 @@ function mensagemDoCampoEmail(erro: unknown): string | undefined {
   return Array.isArray(mensagens) && typeof mensagens[0] === 'string' ? mensagens[0] : undefined;
 }
 
-function ErroAoCarregar({ mensagem, aoTentar }: { mensagem: string; aoTentar: () => unknown }) {
+function ErroAoCarregar({
+  mensagem,
+  tentando,
+  aoTentar,
+}: {
+  mensagem: string;
+  tentando: boolean;
+  aoTentar: () => unknown;
+}) {
   return (
     <div className="flex flex-col items-start gap-2">
       <p className="text-sm text-muted-foreground">{mensagem}</p>
-      <Button variant="outline" size="sm" onClick={() => aoTentar()}>
-        Tentar de novo
+      <Button variant="outline" size="sm" disabled={tentando} onClick={() => aoTentar()}>
+        {tentando && <Loader2Icon className="animate-spin" aria-hidden="true" />}
+        {tentando ? 'Tentando...' : 'Tentar de novo'}
       </Button>
     </div>
   );

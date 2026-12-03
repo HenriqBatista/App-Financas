@@ -96,12 +96,15 @@ export function useEditarCasa() {
   });
 }
 
-/** Pessoas da casa (ex.: para escolher o responsável por uma conta). */
-export function useUsuariosDaCasa() {
+/**
+ * Pessoas da casa (ex.: para escolher o responsável por uma conta). A lista quase não muda, então
+ * fica 5 minutos sem buscar de novo; a tela de Configurações passa um `staleTime` menor.
+ */
+export function useUsuariosDaCasa({ staleTime = 5 * 60_000 }: { staleTime?: number } = {}) {
   return useQuery({
     queryKey: chavesCasa.usuarios,
     queryFn: () => api.get<UsuarioDaCasa[]>('/usuarios'),
-    staleTime: 5 * 60_000,
+    staleTime,
   });
 }
 
@@ -119,6 +122,12 @@ export function useConvidar() {
   return useMutation({
     mutationFn: (entrada: EntradaCriarConvite) => api.post<ConviteDaCasa>('/casa/convites', entrada),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: chavesConvites.daCasa }),
+    onError: async (erro) => {
+      // Outra pessoa da casa já convidou este e-mail: a lista estava velha.
+      if (erro instanceof ErroApi && erro.codigo === 'CONVITE_JA_EXISTE') {
+        await queryClient.invalidateQueries({ queryKey: chavesConvites.daCasa });
+      }
+    },
   });
 }
 
