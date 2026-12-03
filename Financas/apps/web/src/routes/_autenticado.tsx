@@ -10,8 +10,8 @@ export const Route = createFileRoute('/_autenticado')({
     try {
       await context.queryClient.ensureQueryData(consultaPerfil);
     } catch (erro) {
-      // Logado, mas sem casa: entra no app, e a página inicial pede para criar a casa.
-      if (estaSemCasa(erro)) return;
+      // Logado, mas sem casa (inclusive na volta do Google): cria a casa ou aceita um convite.
+      if (estaSemCasa(erro)) throw redirect({ to: '/boas-vindas' });
       if (erro instanceof ErroApi && (erro.status === 401 || erro.status === 403)) {
         throw redirect({ to: '/login' });
       }

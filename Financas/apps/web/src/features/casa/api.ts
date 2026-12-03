@@ -1,4 +1,4 @@
-import type { Casa, EditarCasa, EntradaCriarCasa, UsuarioDaCasa } from '@financas/compartilhado';
+import type { Casa, ConvitePendente, EditarCasa, EntradaCriarCasa, UsuarioDaCasa } from '@financas/compartilhado';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { chavesAutenticacao } from '@/features/autenticacao/api';
 import { api, ErroApi } from '@/lib/api';
@@ -8,13 +8,54 @@ export function estaSemCasa(erro: unknown): boolean {
   return erro instanceof ErroApi && erro.codigo === 'SEM_CASA';
 }
 
-/** Cria a casa e liga a ela quem está logado (`POST /casas`). */
+/**
+ * Cria a casa e liga a ela quem está logado (`POST /casas`). Quem chama leva para o início
+ * (navegar aqui desmontaria a tela antes do `onSuccess` dela).
+ */
 export function useCriarCasa() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (entrada: EntradaCriarCasa) => api.post<Casa>('/casas', entrada),
-    // O perfil passa a trazer a casa nova, e o cabeçalho mostra o nome dela.
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: chavesAutenticacao.perfil }),
+    onSuccess: async () => {
+      // O perfil passa a trazer a casa nova, e o cabeçalho mostra o nome dela.
+      await queryClient.invalidateQueries({ queryKey: chavesAutenticacao.perfil });
+    },
+  });
+}
+
+export const chavesConvites = {
+  todos: ['convites'] as const,
+  pendentes: ['convites', 'pendentes'] as const,
+};
+
+/** Convites pendentes para o e-mail de quem está logado, ainda sem casa (`GET /convites/pendentes`). */
+export function useConvitesPendentes() {
+  return useQuery({
+    queryKey: chavesConvites.pendentes,
+    queryFn: () => api.get<ConvitePendente[]>('/convites/pendentes'),
+  });
+}
+
+/** O aceite precisa do e-mail confirmado (ADR 0022). */
+export function estaComEmailNaoVerificado(erro: unknown): boolean {
+  return erro instanceof ErroApi && erro.codigo === 'EMAIL_NAO_VERIFICADO';
+}
+
+/** Entra na casa do convite (`POST /convites/:id/aceitar`). Quem chama leva para o início. */
+export function useAceitarConvite() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (conviteId: string) => api.post<Casa>(`/convites/${conviteId}/aceitar`),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: chavesAutenticacao.perfil });
+      await queryClient.invalidateQueries({ queryKey: chavesConvites.todos });
+    },
+    onError: async (erro) => {
+      // Convite já aceito ou cancelado: a lista mudou.
+      if (erro instanceof ErroApi && (erro.codigo === 'CONVITE_JA_ACEITO' || erro.status === 404)) {
+        await queryClient.invalidateQueries({ queryKey: chavesConvites.pendentes });
+      }
+    },
   });
 }
 

@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AutenticadoRouteImport } from './routes/_autenticado'
+import { Route as BoasVindasRouteImport } from './routes/boas-vindas'
+import { Route as CadastroRouteImport } from './routes/cadastro'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AutenticadoIndexRouteImport } from './routes/_autenticado/index'
 import { Route as AutenticadoCategoriasIndexRouteImport } from './routes/_autenticado/categorias/index'
@@ -23,6 +25,16 @@ import { Route as AutenticadoContasIdFaturaRouteImport } from './routes/_autenti
 
 const AutenticadoRoute = AutenticadoRouteImport.update({
   id: '/_autenticado',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BoasVindasRoute = BoasVindasRouteImport.update({
+  id: '/boas-vindas',
+  path: '/boas-vindas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastroRoute = CadastroRouteImport.update({
+  id: '/cadastro',
+  path: '/cadastro',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -82,6 +94,8 @@ const AutenticadoContasIdFaturaRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AutenticadoIndexRoute
+  '/boas-vindas': typeof BoasVindasRoute
+  '/cadastro': typeof CadastroRoute
   '/login': typeof LoginRoute
   '/contas/$id': typeof AutenticadoContasIdRoute
   '/contas/nova': typeof AutenticadoContasNovaRoute
@@ -93,6 +107,8 @@ export interface FileRoutesByFullPath {
   '/contas/$id/fatura': typeof AutenticadoContasIdFaturaRoute
 }
 export interface FileRoutesByTo {
+  '/boas-vindas': typeof BoasVindasRoute
+  '/cadastro': typeof CadastroRoute
   '/login': typeof LoginRoute
   '/': typeof AutenticadoIndexRoute
   '/contas/$id': typeof AutenticadoContasIdRoute
@@ -107,6 +123,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_autenticado': typeof AutenticadoRouteWithChildren
+  '/boas-vindas': typeof BoasVindasRoute
+  '/cadastro': typeof CadastroRoute
   '/login': typeof LoginRoute
   '/_autenticado/': typeof AutenticadoIndexRoute
   '/_autenticado/contas/$id': typeof AutenticadoContasIdRoute
@@ -122,6 +140,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/boas-vindas'
+    | '/cadastro'
     | '/login'
     | '/contas/$id'
     | '/contas/nova'
@@ -133,6 +153,8 @@ export interface FileRouteTypes {
     | '/contas/$id/fatura'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/boas-vindas'
+    | '/cadastro'
     | '/login'
     | '/'
     | '/contas/$id'
@@ -146,6 +168,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_autenticado'
+    | '/boas-vindas'
+    | '/cadastro'
     | '/login'
     | '/_autenticado/'
     | '/_autenticado/contas/$id'
@@ -160,6 +184,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AutenticadoRoute: typeof AutenticadoRouteWithChildren
+  BoasVindasRoute: typeof BoasVindasRoute
+  CadastroRoute: typeof CadastroRoute
   LoginRoute: typeof LoginRoute
 }
 
@@ -170,6 +196,20 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AutenticadoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/boas-vindas': {
+      id: '/boas-vindas'
+      path: '/boas-vindas'
+      fullPath: '/boas-vindas'
+      preLoaderRoute: typeof BoasVindasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastro': {
+      id: '/cadastro'
+      path: '/cadastro'
+      fullPath: '/cadastro'
+      preLoaderRoute: typeof CadastroRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -275,6 +315,8 @@ const AutenticadoRouteWithChildren = AutenticadoRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   AutenticadoRoute: AutenticadoRouteWithChildren,
+  BoasVindasRoute: BoasVindasRoute,
+  CadastroRoute: CadastroRoute,
   LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport

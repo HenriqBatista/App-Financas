@@ -5,8 +5,6 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ValorEmReais } from '@/components/ValorEmReais';
-import { estaSemCasa } from '@/features/casa/api';
-import { FormCriarCasa } from '@/features/casa/FormCriarCasa';
 import { useCategorias } from '@/features/categorias/api';
 import { classeSeloSemCor } from '@/features/categorias/cores-categoria';
 import { indexarCategorias } from '@/features/categorias/indexar-categorias';
@@ -29,8 +27,6 @@ export function PaginaFechamento() {
   const [ajustando, setAjustando] = useState<PendenteDoFechamento | null>(null);
   const [emAndamento, setEmAndamento] = useState<ReadonlySet<string>>(new Set());
   const [marcandoTodos, setMarcandoTodos] = useState(false);
-
-  if (estaSemCasa(error)) return <FormCriarCasa />;
 
   const pendentes = fechamento?.pendentes ?? [];
   const nomeConta = new Map(contas.map((conta) => [conta.id, conta.nome]));
