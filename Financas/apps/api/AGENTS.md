@@ -23,7 +23,10 @@ Módulos disponíveis: `usuarios` (`GET /eu`, `GET /usuarios` com as pessoas da 
 a casa da sessão; por enquanto o `PATCH` só altera a taxa do CDI; e `POST /casas`, que cria a casa de quem
 está sem casa, com as categorias padrão de `categorias-padrao.ts`, e responde 409 `JA_TEM_CASA` se já tiver),
 `convites` (`GET /convites/pendentes` e `POST /convites/:id/aceitar`, para quem está sem casa; o convite é
-buscado pelo e-mail da sessão e o de outro e-mail dá 404), `contas` (`GET/POST /contas`, `GET/PATCH/DELETE /contas/:id`),
+buscado pelo e-mail da sessão e o de outro e-mail dá 404; e, para quem já tem casa, `GET/POST /casa/convites`
+e `DELETE /casa/convites/:id`: lista os pendentes, convida (409 `EMAIL_JA_TEM_CASA` se o e-mail já está em
+alguma casa, 409 `CONVITE_JA_EXISTE` se a casa já o convidou) e cancela apagando o pendente; o aceito dá 409
+`CONVITE_JA_ACEITO`), `contas` (`GET/POST /contas`, `GET/PATCH/DELETE /contas/:id`),
 `categorias` (`GET/POST /categorias`, `GET/PATCH/DELETE /categorias/:id`), `saldos` (`GET /saldos`, realizado
 e previsto até o fim do mês por conta, mais o consolidado), `lancamentos` (`GET /lancamentos` com filtros
 de mês, conta e categoria, agrupado por data e com o saldo corrente de cada dia quando há conta;

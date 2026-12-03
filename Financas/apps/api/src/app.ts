@@ -6,7 +6,7 @@ import { rotaNaoEncontrada, tratarErro } from './middlewares/erros';
 import { rotasCasa, rotasCriarCasa } from './modulos/casa/casa.rotas';
 import { rotasCategorias } from './modulos/categorias/categorias.rotas';
 import { rotasContas } from './modulos/contas/contas.rotas';
-import { rotasConvitesSemCasa } from './modulos/convites/convites.rotas';
+import { rotasConvitesDaCasa, rotasConvitesSemCasa } from './modulos/convites/convites.rotas';
 import { rotasFaturas } from './modulos/faturas/faturas.rotas';
 import { rotasFechamento } from './modulos/fechamento/fechamento.rotas';
 import { rotasLancamentos } from './modulos/lancamentos/lancamentos.rotas';
@@ -19,6 +19,7 @@ import type { AmbienteApp } from './tipos';
 const rotasProtegidas = new Hono<AmbienteApp>()
   .use(autenticacao)
   .route('/', rotasUsuarios)
+  .route('/casa/convites', rotasConvitesDaCasa)
   .route('/casa', rotasCasa)
   .route('/contas', rotasContas)
   .route('/lancamentos', rotasLancamentos)
