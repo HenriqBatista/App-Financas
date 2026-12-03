@@ -7,8 +7,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { estaSemCasa } from '@/features/casa/api';
-import { FormCriarCasa } from '@/features/casa/FormCriarCasa';
 import { cn } from '@/lib/utils';
 import { useCategorias } from './api';
 import { type EdicaoCategoria, FolhaCategoria } from './FolhaCategoria';
@@ -24,8 +22,6 @@ export function PaginaCategorias({ aba, mostrarArquivadas }: PropsPaginaCategori
   const navigate = useNavigate();
   const { data: categorias, error, isPending, refetch } = useCategorias(mostrarArquivadas);
   const [edicao, setEdicao] = useState<EdicaoCategoria | null>(null);
-
-  if (estaSemCasa(error)) return <FormCriarCasa />;
 
   const daAba = (categorias ?? []).filter((categoria) => categoria.natureza === aba);
   const novaCategoria = (categoriaPaiId: string | null = null) =>

@@ -6,9 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { ValorEmReais } from '@/components/ValorEmReais';
-import { estaSemCasa, useUsuariosDaCasa } from '@/features/casa/api';
+import { useUsuariosDaCasa } from '@/features/casa/api';
 import { BlocoTaxaCdi } from '@/features/casa/BlocoTaxaCdi';
-import { FormCriarCasa } from '@/features/casa/FormCriarCasa';
 import { useSaldos } from '@/features/saldos/api';
 import { formatarPercentual, formatarPercentualSemZeros, formatarReais } from '@/lib/formatar';
 import { cn } from '@/lib/utils';
@@ -23,8 +22,6 @@ export function PaginaContas({ mostrarArquivadas }: { mostrarArquivadas: boolean
   const nomesUsuarios = new Map(usuarios.map((usuario) => [usuario.id, usuario.nome]));
   const { data: saldos } = useSaldos();
   const saldosAtuais = new Map(saldos?.contas.map((saldo) => [saldo.contaId, saldo.saldoRealizadoCentavos]));
-
-  if (estaSemCasa(error)) return <FormCriarCasa />;
 
   const grupos = TIPOS_CONTA.map((tipo) => ({
     tipo,

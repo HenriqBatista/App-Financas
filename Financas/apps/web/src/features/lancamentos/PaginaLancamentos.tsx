@@ -6,8 +6,6 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { usePerfil } from '@/features/autenticacao/api';
-import { estaSemCasa } from '@/features/casa/api';
-import { FormCriarCasa } from '@/features/casa/FormCriarCasa';
 import { useCategorias } from '@/features/categorias/api';
 import { indexarCategorias } from '@/features/categorias/indexar-categorias';
 import { useContas } from '@/features/contas/api';
@@ -50,8 +48,6 @@ export function PaginaLancamentos({ mes, contaId, categoriaId }: PropsPaginaLanc
   const [editando, setEditando] = useState<LancamentoListado | null>(null);
   const [confirmando, setConfirmando] = useState<LancamentoListado | null>(null);
   const { voltar: voltarParaPrevisto, pendentes: situacaoPendente } = useVoltarParaPrevisto();
-
-  if (estaSemCasa(error)) return <FormCriarCasa />;
 
   const mesDaLista = mes ?? lista?.mes;
   const hoje = perfil ? hojeNoFuso(perfil.casa.fusoHorario) : undefined;

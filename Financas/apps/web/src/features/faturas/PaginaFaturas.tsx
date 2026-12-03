@@ -4,8 +4,6 @@ import { ChevronDownIcon, ChevronRightIcon, CreditCardIcon, PlusIcon, ReceiptIco
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { estaSemCasa } from '@/features/casa/api';
-import { FormCriarCasa } from '@/features/casa/FormCriarCasa';
 import { useContas } from '@/features/contas/api';
 import { formatarData, formatarReais } from '@/lib/formatar';
 import { cn } from '@/lib/utils';
@@ -25,8 +23,6 @@ export function PaginaFaturas() {
   // Com as arquivadas: fatura antiga de cartão arquivado continua com nome.
   const { data: contas = [] } = useContas(true);
   const contaPorId = new Map(contas.map((conta) => [conta.id, conta]));
-
-  if (estaSemCasa(error)) return <FormCriarCasa />;
 
   return (
     <div className="flex flex-col gap-4">

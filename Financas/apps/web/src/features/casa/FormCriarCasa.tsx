@@ -1,6 +1,7 @@
 import { criarCasaSchema, type EntradaCriarCasa } from '@financas/compartilhado';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { HouseIcon } from 'lucide-react';
+import { useNavigate } from '@tanstack/react-router';
+import { HouseIcon, Loader2Icon } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -9,8 +10,9 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/c
 import { Input } from '@/components/ui/input';
 import { useCriarCasa } from './api';
 
-/** Primeiro passo de quem entra sem casa: dar nome à casa que vai guardar as finanças. */
+/** Em `/boas-vindas`, para quem não tem convite: dar nome à casa que vai guardar as finanças. */
 export function FormCriarCasa() {
+  const navigate = useNavigate();
   const criarCasa = useCriarCasa();
   const form = useForm<EntradaCriarCasa>({
     resolver: zodResolver(criarCasaSchema),
@@ -19,7 +21,10 @@ export function FormCriarCasa() {
 
   const enviar = form.handleSubmit((dados) =>
     criarCasa.mutate(dados, {
-      onSuccess: () => toast.success(`Casa "${dados.nome}" criada.`),
+      onSuccess: async (casa) => {
+        toast.success(`Casa "${casa.nome}" criada.`);
+        await navigate({ to: '/' });
+      },
       onError: (erro) => toast.error(erro.message),
     }),
   );
@@ -27,10 +32,10 @@ export function FormCriarCasa() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Criar casa</CardTitle>
+        <CardTitle>Criar minha casa</CardTitle>
         <CardDescription>
-          A casa reúne as contas, os lançamentos e a previsão de vocês dois. Quem entrar depois com o próprio login
-          passa a ver os mesmos dados.
+          A casa reúne as contas, os lançamentos e a previsão de vocês dois. Depois, convide a outra pessoa em
+          Configurações.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -59,8 +64,8 @@ export function FormCriarCasa() {
               )}
             />
             <Button type="submit" disabled={criarCasa.isPending} className="sm:self-start">
-              <HouseIcon />
-              {criarCasa.isPending ? 'Criando...' : 'Criar casa'}
+              {criarCasa.isPending ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : <HouseIcon />}
+              {criarCasa.isPending ? 'Criando...' : 'Criar minha casa'}
             </Button>
           </FieldGroup>
         </form>
