@@ -13,15 +13,15 @@ Os limites dos planos mudam; confira nos sites.
 
 ## Antes de tudo: cuidado com cadastros e dados reais
 
-Em produção, um e-mail só cria uma autenticação se estiver em `EMAILS_PERMITIDOS` ou tiver um
-convite pendente (`aceito_em` nulo). A lista aceita e-mails separados por vírgula e é obrigatória na
-produção. Em desenvolvimento, uma lista vazia mantém o cadastro aberto. Depois de autorizado, o
-usuário novo continua sem linha em `usuarios` e recebe `403 SEM_CASA` até o fluxo da #100 vincular
-ou admitir essa pessoa em uma casa.
+Em produção, um e-mail só cria um cadastro (por senha ou Google) se estiver em `EMAILS_PERMITIDOS`
+ou tiver um convite pendente. A lista aceita e-mails separados por vírgula e é obrigatória em
+produção: sem ela, a API não sobe, de propósito, para o cadastro nunca ficar aberto por
+esquecimento. Em desenvolvimento, uma lista vazia mantém o cadastro aberto.
 
-Consulte também o [ADR 0021](adr/0021-cadastro-restrito-e-entrada-por-convite.md). O cadastro por
-senha ainda não verifica e-mail; portanto, quem souber o e-mail convidado pode cadastrar-se primeiro
-com ele (risco aceito no ADR 0021).
+Quem acabou de se cadastrar ainda não tem casa e cai em `/boas-vindas`, onde cria a própria casa
+ou aceita um convite. Aceitar convite exige o e-mail confirmado pelo link enviado no cadastro. Veja
+o [ADR 0021](adr/0021-cadastro-restrito-e-entrada-por-convite.md) e o
+[ADR 0022](adr/0022-verificacao-de-email-no-aceite-do-convite.md).
 
 O `pnpm db:seed` cria logins com a senha de exemplo presente no repositório e está bloqueado em
 `NODE_ENV=production`. Não tente executar o seed no ambiente publicado.
@@ -84,11 +84,19 @@ Variáveis de ambiente:
 | `BETTER_AUTH_SECRET` | um segredo **novo** (não reutilize o local) |
 | `BETTER_AUTH_URL` | `https://<front>.vercel.app/api/auth` |
 | `WEB_URL` | `https://<front>.vercel.app` |
-| `EMAILS_PERMITIDOS` | obrigatório; e-mails autorizados separados por vírgula |
+| `EMAILS_PERMITIDOS` | obrigatório; e-mails autorizados separados por vírgula, sem espaço: `a@x.com,b@y.com` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | opcionais |
 | `BREVO_API_KEY` / `EMAIL_REMETENTE` | obrigatórios; chave da API da Brevo e remetente verificado nela, usados para enviar o link de verificação do cadastro (ADR 0022) |
 
-Como o endereço do front só sai no passo 3, preencha essas duas depois e faça um novo deploy.
+Como o endereço do front só sai no passo 3, preencha `BETTER_AUTH_URL` e `WEB_URL` depois e faça
+um novo deploy.
+
+Sem `EMAILS_PERMITIDOS`, `BREVO_API_KEY` ou `EMAIL_REMETENTE`, a API não sobe em produção. Crie
+essas variáveis **antes** de publicar uma versão que as exija.
+
+**Brevo:** crie a conta (plano gratuito, 300 e-mails por dia), cadastre e confirme o remetente em
+*Senders* (pode ser um @gmail.com) e gere a chave em *SMTP & API → API Keys*. O remetente
+confirmado vai em `EMAIL_REMETENTE`. Sem domínio próprio, o e-mail pode cair no spam.
 
 ### 3. Front (Vercel)
 1. Troque `SUA-API` em `apps/web/vercel.json` pelo nome do serviço no Render e faça o commit
@@ -110,11 +118,38 @@ No console do Google, adicione a URI de redirecionamento
 `https://<front>.vercel.app/api/auth/callback/google` (mantenha a de `localhost` para o
 desenvolvimento) e preencha as variáveis `GOOGLE_*` no Render.
 
+Enquanto o app OAuth estiver em modo de teste, o Google só deixa entrar quem está na lista de
+usuários de teste: inclua lá os e-mails que vão usar o Google, ou publique o app. Isso não substitui
+o `EMAILS_PERMITIDOS` e os convites, que valem nos dois casos.
+
+### 5. Zerar o banco de produção
+Nenhuma migração apaga dados. Para começar do zero (por exemplo, para trocar os dados de teste
+pelos reais), faça à mão no console do Neon:
+
+1. **Branches** → crie uma branch de backup a partir da `main`, por garantia.
+2. **SQL Editor**, na branch principal:
+   ```sql
+   TRUNCATE TABLE casas, "user", verification CASCADE;
+   SELECT count(*) FROM casas; -- deve dar 0
+   ```
+   O `CASCADE` esvazia também todas as tabelas que apontam para elas: as tabelas do domínio
+   (contas, lançamentos, categorias, convites, `usuarios`...) e as sessões e contas de login do
+   Better Auth. A tabela de migrações do Drizzle não é afetada.
+
+### 6. Primeiro acesso
+1. Abra o app → **Criar cadastro** (ou "Entrar com Google") com um e-mail de `EMAILS_PERMITIDOS`
+   → em `/boas-vindas`, **Criar minha casa**.
+2. Menu → **Configurações** → "Pessoas da casa": convide o e-mail da outra pessoa.
+3. A outra pessoa abre o app → **Criar cadastro** com **esse** e-mail → abre o link de confirmação
+   que chega por e-mail (confira o spam) → em `/boas-vindas`, **Entrar nesta casa**.
+
 ## Conferindo
 
 1. `https://<api>.onrender.com/saude` → `{"ok":true}` (na primeira vez, aguarde a API acordar).
-2. Abra `https://<front>.vercel.app`, entre e crie uma conta (corrente, cartão...).
-3. Recarregue uma rota interna (ex.: `/contas`) para conferir o fallback da SPA.
+2. Tente criar um cadastro com um e-mail fora da lista e sem convite: deve aparecer "Este e-mail
+   não tem acesso. Peça um convite a quem já usa o sistema."
+3. Entre, crie uma conta (corrente, cartão...) e recarregue uma rota interna (ex.: `/contas`) para
+   conferir o fallback da SPA.
 
 ## No dia a dia
 
