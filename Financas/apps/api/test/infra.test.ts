@@ -1,8 +1,12 @@
+import { APIError } from 'better-auth';
 import { count } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { app } from '../src/app';
+import { validarCadastroPermitido } from '../src/auth';
 import { db } from '../src/db';
-import { casas } from '../src/db/schema';
+import { casas, convites } from '../src/db/schema';
+import { garantirSeedPermitido } from '../src/db/seed-seguro';
+import { esquemaEnv } from '../src/env';
 import { criarCasa, criarUsuarioLogado, limparBanco, requisicao } from './ajudantes';
 
 describe('infraestrutura de testes da API', () => {
@@ -67,5 +71,108 @@ describe('infraestrutura de testes da API', () => {
 
     const [resultado] = await db.select({ quantidade: count() }).from(casas);
     expect(resultado.quantidade).toBe(0);
+  });
+
+  it('e-mail permitido na lista autoriza cadastro com diferença de maiúsculas e minúsculas', async () => {
+    const email = await validarCadastroPermitido('Pessoa@Exemplo.COM', {
+      NODE_ENV: 'production',
+      EMAILS_PERMITIDOS: ['pessoa@exemplo.com'],
+    });
+
+    expect(email).toBe('pessoa@exemplo.com');
+  });
+
+  it('e-mail com convite pendente autoriza cadastro', async () => {
+    const casa = await criarCasa();
+    const convidante = await criarUsuarioLogado(app, { casaId: casa.id });
+    await db.insert(convites).values({
+      casaId: casa.id,
+      email: 'convidado@exemplo.com',
+      convidadoPor: convidante.usuarioId,
+    });
+
+    await expect(
+      validarCadastroPermitido('CONVIDADO@EXEMPLO.COM', {
+        NODE_ENV: 'production',
+        EMAILS_PERMITIDOS: ['outro@exemplo.com'],
+      }),
+    ).resolves.toBe('convidado@exemplo.com');
+  });
+
+  it('convite aceito não autoriza novo cadastro', async () => {
+    const casa = await criarCasa();
+    const convidante = await criarUsuarioLogado(app, { casaId: casa.id });
+    await db.insert(convites).values({
+      casaId: casa.id,
+      email: 'aceito@exemplo.com',
+      convidadoPor: convidante.usuarioId,
+      aceitoEm: new Date(),
+    });
+
+    await expect(
+      validarCadastroPermitido('aceito@exemplo.com', {
+        NODE_ENV: 'production',
+        EMAILS_PERMITIDOS: ['outro@exemplo.com'],
+      }),
+    ).rejects.toMatchObject({ body: { code: 'CADASTRO_NAO_PERMITIDO' }, statusCode: 403 });
+  });
+
+  it('e-mail fora da lista e sem convite recebe CADASTRO_NAO_PERMITIDO', async () => {
+    try {
+      await validarCadastroPermitido('negado@exemplo.com', {
+        NODE_ENV: 'production',
+        EMAILS_PERMITIDOS: ['outro@exemplo.com'],
+      });
+      expect.fail('O cadastro deveria ter sido bloqueado.');
+    } catch (erro) {
+      expect(erro).toBeInstanceOf(APIError);
+      expect(erro).toMatchObject({ statusCode: 403, body: { code: 'CADASTRO_NAO_PERMITIDO' } });
+    }
+  });
+
+  it('lista vazia permite cadastro em teste e desenvolvimento', async () => {
+    await expect(
+      validarCadastroPermitido('aberto@exemplo.com', { NODE_ENV: 'test', EMAILS_PERMITIDOS: [] }),
+    ).resolves.toBe('aberto@exemplo.com');
+    await expect(
+      validarCadastroPermitido('aberto@exemplo.com', { NODE_ENV: 'development', EMAILS_PERMITIDOS: [] }),
+    ).resolves.toBe('aberto@exemplo.com');
+  });
+
+  it('normaliza e descarta e-mails vazios de EMAILS_PERMITIDOS', () => {
+    const resultado = esquemaEnv.parse({
+      NODE_ENV: 'test',
+      DATABASE_URL: 'postgres://localhost/financas',
+      BETTER_AUTH_SECRET: 'x'.repeat(32),
+      EMAILS_PERMITIDOS: ' Pessoa@Exemplo.COM, ,OUTRO@exemplo.com,',
+    });
+
+    expect(resultado.EMAILS_PERMITIDOS).toEqual(['pessoa@exemplo.com', 'outro@exemplo.com']);
+  });
+
+  it('produção sem EMAILS_PERMITIDOS faz a validação de ambiente falhar', () => {
+    const resultado = esquemaEnv.safeParse({
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgres://localhost/financas',
+      BETTER_AUTH_SECRET: 'x'.repeat(32),
+    });
+
+    expect(resultado.success).toBe(false);
+    if (!resultado.success) expect(resultado.error.issues).toMatchObject([{ path: ['EMAILS_PERMITIDOS'] }]);
+  });
+
+  it('produção com EMAILS_PERMITIDOS vazia faz a validação de ambiente falhar', () => {
+    const resultado = esquemaEnv.safeParse({
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgres://localhost/financas',
+      BETTER_AUTH_SECRET: 'x'.repeat(32),
+      EMAILS_PERMITIDOS: ' ,  , ',
+    });
+
+    expect(resultado.success).toBe(false);
+  });
+
+  it('seed é recusado em produção', () => {
+    expect(() => garantirSeedPermitido('production')).toThrow(/credenciais de exemplo.*produção/);
   });
 });

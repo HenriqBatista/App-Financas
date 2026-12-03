@@ -13,14 +13,18 @@ Os limites dos planos mudam; confira nos sites.
 
 ## Antes de tudo: cuidado com cadastros e dados reais
 
-Todo usuário novo pode criar uma autenticação, mas **não entra automaticamente na casa existente**
-(ver [ADR 0021](adr/0021-cadastro-restrito-e-entrada-por-convite.md)). Enquanto não possuir uma
-linha em `usuarios`, recebe `403 SEM_CASA` e não acessa os dados. A entrada em uma casa existente
-passa a depender de convite. O cadastro por senha ainda não verifica e-mail; portanto, quem souber o
-e-mail convidado pode cadastrar-se primeiro com ele (risco aceito no ADR 0021).
+Em produção, um e-mail só cria uma autenticação se estiver em `EMAILS_PERMITIDOS` ou tiver um
+convite pendente (`aceito_em` nulo). A lista aceita e-mails separados por vírgula e é obrigatória na
+produção. Em desenvolvimento, uma lista vazia mantém o cadastro aberto. Depois de autorizado, o
+usuário novo continua sem linha em `usuarios` e recebe `403 SEM_CASA` até o fluxo da #100 vincular
+ou admitir essa pessoa em uma casa.
 
-O `pnpm db:seed` cria logins com a senha de exemplo presente no repositório. Por isso, substitua os
-dados e credenciais do seed antes de expor um ambiente com dados reais.
+Consulte também o [ADR 0021](adr/0021-cadastro-restrito-e-entrada-por-convite.md). O cadastro por
+senha ainda não verifica e-mail; portanto, quem souber o e-mail convidado pode cadastrar-se primeiro
+com ele (risco aceito no ADR 0021).
+
+O `pnpm db:seed` cria logins com a senha de exemplo presente no repositório e está bloqueado em
+`NODE_ENV=production`. Não tente executar o seed no ambiente publicado.
 
 ## Como as peças conversam
 
@@ -80,6 +84,7 @@ Variáveis de ambiente:
 | `BETTER_AUTH_SECRET` | um segredo **novo** (não reutilize o local) |
 | `BETTER_AUTH_URL` | `https://<front>.vercel.app/api/auth` |
 | `WEB_URL` | `https://<front>.vercel.app` |
+| `EMAILS_PERMITIDOS` | obrigatório; e-mails autorizados separados por vírgula |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | opcionais |
 
 Como o endereço do front só sai no passo 3, preencha essas duas depois e faça um novo deploy.
