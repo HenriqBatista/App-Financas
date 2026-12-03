@@ -9,17 +9,21 @@ As regras gerais (dinheiro, datas, nomes) estão no `AGENTS.md` da raiz e valem 
 src/
   index.ts            sobe o servidor
   app.ts              monta middlewares e registra as rotas de cada módulo
+  email.ts            enviarEmail (API HTTP da Brevo; sem configuração, vai para o console)
   env.ts              variáveis de ambiente validadas com Zod (nunca use process.env direto)
   auth.ts             configuração do Better Auth
   db/schema/          uma tabela por arquivo + enums.ts + index.ts
   db/migracoes/       geradas pelo drizzle-kit
-  middlewares/        autenticacao.ts, erros.ts
+  middlewares/        autenticacao.ts, sessao.ts, erros.ts, validacao.ts
   modulos/<assunto>/  <assunto>.rotas.ts, <assunto>.servico.ts, <assunto>.repositorio.ts
   jobs/               tarefas agendadas (ex.: gerar-recorrencias.ts)
 ```
 
 Módulos disponíveis: `usuarios` (`GET /eu`, `GET /usuarios` com as pessoas da casa), `casa` (`GET/PATCH /casa`,
-a casa da sessão; por enquanto o `PATCH` só altera a taxa do CDI), `contas` (`GET/POST /contas`, `GET/PATCH/DELETE /contas/:id`),
+a casa da sessão; por enquanto o `PATCH` só altera a taxa do CDI; e `POST /casas`, que cria a casa de quem
+está sem casa, com as categorias padrão de `categorias-padrao.ts`, e responde 409 `JA_TEM_CASA` se já tiver),
+`convites` (`GET /convites/pendentes` e `POST /convites/:id/aceitar`, para quem está sem casa; o convite é
+buscado pelo e-mail da sessão e o de outro e-mail dá 404), `contas` (`GET/POST /contas`, `GET/PATCH/DELETE /contas/:id`),
 `categorias` (`GET/POST /categorias`, `GET/PATCH/DELETE /categorias/:id`), `saldos` (`GET /saldos`, realizado
 e previsto até o fim do mês por conta, mais o consolidado), `lancamentos` (`GET /lancamentos` com filtros
 de mês, conta e categoria, agrupado por data e com o saldo corrente de cada dia quando há conta;
@@ -85,7 +89,17 @@ parcelas de uma compra, confirmar uma simulação) rodam **dentro de `db.transac
   Essa é a única exceção aceita aos nomes em português. A tabela `usuarios` guarda o perfil e o
   `casa_id`, e usa o **mesmo id** do `user` do Better Auth.
 - O middleware `autenticacao.ts` valida a sessão e coloca `usuarioId` e `casaId` no contexto do
-  Hono. Toda rota fora de `/auth/*` (e `/api/auth/*`, usado em produção) e `/saude` passa por ele.
+  Hono. Toda rota fora de `/auth/*` (e `/api/auth/*`, usado em produção), `/saude` e das rotas
+  para quem está sem casa passa por ele.
+- As rotas para quem está logado mas sem casa (`POST /casas`, `/convites/...`) usam o
+  `sessao.ts` (`sessaoObrigatoria`), que só exige a sessão e coloca `loginId`, `email` (minúsculas)
+  e `nome` no contexto. No `app.ts`, elas são montadas **antes** das rotas protegidas.
+  Ele também coloca `emailVerificado`: o aceite do convite responde 403 `EMAIL_NAO_VERIFICADO`
+  sem ele (ADR 0022).
+- O link de verificação é enviado no cadastro por `src/email.ts` (`enviarEmail`, API HTTP da
+  Brevo). Sem `BREVO_API_KEY`/`EMAIL_REMETENTE` (dev e teste), a mensagem vai para o console.
+  Nos testes, `criarLoginSemCasa` já marca o e-mail como verificado; use `emailVerificado: false`
+  para testar o contrário.
 
 ## Drizzle
 
@@ -101,4 +115,5 @@ parcelas de uma compra, confirmar uma simulação) rodam **dentro de `db.transac
   teste separado (`DATABASE_URL_TESTE`) e limpam os dados entre os testes.
 - O banco local de teste é `financas_teste`: crie-o com `docker compose exec postgres psql -U financas -c "create database financas_teste"`.
 - Em `test/`, use `limparBanco()` antes de cada teste; `criarCasa()` cria a casa e `criarUsuarioLogado(app, { casaId })` retorna `usuarioId` e `cookie` reais.
+  `criarLoginSemCasa(app, { email? })` cria só o login (sem casa) e retorna `loginId` e `cookie`.
 - `requisicao(app, cookie)` fornece `get`, `post`, `patch` e `delete` para chamar rotas autenticadas.

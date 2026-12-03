@@ -4,6 +4,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 
 import { db } from './db';
 import { account, convites, session, user, verification } from './db/schema';
+import { enviarEmail } from './email';
 import { env } from './env';
 
 interface ConfiguracaoCadastro {
@@ -48,6 +49,26 @@ export const auth = betterAuth({
     schema: { user, session, account, verification },
   }),
   emailAndPassword: { enabled: true },
+  // O login por senha continua liberado; o e-mail verificado só é exigido para aceitar convite (ADR 0022).
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user: usuario, url }) => {
+      // Sem await: o cadastro não espera o SMTP, e uma falha no envio não derruba o cadastro.
+      void enviarEmail({
+        para: usuario.email,
+        assunto: 'Confirme seu e-mail no Finanças do Casal',
+        texto: [
+          `Olá, ${usuario.name}!`,
+          '',
+          'Para confirmar seu e-mail e poder entrar na casa para a qual você foi convidado(a), abra o link:',
+          url,
+          '',
+          'Se não foi você que se cadastrou, ignore esta mensagem.',
+        ].join('\n'),
+      }).catch((erro: unknown) => console.error('Falha ao enviar o e-mail de verificação.', erro));
+    },
+  },
   databaseHooks: {
     user: {
       create: {

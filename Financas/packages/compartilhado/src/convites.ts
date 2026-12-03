@@ -9,6 +9,8 @@ export const criarConviteSchema = z.object({
 
 export type EntradaCriarConvite = z.input<typeof criarConviteSchema>;
 
+export const conviteIdParamsSchema = z.object({ id: idSchema });
+
 /** Item listado nas Configurações. Momentos vêm como texto ISO. */
 export const conviteDaCasaSchema = z.object({
   id: idSchema,

@@ -6,8 +6,9 @@ import { randomUUID } from 'node:crypto';
 import { paraCentavos } from '@financas/previsao';
 import { hashPassword } from 'better-auth/crypto';
 import { env } from '../env';
+import { inserirCategoriasPadrao } from '../modulos/categorias/categorias-padrao';
 import { conexao, db } from './index';
-import { account, casas, categorias, contas, user, usuarios } from './schema';
+import { account, casas, contas, user, usuarios } from './schema';
 import { garantirSeedPermitido } from './seed-seguro';
 
 const SENHA_EXEMPLO = 'senha-de-exemplo';
@@ -91,23 +92,7 @@ async function semear() {
     },
   ]);
 
-  const principais: { nome: string; natureza: 'receita' | 'despesa'; subcategorias: string[] }[] = [
-    { nome: 'Salário', natureza: 'receita', subcategorias: [] },
-    { nome: 'Outras receitas', natureza: 'receita', subcategorias: [] },
-    { nome: 'Moradia', natureza: 'despesa', subcategorias: ['Aluguel', 'Condomínio', 'Luz', 'Internet'] },
-    { nome: 'Alimentação', natureza: 'despesa', subcategorias: ['Mercado', 'Restaurante', 'Delivery'] },
-    { nome: 'Transporte', natureza: 'despesa', subcategorias: ['Combustível', 'Aplicativo'] },
-    { nome: 'Saúde', natureza: 'despesa', subcategorias: ['Plano de saúde', 'Farmácia'] },
-    { nome: 'Lazer', natureza: 'despesa', subcategorias: ['Viagem', 'Assinaturas'] },
-  ];
-
-  for (const { nome, natureza, subcategorias } of principais) {
-    const [mae] = await db.insert(categorias).values({ casaId: casa.id, nome, natureza }).returning();
-    if (!mae || subcategorias.length === 0) continue;
-    await db
-      .insert(categorias)
-      .values(subcategorias.map((sub) => ({ casaId: casa.id, categoriaPaiId: mae.id, nome: sub, natureza })));
-  }
+  await inserirCategoriasPadrao(casa.id);
 
   console.log('Seed concluído. Logins: henriq@exemplo.com e larissa.botelho@proton.me, senha:', SENHA_EXEMPLO);
 }
