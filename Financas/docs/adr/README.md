@@ -39,3 +39,4 @@ Status possíveis: `proposta`, `aceita`, `substituída por NNNN`, `abandonada`.
 | [0019](0019-situacao-paga-sincronizada-com-os-pagamentos.md) | A situação `paga` é gravada e sincronizada com os pagamentos | aceita | 2026-11-10 |
 | [0020](0020-saldo-corrente-da-lista.md) | Saldo corrente da lista de lançamentos | aceita | 2026-11-11 |
 | [0021](0021-cadastro-restrito-e-entrada-por-convite.md) | Cadastro restrito e entrada na casa por convite | aceita | 2026-12-02 |
+| [0022](0022-verificacao-de-email-no-aceite-do-convite.md) | E-mail verificado para aceitar convite | aceita | 2026-12-03 |

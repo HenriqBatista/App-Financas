@@ -1,6 +1,6 @@
 # 0021. Cadastro restrito e entrada na casa por convite
 
-- **Status:** aceita
+- **Status:** aceita (o risco do cadastro por senha foi tratado em [0022](0022-verificacao-de-email-no-aceite-do-convite.md))
 - **Data:** 2026-12-02
 
 ## Contexto

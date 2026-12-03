@@ -22,6 +22,10 @@ export const esquemaEnv = z
     // Login com Google: opcional. Sem as duas, só o login com e-mail e senha fica ativo.
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+    // Envio de e-mail (verificação do cadastro) pela API da Brevo, com um remetente verificado lá.
+    // Opcionais em dev e teste (o link vai para o console); obrigatórias em produção.
+    BREVO_API_KEY: z.string().min(1).optional(),
+    EMAIL_REMETENTE: z.email().optional(),
     EMAILS_PERMITIDOS: z
       .string()
       .optional()
@@ -38,6 +42,13 @@ export const esquemaEnv = z
         code: 'custom',
         path: ['EMAILS_PERMITIDOS'],
         message: 'EMAILS_PERMITIDOS precisa ser preenchida em produção.',
+      });
+    }
+    if (valor.NODE_ENV === 'production' && (!valor.BREVO_API_KEY || !valor.EMAIL_REMETENTE)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['BREVO_API_KEY'],
+        message: 'BREVO_API_KEY e EMAIL_REMETENTE precisam ser preenchidas em produção.',
       });
     }
   });

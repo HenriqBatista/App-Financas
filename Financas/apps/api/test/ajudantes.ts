@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { max, sql } from 'drizzle-orm';
+import { eq, max, sql } from 'drizzle-orm';
 import type { app as aplicacao } from '../src/app';
 import { db } from '../src/db';
-import { casas, usuarios } from '../src/db/schema';
+import { casas, user, usuarios } from '../src/db/schema';
 
 type Aplicacao = typeof aplicacao;
 
@@ -43,10 +43,21 @@ function cookieDaResposta(resposta: Response): string {
     .join('; ');
 }
 
-export async function criarUsuarioLogado(
+interface OpcoesLogin {
+  nome?: string;
+  email?: string;
+  /** Marca o e-mail como verificado, como se o link já tivesse sido aberto. Padrão: `true`. */
+  emailVerificado?: boolean;
+}
+
+/**
+ * Cadastra um login de verdade (`/auth/sign-up/email`), sem linha em `usuarios`: fica sem casa.
+ * Por padrão o e-mail já sai verificado; use `emailVerificado: false` para testar o contrário.
+ */
+export async function criarLoginSemCasa(
   app: Aplicacao,
-  { casaId, nome = 'Usuário de teste', email = `teste-${randomUUID()}@exemplo.com` }: OpcoesUsuario,
-): Promise<{ usuarioId: string; cookie: string }> {
+  { nome = 'Usuário de teste', email = `teste-${randomUUID()}@exemplo.com`, emailVerificado = true }: OpcoesLogin = {},
+): Promise<{ loginId: string; cookie: string }> {
   const credenciais = { name: nome, email, password: senhaTeste };
   const cadastro = await app.request('/auth/sign-up/email', {
     method: 'POST',
@@ -69,7 +80,8 @@ export async function criarUsuarioLogado(
   ) {
     throw new Error('O sign-up de teste não retornou o id do usuário esperado pelo Better Auth.');
   }
-  const usuarioId = respostaCadastro.user.id;
+  const loginId = respostaCadastro.user.id;
+  if (emailVerificado) await db.update(user).set({ emailVerified: true }).where(eq(user.id, loginId));
 
   let cookie = cookieDaResposta(cadastro);
   if (!cookie) {
@@ -85,6 +97,14 @@ export async function criarUsuarioLogado(
   }
   if (!cookie) throw new Error('O Better Auth não devolveu cookie de sessão no sign-up nem no sign-in.');
 
+  return { loginId, cookie };
+}
+
+export async function criarUsuarioLogado(
+  app: Aplicacao,
+  { casaId, nome = 'Usuário de teste', email = `teste-${randomUUID()}@exemplo.com` }: OpcoesUsuario,
+): Promise<{ usuarioId: string; cookie: string }> {
+  const { loginId: usuarioId, cookie } = await criarLoginSemCasa(app, { nome, email });
   await db.insert(usuarios).values({ id: usuarioId, casaId, nome, email });
   return { usuarioId, cookie };
 }

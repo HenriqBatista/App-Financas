@@ -3,9 +3,10 @@ import { logger } from 'hono/logger';
 import { auth } from './auth';
 import { autenticacao } from './middlewares/autenticacao';
 import { rotaNaoEncontrada, tratarErro } from './middlewares/erros';
-import { rotasCasa } from './modulos/casa/casa.rotas';
+import { rotasCasa, rotasCriarCasa } from './modulos/casa/casa.rotas';
 import { rotasCategorias } from './modulos/categorias/categorias.rotas';
 import { rotasContas } from './modulos/contas/contas.rotas';
+import { rotasConvitesSemCasa } from './modulos/convites/convites.rotas';
 import { rotasFaturas } from './modulos/faturas/faturas.rotas';
 import { rotasFechamento } from './modulos/fechamento/fechamento.rotas';
 import { rotasLancamentos } from './modulos/lancamentos/lancamentos.rotas';
@@ -32,6 +33,10 @@ export const app = new Hono<AmbienteApp>()
   .get('/saude', (c) => c.json({ ok: true }))
   // `/api/auth/*`: em produção o front repassa o login sem tirar o prefixo. Ver docs/deploy.md.
   .on(['GET', 'POST'], ['/auth/*', '/api/auth/*'], (c) => auth.handler(c.req.raw))
+  // Só exigem sessão (quem ainda está sem casa). Precisam vir antes de `rotasProtegidas`, cujo
+  // `autenticacao` vale para qualquer caminho e responderia `SEM_CASA`.
+  .route('/casas', rotasCriarCasa)
+  .route('/convites', rotasConvitesSemCasa)
   .route('/', rotasProtegidas)
   .onError(tratarErro)
   .notFound(rotaNaoEncontrada);

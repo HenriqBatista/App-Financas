@@ -148,8 +148,10 @@ estão nas fases 2 a 4 e nos itens restantes da fase 1 (lixeira, deploy, importa
 - ⬜ **Várias casas por usuário.** Permitir escolher em qual casa entrar e trocar entre casas sem
   misturar os dados. Depende de mudar o vínculo atual de `usuarios.casa_id` para um modelo que
   permita múltiplas casas por pessoa.
-- ⬜ **Verificação de e-mail.** Confirmar a posse do endereço antes de concluir o cadastro ou de
-  aceitar um convite. Por enquanto, o cadastro por senha não verifica o e-mail.
+- 🟡 **Verificação de e-mail.** O aceite do convite já exige e-mail verificado, e o link é enviado
+  no cadastro pela Brevo (ADR 0022). Faltam: as telas (aviso "confirme seu e-mail" e botão de
+  reenviar) e o "esqueci minha senha", que pode usar o mesmo `enviarEmail`. O login por senha
+  continua sem exigir verificação.
 - ⬜ **Editar o nome da casa.** Incluir a alteração de `casas.nome` na edição de Configurações.
 - ⬜ **Reenviar convite.** Permitir emitir novamente um convite pendente, mantendo a unicidade por
   (`casa_id`, `email`).

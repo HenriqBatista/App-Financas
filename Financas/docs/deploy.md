@@ -86,6 +86,7 @@ Variáveis de ambiente:
 | `WEB_URL` | `https://<front>.vercel.app` |
 | `EMAILS_PERMITIDOS` | obrigatório; e-mails autorizados separados por vírgula |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | opcionais |
+| `BREVO_API_KEY` / `EMAIL_REMETENTE` | obrigatórios; chave da API da Brevo e remetente verificado nela, usados para enviar o link de verificação do cadastro (ADR 0022) |
 
 Como o endereço do front só sai no passo 3, preencha essas duas depois e faça um novo deploy.
 

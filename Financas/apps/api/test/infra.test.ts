@@ -155,6 +155,8 @@ describe('infraestrutura de testes da API', () => {
       NODE_ENV: 'production',
       DATABASE_URL: 'postgres://localhost/financas',
       BETTER_AUTH_SECRET: 'x'.repeat(32),
+      BREVO_API_KEY: 'chave-de-teste',
+      EMAIL_REMETENTE: 'remetente@exemplo.com',
     });
 
     expect(resultado.success).toBe(false);
@@ -170,6 +172,28 @@ describe('infraestrutura de testes da API', () => {
     });
 
     expect(resultado.success).toBe(false);
+  });
+
+  it('produção sem BREVO_API_KEY ou EMAIL_REMETENTE faz a validação de ambiente falhar', () => {
+    const base = {
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgres://localhost/financas',
+      BETTER_AUTH_SECRET: 'x'.repeat(32),
+      EMAILS_PERMITIDOS: 'pessoa@exemplo.com',
+    };
+
+    const semChave = esquemaEnv.safeParse({ ...base, EMAIL_REMETENTE: 'remetente@exemplo.com' });
+    const semRemetente = esquemaEnv.safeParse({ ...base, BREVO_API_KEY: 'chave-de-teste' });
+    const completo = esquemaEnv.safeParse({
+      ...base,
+      BREVO_API_KEY: 'chave-de-teste',
+      EMAIL_REMETENTE: 'remetente@exemplo.com',
+    });
+
+    expect(semChave.success).toBe(false);
+    if (!semChave.success) expect(semChave.error.issues).toMatchObject([{ path: ['BREVO_API_KEY'] }]);
+    expect(semRemetente.success).toBe(false);
+    expect(completo.success).toBe(true);
   });
 
   it('seed é recusado em produção', () => {
