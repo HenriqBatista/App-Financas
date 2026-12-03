@@ -114,6 +114,9 @@ expira.
 
 **Restrições:** único por (`casa_id`, `email`); o e-mail precisa ser igual a `lower(email)`.
 
+Não dá para convidar um e-mail que já está em alguma casa (em `usuarios`). Cancelar um convite **apaga a
+linha**, o que libera o mesmo e-mail para um convite novo; o convite já aceito não pode ser cancelado.
+
 ### `contas`: onde o dinheiro está
 
 Conta corrente, caixinha CDI, carteira, cartão de crédito...
