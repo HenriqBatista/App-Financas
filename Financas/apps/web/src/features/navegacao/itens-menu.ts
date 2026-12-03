@@ -61,7 +61,7 @@ export const gruposMenu: GrupoMenu[] = [
     itens: [
       { rotulo: 'Categorias', icone: TagsIcon, para: '/categorias' },
       { rotulo: 'Importar CSV', icone: FileUpIcon },
-      { rotulo: 'Configurações', icone: SettingsIcon },
+      { rotulo: 'Configurações', icone: SettingsIcon, para: '/configuracoes' },
     ],
   },
 ];

@@ -1,4 +1,12 @@
-import type { Casa, ConvitePendente, EditarCasa, EntradaCriarCasa, UsuarioDaCasa } from '@financas/compartilhado';
+import type {
+  Casa,
+  ConviteDaCasa,
+  ConvitePendente,
+  EditarCasa,
+  EntradaCriarCasa,
+  EntradaCriarConvite,
+  UsuarioDaCasa,
+} from '@financas/compartilhado';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { chavesAutenticacao } from '@/features/autenticacao/api';
 import { api, ErroApi } from '@/lib/api';
@@ -26,6 +34,7 @@ export function useCriarCasa() {
 export const chavesConvites = {
   todos: ['convites'] as const,
   pendentes: ['convites', 'pendentes'] as const,
+  daCasa: ['convites', 'daCasa'] as const,
 };
 
 /** Convites pendentes para o e-mail de quem está logado, ainda sem casa (`GET /convites/pendentes`). */
@@ -93,5 +102,40 @@ export function useUsuariosDaCasa() {
     queryKey: chavesCasa.usuarios,
     queryFn: () => api.get<UsuarioDaCasa[]>('/usuarios'),
     staleTime: 5 * 60_000,
+  });
+}
+
+/** Convites que a casa fez e ainda não foram aceitos (`GET /casa/convites`). */
+export function useConvitesDaCasa() {
+  return useQuery({
+    queryKey: chavesConvites.daCasa,
+    queryFn: () => api.get<ConviteDaCasa[]>('/casa/convites'),
+  });
+}
+
+/** Convida um e-mail para a casa (`POST /casa/convites`). */
+export function useConvidar() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (entrada: EntradaCriarConvite) => api.post<ConviteDaCasa>('/casa/convites', entrada),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: chavesConvites.daCasa }),
+  });
+}
+
+/** Cancela um convite pendente da casa (`DELETE /casa/convites/:id`). */
+export function useCancelarConvite() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (conviteId: string) => api.delete(`/casa/convites/${conviteId}`),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: chavesConvites.daCasa }),
+    onError: async (erro) => {
+      // Convite já aceito ou já cancelado: a lista estava velha, e quem aceitou já é da casa.
+      if (erro instanceof ErroApi && (erro.codigo === 'CONVITE_JA_ACEITO' || erro.status === 404)) {
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: chavesConvites.daCasa }),
+          queryClient.invalidateQueries({ queryKey: chavesCasa.usuarios }),
+        ]);
+      }
+    },
   });
 }
