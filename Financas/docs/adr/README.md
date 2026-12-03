@@ -27,7 +27,7 @@ Status possíveis: `proposta`, `aceita`, `substituída por NNNN`, `abandonada`.
 | [0007](0007-formularios-com-field-do-shadcn.md) | Formulários usam `Field` do shadcn, não `Form` | aceita | 2026-09-30 |
 | [0008](0008-versoes-de-ferramentas.md) | Versões de ferramentas (Node 20, TS 5.9, vitest 4, pnpm 12) | aceita | 2026-09-30 |
 | [0009](0009-modelo-de-dados-em-markdown.md) | `docs/esquema.sql` virou `docs/modelo-de-dados.md` | aceita | 2026-10-01 |
-| [0010](0010-todo-login-entra-na-casa-existente.md) | Todo login novo entra na casa existente | aceita | 2026-10-01 |
+| [0010](0010-todo-login-entra-na-casa-existente.md) | Todo login novo entra na casa existente | substituída por 0021 | 2026-10-01 |
 | [0011](0011-login-com-google-opcional.md) | Login com Google é opcional | aceita | 2026-10-01 |
 | [0012](0012-deploy-neon-render-vercel.md) | Deploy gratuito: Neon + Render + Vercel | aceita | 2026-10-06 |
 | [0013](0013-auth-tambem-em-api-auth.md) | Login responde também em `/api/auth/*` | aceita | 2026-10-06 |
@@ -38,3 +38,4 @@ Status possíveis: `proposta`, `aceita`, `substituída por NNNN`, `abandonada`.
 | [0018](0018-situacao-da-fatura-derivada-da-data.md) | Situação aberta/fechada da fatura sai da data | aceita | 2026-11-10 |
 | [0019](0019-situacao-paga-sincronizada-com-os-pagamentos.md) | A situação `paga` é gravada e sincronizada com os pagamentos | aceita | 2026-11-10 |
 | [0020](0020-saldo-corrente-da-lista.md) | Saldo corrente da lista de lançamentos | aceita | 2026-11-11 |
+| [0021](0021-cadastro-restrito-e-entrada-por-convite.md) | Cadastro restrito e entrada na casa por convite | aceita | 2026-12-02 |

@@ -5,13 +5,14 @@
 import { paraCentavos } from '@financas/previsao';
 import { auth } from '../auth';
 import { conexao, db } from './index';
-import { casas, categorias, contas } from './schema';
+import { casas, categorias, contas, usuarios } from './schema';
 
 const SENHA_EXEMPLO = 'senha-de-exemplo';
 
-/** O hook do Better Auth (auth.ts) já liga o login à casa: por isso a casa é criada antes. */
-async function criarLogin(nome: string, email: string) {
+/** Cria o login de autenticação e seu perfil na casa do seed. */
+async function criarLogin(nome: string, email: string, casaId: string) {
   const { user } = await auth.api.signUpEmail({ body: { name: nome, email, password: SENHA_EXEMPLO } });
+  await db.insert(usuarios).values({ id: user.id, casaId, nome, email });
   return user.id;
 }
 
@@ -33,8 +34,8 @@ async function semear() {
     .returning();
   if (!casa) throw new Error('Falha ao criar a casa.');
 
-  await criarLogin('Henrique', 'henriq@exemplo.com');
-  await criarLogin('Larissa', 'larissa.botelho@proton.me');
+  await criarLogin('Henrique', 'henriq@exemplo.com', casa.id);
+  await criarLogin('Larissa', 'larissa.botelho@proton.me', casa.id);
 
   const [corrente] = await db
     .insert(contas)

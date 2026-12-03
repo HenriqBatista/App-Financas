@@ -88,17 +88,31 @@ pertença a um grupo e, se um dia outro casal usar o sistema, os dados não se m
 ### `usuarios`: quem usa o sistema
 
 Perfil da pessoa e o vínculo com a casa. O `id` é o **mesmo** do `user` do Better Auth
-(`usuarios.id → user.id`, apagar o `user` apaga o perfil).
-Criado automaticamente na casa mais antiga quando um `user` novo é criado (hook em
-`apps/api/src/auth.ts`, ver [ADR 0010](adr/0010-todo-login-entra-na-casa-existente.md)).
+(`usuarios.id → user.id`, apagar o `user` apaga o perfil). Um cadastro autenticado pode existir sem
+linha em `usuarios`; a API responde `403 SEM_CASA` até a entrada por convite criar o perfil.
 
 | Coluna | Significado |
 |---|---|
-| `casa_id` | A casa a que a pessoa pertence. |
+| `casa_id` | Obrigatória. A casa a que a pessoa pertence. |
 | `nome` | Nome exibido (ex.: "Henrique"). |
 | `email` | E-mail de login. |
 
 **Restrições:** `email` único.
+
+### `convites`: entrada em uma casa por convite
+
+Convite enviado a um e-mail para entrar em uma casa. Um convite pendente tem `aceito_em` nulo e não
+expira.
+
+| Coluna | Significado |
+|---|---|
+| `casa_id` | Casa que o convite permite entrar. |
+| `email` | E-mail convidado, sempre em minúsculas. |
+| `convidado_por` | Usuário da casa que criou o convite. |
+| `criado_em` | Momento em que o convite foi criado. |
+| `aceito_em` | Momento da aceitação. Vazio significa pendente. |
+
+**Restrições:** único por (`casa_id`, `email`); o e-mail precisa ser igual a `lower(email)`.
 
 ### `contas`: onde o dinheiro está
 

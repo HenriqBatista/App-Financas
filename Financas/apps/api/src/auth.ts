@@ -3,7 +3,6 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { db } from './db';
 import { account, session, user, verification } from './db/schema';
 import { env } from './env';
-import { vincularNaCasaExistente } from './modulos/usuarios/usuarios.repositorio';
 
 export const auth = betterAuth({
   basePath: '/auth',
@@ -26,14 +25,6 @@ export const auth = betterAuth({
           },
         }
       : {},
-  databaseHooks: {
-    // Todo login novo (e-mail ou Google) já entra na casa existente. Ver docs/decisoes.md.
-    user: {
-      create: {
-        after: (novo) => vincularNaCasaExistente({ id: novo.id, nome: novo.name, email: novo.email }),
-      },
-    },
-  },
   advanced: {
     // UUID gerado pelo Postgres: `usuarios.id` usa o mesmo id do `user`.
     database: { generateId: 'uuid' },

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { eq, max, sql } from 'drizzle-orm';
+import { max, sql } from 'drizzle-orm';
 import type { app as aplicacao } from '../src/app';
 import { db } from '../src/db';
 import { casas, usuarios } from '../src/db/schema';
@@ -85,7 +85,7 @@ export async function criarUsuarioLogado(
   }
   if (!cookie) throw new Error('O Better Auth não devolveu cookie de sessão no sign-up nem no sign-in.');
 
-  await db.update(usuarios).set({ casaId }).where(eq(usuarios.id, usuarioId));
+  await db.insert(usuarios).values({ id: usuarioId, casaId, nome, email });
   return { usuarioId, cookie };
 }
 

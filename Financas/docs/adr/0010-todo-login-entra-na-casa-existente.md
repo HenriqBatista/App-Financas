@@ -1,6 +1,6 @@
 # 0010. Todo login novo entra na casa existente
 
-- **Status:** aceita
+- **Status:** substituída por [0021](0021-cadastro-restrito-e-entrada-por-convite.md)
 - **Data:** 2026-10-01
 - **Substitui:** [0003](0003-casa-criada-pelo-seed.md)
 

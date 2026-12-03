@@ -11,15 +11,16 @@ gratuito:
 
 Os limites dos planos mudam; confira nos sites.
 
-## Antes de tudo: não coloque dados reais ainda
+## Antes de tudo: cuidado com cadastros e dados reais
 
-Hoje **todo usuário novo entra na casa existente** (ver [ADR 0010](adr/0010-todo-login-entra-na-casa-existente.md)) e o
-`/auth/sign-up/email` está aberto. Com a API pública, qualquer pessoa que chame esse endpoint
-passa a ver os dados da casa. E o `pnpm db:seed` cria logins com a senha de exemplo, que está no
-repositório.
+Todo usuário novo pode criar uma autenticação, mas **não entra automaticamente na casa existente**
+(ver [ADR 0021](adr/0021-cadastro-restrito-e-entrada-por-convite.md)). Enquanto não possuir uma
+linha em `usuarios`, recebe `403 SEM_CASA` e não acessa os dados. A entrada em uma casa existente
+passa a depender de convite. O cadastro por senha ainda não verifica e-mail; portanto, quem souber o
+e-mail convidado pode cadastrar-se primeiro com ele (risco aceito no ADR 0021).
 
-Enquanto não existir convite ou lista de e-mails permitidos, use o ambiente publicado **só com
-dados de teste**.
+O `pnpm db:seed` cria logins com a senha de exemplo presente no repositório. Por isso, substitua os
+dados e credenciais do seed antes de expor um ambiente com dados reais.
 
 ## Como as peças conversam
 
