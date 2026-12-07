@@ -175,16 +175,19 @@ export async function listar(casaId: string, filtros: FiltrosLancamentos): Promi
     categoriaIds = [filtros.categoriaId, ...subcategorias.map((subcategoria) => subcategoria.id)];
   }
 
+  const excluidos = filtros.excluidos === true;
   const somasVazias: Awaited<ReturnType<typeof repositorio.somarPorDia>> = [];
   const [linhas, abertura, somasPorDia] = await Promise.all([
-    repositorio.listar(casaId, { mes, fimMes, contaId: filtros.contaId, categoriaIds }),
-    conta ? repositorio.saldoAbertura(casaId, conta.id, mes) : Promise.resolve(0),
-    conta ? repositorio.somarPorDia(casaId, conta.id, mes, fimMes) : Promise.resolve(somasVazias),
+    repositorio.listar(casaId, { mes, fimMes, contaId: filtros.contaId, categoriaIds, excluidos }),
+    !excluidos && conta ? repositorio.saldoAbertura(casaId, conta.id, mes) : Promise.resolve(0),
+    !excluidos && conta
+      ? repositorio.somarPorDia(casaId, conta.id, mes, fimMes)
+      : Promise.resolve(somasVazias),
   ]);
 
-  const saldoAberturaCentavos = conta ? conta.saldoInicialCentavos + abertura : null;
+  const saldoAberturaCentavos = excluidos ? null : conta ? conta.saldoInicialCentavos + abertura : null;
   const saldoPorDia = new Map<string, number>();
-  if (saldoAberturaCentavos !== null) {
+  if (!excluidos && saldoAberturaCentavos !== null) {
     let saldo = saldoAberturaCentavos;
     for (const soma of [...somasPorDia].sort((a, b) => a.data.localeCompare(b.data))) {
       saldo += soma.totalCentavos;
@@ -203,7 +206,10 @@ export async function listar(casaId: string, filtros: FiltrosLancamentos): Promi
       };
       dias.push(dia);
     }
-    dia.lancamentos.push(linha);
+    dia.lancamentos.push({
+      ...linha,
+      excluidoEm: linha.excluidoEm?.toISOString() ?? null,
+    });
   }
 
   return { mes, saldoAberturaCentavos, dias };

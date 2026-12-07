@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { centavosPositivoSchema, centavosSchema, dataISOSchema, idSchema, mesReferenciaSchema } from './comuns';
+import { centavosPositivoSchema, centavosSchema, dataISOSchema, idSchema, mesReferenciaSchema, momentoISOSchema } from './comuns';
 import { SITUACOES_LANCAMENTO, situacaoLancamentoSchema, TIPOS_LANCAMENTO, tipoLancamentoSchema } from './enums';
 
 const tipoLancamentoReceitaDespesaSchema = z.enum(TIPOS_LANCAMENTO).extract(['receita', 'despesa']);
@@ -21,14 +21,19 @@ export const criarLancamentoSchema = camposLancamentoSchema;
 export const editarLancamentoSchema = camposLancamentoSchema.partial();
 export const lancamentoIdParamsSchema = z.object({ id: idSchema });
 
-/** `GET /lancamentos?mes=AAAA-MM-01&contaId=&categoriaId=` */
+/** `GET /lancamentos?mes=AAAA-MM-01&contaId=&categoriaId=&excluidos=true` */
 export const listarLancamentosQuerySchema = z.object({
   mes: mesReferenciaSchema.optional(),
   contaId: idSchema.optional(),
   categoriaId: idSchema.optional(),
+  excluidos: z
+    .enum(['true', 'false'], { error: 'Use true ou false para listar lançamentos excluídos.' })
+    .optional()
+    .transform((valor) => valor === 'true')
+    .optional(),
 });
 
-/** Um lançamento da lista do mês, sem campos internos (`casaId`, `excluidoEm`, `simulacaoId`). */
+/** Um lançamento da lista do mês, sem campos internos (`casaId`, `simulacaoId`). */
 export const lancamentoListadoSchema = z.object({
   id: idSchema,
   data: dataISOSchema,
@@ -49,6 +54,7 @@ export const lancamentoListadoSchema = z.object({
   numeroParcela: z.int().nullable(),
   criadoPor: idSchema.nullable(),
   criadoPorNome: z.string().nullable(),
+  excluidoEm: momentoISOSchema.nullable(),
 });
 
 /** Lançamentos de um dia, com o saldo da conta ao fim dele (só quando há `contaId`). */
