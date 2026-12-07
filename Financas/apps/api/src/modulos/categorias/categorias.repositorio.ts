@@ -68,3 +68,12 @@ export async function arquivar(casaId: string, id: string) {
     .returning({ id: categorias.id });
   return categoria;
 }
+
+export async function desarquivar(casaId: string, id: string) {
+  const [categoria] = await db
+    .update(categorias)
+    .set({ arquivadoEm: null })
+    .where(and(eq(categorias.casaId, casaId), eq(categorias.id, id)))
+    .returning();
+  return categoria;
+}

@@ -78,3 +78,10 @@ export async function arquivar(casaId: string, id: string) {
   const conta = await repositorio.arquivar(casaId, id);
   if (!conta) throw new NaoEncontradoError('Conta não encontrada.');
 }
+
+export async function desarquivar(casaId: string, id: string) {
+  await obter(casaId, id);
+  const conta = await repositorio.desarquivar(casaId, id);
+  if (!conta) throw new NaoEncontradoError('Conta não encontrada.');
+  return conta;
+}
