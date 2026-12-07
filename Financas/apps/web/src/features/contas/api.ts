@@ -63,3 +63,11 @@ export function useArquivarConta(id: string) {
     onSuccess: invalidar,
   });
 }
+
+export function useDesarquivarConta(id: string) {
+  const invalidar = useInvalidarContas();
+  return useMutation({
+    mutationFn: () => api.post<Conta>(`/contas/${id}/desarquivar`),
+    onSuccess: invalidar,
+  });
+}
