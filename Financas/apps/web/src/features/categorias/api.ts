@@ -57,3 +57,11 @@ export function useArquivarCategoria() {
     onSuccess: invalidar,
   });
 }
+
+export function useDesarquivarCategoria() {
+  const invalidar = useInvalidarCategorias();
+  return useMutation({
+    mutationFn: (id: string) => api.post<Categoria>(`/categorias/${id}/desarquivar`),
+    onSuccess: invalidar,
+  });
+}

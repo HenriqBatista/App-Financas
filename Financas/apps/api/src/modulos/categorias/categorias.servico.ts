@@ -137,3 +137,23 @@ export async function arquivar(casaId: string, id: string) {
   if (!categoria) throw new NaoEncontradoError('Categoria não encontrada.');
   await repositorio.arquivar(casaId, id);
 }
+
+export async function desarquivar(casaId: string, id: string) {
+  const categoria = await repositorio.buscarPorId(casaId, id);
+  if (!categoria) throw new NaoEncontradoError('Categoria não encontrada.');
+
+  if (categoria.categoriaPaiId) {
+    const mae = await repositorio.buscarPorId(casaId, categoria.categoriaPaiId);
+    if (mae?.arquivadoEm !== null && mae?.arquivadoEm !== undefined) {
+      throw new ErroNegocio(
+        'CATEGORIA_MAE_ARQUIVADA',
+        'Não é possível desarquivar esta subcategoria porque a categoria mãe está arquivada.',
+        409,
+      );
+    }
+  }
+
+  const desarquivada = await repositorio.desarquivar(casaId, id);
+  if (!desarquivada) throw new NaoEncontradoError('Categoria não encontrada.');
+  return desarquivada;
+}

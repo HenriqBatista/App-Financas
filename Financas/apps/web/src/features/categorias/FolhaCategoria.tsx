@@ -1,5 +1,5 @@
 import type { Categoria, NaturezaCategoria } from '@financas/compartilhado';
-import { ArchiveIcon } from 'lucide-react';
+import { ArchiveIcon, ArchiveRestoreIcon, Loader2Icon } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -15,7 +15,13 @@ import {
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { useArquivarCategoria, useCategorias, useCriarCategoria, useEditarCategoria } from './api';
+import {
+  useArquivarCategoria,
+  useCategorias,
+  useCriarCategoria,
+  useDesarquivarCategoria,
+  useEditarCategoria,
+} from './api';
 import { FormCategoria } from './FormCategoria';
 
 export type EdicaoCategoria =
@@ -55,7 +61,7 @@ function ConteudoFolha({ edicao, aoFechar }: { edicao: EdicaoCategoria; aoFechar
   const criar = useCriarCategoria();
   const editar = useEditarCategoria();
   // As mães oferecidas são sempre as ativas, mesmo com "Mostrar arquivadas" ligado.
-  const { data: ativas = [] } = useCategorias();
+  const { data: ativas = [], isPending: carregandoAtivas } = useCategorias();
 
   const natureza = edicao.modo === 'criar' ? edicao.natureza : edicao.categoria.natureza;
   const idAtual = edicao.modo === 'editar' ? edicao.categoria.id : undefined;
@@ -110,13 +116,26 @@ function ConteudoFolha({ edicao, aoFechar }: { edicao: EdicaoCategoria; aoFechar
                 aoFechar();
               }}
             />
-            {edicao.categoria.arquivadoEm === null && (
+            {edicao.categoria.arquivadoEm === null ? (
               <>
                 <Separator />
                 <ArquivarCategoria
                   categoria={edicao.categoria}
                   subcategoriasAtivas={edicao.subcategorias.filter((sub) => sub.arquivadoEm === null).length}
                   aoArquivar={aoFechar}
+                />
+              </>
+            ) : (
+              <>
+                <Separator />
+                <DesarquivarCategoria
+                  categoria={edicao.categoria}
+                  maeArquivada={
+                    edicao.categoria.categoriaPaiId !== null &&
+                    ativas.every((mae) => mae.id !== edicao.categoria.categoriaPaiId)
+                  }
+                  carregandoMae={carregandoAtivas}
+                  aoDesarquivar={aoFechar}
                 />
               </>
             )}
@@ -170,7 +189,7 @@ function ArquivarCategoria({ categoria, subcategoriasAtivas, aoArquivar }: Props
             <AlertDialogTitle>Arquivar "{categoria.nome}"?</AlertDialogTitle>
             <AlertDialogDescription>
               Ela deixa de aparecer nas listas e na escolha de categoria dos lançamentos. Os lançamentos já feitos
-              continuam no histórico. Por enquanto, não dá para desarquivar pelo app.
+              continuam no histórico. Você poderá desarquivá-la depois pela gaveta da categoria.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -178,6 +197,69 @@ function ArquivarCategoria({ categoria, subcategoriasAtivas, aoArquivar }: Props
             <AlertDialogAction variant="destructive" onClick={confirmar}>
               Arquivar
             </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </section>
+  );
+}
+
+interface PropsDesarquivarCategoria {
+  categoria: Categoria;
+  maeArquivada: boolean;
+  carregandoMae: boolean;
+  aoDesarquivar: () => void;
+}
+
+function DesarquivarCategoria({ categoria, maeArquivada, carregandoMae, aoDesarquivar }: PropsDesarquivarCategoria) {
+  const desarquivar = useDesarquivarCategoria();
+
+  function confirmar() {
+    desarquivar.mutate(categoria.id, {
+      onSuccess: () => {
+        toast.success(`Categoria "${categoria.nome}" desarquivada.`);
+        aoDesarquivar();
+      },
+      onError: (erro) => toast.error(erro.message),
+    });
+  }
+
+  return (
+    <section aria-labelledby="titulo-desarquivar" className="flex flex-col gap-2">
+      <h3 id="titulo-desarquivar" className="text-sm font-medium">
+        Desarquivar categoria
+      </h3>
+      <p className="text-sm text-muted-foreground">
+        {maeArquivada
+          ? 'A categoria mãe está arquivada. Desarquive a categoria mãe antes desta subcategoria.'
+          : 'Ela volta a aparecer nas listas e pode ser usada em lançamentos novos. Os lançamentos já feitos continuam no histórico.'}
+      </p>
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+          <Button
+            variant="outline"
+            disabled={carregandoMae || maeArquivada || desarquivar.isPending}
+            className="self-start"
+          >
+            {desarquivar.isPending ? (
+              <Loader2Icon className="animate-spin" aria-hidden="true" />
+            ) : (
+              <ArchiveRestoreIcon />
+            )}
+            {desarquivar.isPending ? 'Desarquivando...' : 'Desarquivar categoria'}
+          </Button>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Desarquivar "{categoria.nome}"?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Ela volta a aparecer nas listas e na escolha de categoria dos lançamentos. Os lançamentos já feitos
+              continuam no histórico.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmar}>Desarquivar</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

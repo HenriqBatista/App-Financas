@@ -30,4 +30,8 @@ export const rotasContas = new Hono<AmbienteApp>()
   .delete('/:id', validar('param', contaIdParamsSchema), async (c) => {
     await servico.arquivar(c.get('casaId'), c.req.valid('param').id);
     return c.body(null, 204);
+  })
+  .post('/:id/desarquivar', validar('param', contaIdParamsSchema), async (c) => {
+    const conta = await servico.desarquivar(c.get('casaId'), c.req.valid('param').id);
+    return c.json(conta);
   });

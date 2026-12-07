@@ -45,6 +45,15 @@ export async function arquivar(casaId: string, id: string) {
   return conta;
 }
 
+export async function desarquivar(casaId: string, id: string) {
+  const [conta] = await db
+    .update(contas)
+    .set({ arquivadoEm: null })
+    .where(and(eq(contas.casaId, casaId), eq(contas.id, id)))
+    .returning();
+  return conta;
+}
+
 export async function usuarioPertenceCasa(casaId: string, usuarioId: string) {
   const [usuario] = await db
     .select({ id: usuarios.id })

@@ -129,4 +129,39 @@ describe('rotas de contas', () => {
     const resposta = await app.request('/contas');
     expect(resposta.status).toBe(401);
   });
+
+  it('desarquiva uma conta e volta a incluí-la na listagem padrão', async () => {
+    const criacao = await app.request('/contas', {
+      method: 'POST',
+      headers: { cookie, 'content-type': 'application/json' },
+      body: JSON.stringify({ nome: 'Conta restaurável', tipo: 'corrente' }),
+    });
+    const criada = z.object({ id: z.uuid() }).parse(await criacao.json());
+
+    expect((await app.request(`/contas/${criada.id}`, { method: 'DELETE', headers: { cookie } })).status).toBe(204);
+    const desarquivamento = await app.request(`/contas/${criada.id}/desarquivar`, {
+      method: 'POST',
+      headers: { cookie },
+    });
+    expect(desarquivamento.status).toBe(200);
+
+    const listaAtiva = await app.request('/contas', { headers: { cookie } });
+    expect(listaContasSchema.parse(await listaAtiva.json()).some((conta) => conta.id === criada.id)).toBe(true);
+  });
+
+  it('desarquivar conta inexistente retorna 404', async () => {
+    const resposta = await app.request(`/contas/${randomUUID()}/desarquivar`, {
+      method: 'POST',
+      headers: { cookie },
+    });
+    expect(resposta.status).toBe(404);
+  });
+
+  it('desarquivar conta de outra casa retorna 404', async () => {
+    const resposta = await app.request(`/contas/${contaDeOutraCasaId}/desarquivar`, {
+      method: 'POST',
+      headers: { cookie },
+    });
+    expect(resposta.status).toBe(404);
+  });
 });

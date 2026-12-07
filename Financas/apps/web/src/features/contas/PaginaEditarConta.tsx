@@ -1,6 +1,6 @@
 import type { Conta } from '@financas/compartilhado';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { ArchiveIcon } from 'lucide-react';
+import { ArchiveIcon, ArchiveRestoreIcon, Loader2Icon } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -16,7 +16,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ErroApi } from '@/lib/api';
-import { useArquivarConta, useConta, useEditarConta } from './api';
+import { useArquivarConta, useConta, useDesarquivarConta, useEditarConta } from './api';
 import { CabecalhoConta } from './CabecalhoConta';
 import { FormConta } from './FormConta';
 
@@ -88,7 +88,7 @@ function EditarConta({ conta }: { conta: Conta }) {
           />
         </CardContent>
       </Card>
-      {!arquivada && <ArquivarConta conta={conta} />}
+      {arquivada ? <DesarquivarConta conta={conta} /> : <ArquivarConta conta={conta} />}
     </div>
   );
 }
@@ -119,8 +119,17 @@ function ArquivarConta({ conta }: { conta: Conta }) {
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="destructive" disabled={arquivarConta.isPending}>
-              <ArchiveIcon />
-              {arquivarConta.isPending ? 'Arquivando...' : 'Arquivar conta'}
+              {arquivarConta.isPending ? (
+                <>
+                  <Loader2Icon className="animate-spin" />
+                  Arquivando...
+                </>
+              ) : (
+                <>
+                  <ArchiveIcon />
+                  Arquivar conta
+                </>
+              )}
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
@@ -128,7 +137,7 @@ function ArquivarConta({ conta }: { conta: Conta }) {
               <AlertDialogTitle>Arquivar "{conta.nome}"?</AlertDialogTitle>
               <AlertDialogDescription>
                 Ela deixa de aparecer nas listas, no saldo e na previsão. Os lançamentos já feitos continuam no
-                histórico. Por enquanto, não dá para desarquivar pelo app.
+                histórico. Você poderá desarquivá-la depois pela edição da conta.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -139,6 +148,40 @@ function ArquivarConta({ conta }: { conta: Conta }) {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+      </CardContent>
+    </Card>
+  );
+}
+
+function DesarquivarConta({ conta }: { conta: Conta }) {
+  const navigate = useNavigate();
+  const desarquivarConta = useDesarquivarConta(conta.id);
+
+  function desarquivar() {
+    desarquivarConta.mutate(undefined, {
+      onSuccess: async () => {
+        toast.success(`Conta "${conta.nome}" desarquivada.`);
+        await navigate({ to: '/contas' });
+      },
+      onError: (erro) => toast.error(erro.message),
+    });
+  }
+
+  return (
+    <Card size="sm">
+      <CardHeader>
+        <CardTitle>Desarquivar conta</CardTitle>
+        <CardDescription>Ela volta às listas, aos saldos e à previsão.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Button variant="outline" disabled={desarquivarConta.isPending} onClick={desarquivar}>
+          {desarquivarConta.isPending ? (
+            <Loader2Icon className="animate-spin" aria-hidden="true" />
+          ) : (
+            <ArchiveRestoreIcon />
+          )}
+          {desarquivarConta.isPending ? 'Desarquivando...' : 'Desarquivar conta'}
+        </Button>
       </CardContent>
     </Card>
   );

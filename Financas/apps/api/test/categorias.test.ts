@@ -224,6 +224,7 @@ describe('rotas de categorias', () => {
     expect((await api.get(`/categorias/${id}`)).status).toBe(404);
     expect((await api.patch(`/categorias/${id}`, { nome: 'Qualquer' })).status).toBe(404);
     expect((await api.delete(`/categorias/${id}`)).status).toBe(404);
+    expect((await api.post(`/categorias/${id}/desarquivar`)).status).toBe(404);
   });
 
   it('isola as categorias por casa', async () => {
@@ -237,6 +238,8 @@ describe('rotas de categorias', () => {
 
     const buscaB = await casaB.api.get(`/categorias/${daCasaA.id}`);
     expect(buscaB.status).toBe(404);
+    const desarquivaB = await casaB.api.post(`/categorias/${daCasaA.id}/desarquivar`);
+    expect(desarquivaB.status).toBe(404);
 
     // Não dá para pendurar uma subcategoria na categoria de outra casa.
     const paiDeOutraCasa = await casaB.api.post('/categorias', {
@@ -251,5 +254,41 @@ describe('rotas de categorias', () => {
   it('responde 401 sem login', async () => {
     const resposta = await app.request('/categorias');
     expect(resposta.status).toBe(401);
+  });
+
+  it('desarquiva categoria principal e volta a incluí-la na árvore padrão', async () => {
+    const { api } = await prepararCasa('Casa da restauração principal');
+    const categoria = await criarCategoria(api, { nome: 'Viagem', natureza: 'despesa' });
+
+    expect((await api.delete(`/categorias/${categoria.id}`)).status).toBe(204);
+    expect((await api.post(`/categorias/${categoria.id}/desarquivar`)).status).toBe(200);
+
+    const ativas = arvoreSchema.parse(await (await api.get('/categorias')).json());
+    expect(ativas.some((item) => item.id === categoria.id)).toBe(true);
+  });
+
+  it('desarquiva subcategoria quando a mãe está ativa', async () => {
+    const { api } = await prepararCasa('Casa da restauração subcategoria');
+    const mae = await criarCategoria(api, { nome: 'Moradia', natureza: 'despesa' });
+    const sub = await criarCategoria(api, { nome: 'Energia', natureza: 'despesa', categoriaPaiId: mae.id });
+
+    expect((await api.delete(`/categorias/${sub.id}`)).status).toBe(204);
+    expect((await api.post(`/categorias/${sub.id}/desarquivar`)).status).toBe(200);
+
+    const ativas = arvoreSchema.parse(await (await api.get('/categorias')).json());
+    expect(ativas.find((item) => item.id === mae.id)?.subcategorias.some((item) => item.id === sub.id)).toBe(true);
+  });
+
+  it('rejeita desarquivar subcategoria quando a mãe está arquivada', async () => {
+    const { api } = await prepararCasa('Casa da mãe arquivada');
+    const mae = await criarCategoria(api, { nome: 'Saúde', natureza: 'despesa' });
+    const sub = await criarCategoria(api, { nome: 'Farmácia', natureza: 'despesa', categoriaPaiId: mae.id });
+
+    expect((await api.delete(`/categorias/${sub.id}`)).status).toBe(204);
+    expect((await api.delete(`/categorias/${mae.id}`)).status).toBe(204);
+
+    const resposta = await api.post(`/categorias/${sub.id}/desarquivar`);
+    expect(resposta.status).toBe(409);
+    expect(respostaErroSchema.parse(await resposta.json()).erro.codigo).toBe('CATEGORIA_MAE_ARQUIVADA');
   });
 });
