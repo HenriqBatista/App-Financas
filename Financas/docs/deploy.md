@@ -7,7 +7,7 @@ gratuito:
 |---|---|---|
 | Banco | [Neon](https://neon.tech) (Postgres) | 0,5 GB. Suspende quando ocioso (~1 s para acordar). |
 | API | [Render](https://render.com) (Web Service) | Dorme após ~15 min sem uso; a primeira chamada leva 30–60 s. |
-| Front | [Vercel](https://vercel.com) (Hobby) | Preview automático a cada PR. |
+| Front | [Cloudflare Workers](https://workers.cloudflare.com) (assets estáticos) | Preview automático a cada PR. 100 mil req/dia no Worker (só `/api/*` conta). |
 
 Os limites dos planos mudam; confira nos sites.
 
@@ -29,19 +29,21 @@ O `pnpm db:seed` cria logins com a senha de exemplo presente no repositório e e
 ## Como as peças conversam
 
 ```
-navegador ──► https://<front>.vercel.app
+navegador ──► https://<front>.workers.dev
                  ├─ /api/auth/*  ──► https://<api>.onrender.com/api/auth/*   (mantém o prefixo)
                  ├─ /api/*       ──► https://<api>.onrender.com/*            (tira o /api)
                  └─ resto        ──► index.html (SPA)
 ```
 
-Os *rewrites* ficam em `apps/web/vercel.json` e fazem o papel do proxy do Vite no
+O repasse de `/api/*` é feito pelo Worker em `apps/web/worker/index.ts` (o endereço da API fica em
+`vars.API_URL` no `apps/web/wrangler.jsonc`), que faz o papel do proxy do Vite no
 desenvolvimento: front e API ficam na **mesma origem** para o navegador, então o cookie de sessão
-é do domínio do front e não há CORS.
+é do domínio do front e não há CORS. O resto é servido pelos assets estáticos, com o
+`index.html` como fallback da SPA. Veja o [ADR 0023](adr/0023-front-na-cloudflare-workers.md).
 
 O login é a exceção que mantém o prefixo. O Better Auth usa o caminho do `BETTER_AUTH_URL` como
 prefixo das próprias rotas, e em produção esse endereço precisa ser o do front
-(`https://<front>.vercel.app/api/auth`). Só assim o retorno do Google cai no domínio do front e o
+(`https://<front>.workers.dev/api/auth`). Só assim o retorno do Google cai no domínio do front e o
 cookie fica lá. Por isso a API responde ao login tanto em `/auth/*` (desenvolvimento) quanto em
 `/api/auth/*` (produção), em `apps/api/src/app.ts`.
 
@@ -82,8 +84,8 @@ Variáveis de ambiente:
 | `PORTA` | `10000` |
 | `DATABASE_URL` | a string do Neon |
 | `BETTER_AUTH_SECRET` | um segredo **novo** (não reutilize o local) |
-| `BETTER_AUTH_URL` | `https://<front>.vercel.app/api/auth` |
-| `WEB_URL` | `https://<front>.vercel.app` |
+| `BETTER_AUTH_URL` | `https://<front>.workers.dev/api/auth` |
+| `WEB_URL` | `https://<front>.workers.dev` |
 | `EMAILS_PERMITIDOS` | obrigatório; e-mails autorizados separados por vírgula, sem espaço: `a@x.com,b@y.com` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | opcionais |
 | `BREVO_API_KEY` / `EMAIL_REMETENTE` | obrigatórios; chave da API da Brevo e remetente verificado nela, usados para enviar o link de verificação do cadastro (ADR 0022) |
@@ -98,24 +100,36 @@ essas variáveis **antes** de publicar uma versão que as exija.
 *Senders* (pode ser um @gmail.com) e gere a chave em *SMTP & API → API Keys*. O remetente
 confirmado vai em `EMAIL_REMETENTE`. Sem domínio próprio, o e-mail pode cair no spam.
 
-### 3. Front (Vercel)
-1. Troque `SUA-API` em `apps/web/vercel.json` pelo nome do serviço no Render e faça o commit
-   (via PR, como sempre).
-2. Add New → Project → importe o repositório.
+### 3. Front (Cloudflare Workers)
+1. Confira se `vars.API_URL` em `apps/web/wrangler.jsonc` é o endereço do serviço no Render. Se
+   não for, corrija e faça o commit (via PR, como sempre).
+2. Workers & Pages → Create → **Import a repository** → GitHub → autorize o repositório.
 
 | Campo | Valor |
 |---|---|
-| Root Directory | `Financas/apps/web` |
-| Framework Preset | Vite |
-| Build Command | `pnpm build` (padrão) |
-| Output Directory | `dist` (padrão) |
+| Project name | `financas` (o mesmo `name` do `wrangler.jsonc`) |
+| Root directory | `Financas/apps/web` |
+| Build command | `pnpm build` |
+| Deploy command | `npx wrangler deploy` |
+| Non-production branch deploy command | `npx wrangler versions upload` |
+| Production branch | `main` |
+| Builds for non-production branches | ligado |
 
-Variável de ambiente: `ENABLE_EXPERIMENTAL_COREPACK=1`, para a Vercel usar a versão do pnpm do
-`packageManager`.
+Variáveis **de build**:
+- `NODE_VERSION=22.12.0`. O wrangler exige Node 22.12 ou mais novo. O resto do projeto continua no
+  Node 20 (`.nvmrc`, ADR 0008), e o build do front funciona nas duas versões.
+- `PNPM_VERSION=12.8.1`, só se o build não usar a versão do pnpm do `packageManager`.
+
+O `wrangler` é dependência de desenvolvimento do `apps/web`, então o build usa a versão do
+`pnpm-lock.yaml`. Para testar localmente como na Cloudflare (proxy da API e fallback da SPA), rode
+`pnpm --filter @financas/web dev:cloudflare` (exige Node 22.12 ou mais novo).
+
+`apps/web/public/_headers` deixa os arquivos de `/assets/*` em cache permanente no navegador
+(eles têm hash no nome). O `index.html` sempre revalida, então um deploy novo aparece na hora.
 
 ### 4. Login com Google (opcional)
 No console do Google, adicione a URI de redirecionamento
-`https://<front>.vercel.app/api/auth/callback/google` (mantenha a de `localhost` para o
+`https://<front>.workers.dev/api/auth/callback/google` (mantenha a de `localhost` para o
 desenvolvimento) e preencha as variáveis `GOOGLE_*` no Render.
 
 Enquanto o app OAuth estiver em modo de teste, o Google só deixa entrar quem está na lista de
@@ -153,8 +167,9 @@ pelos reais), faça à mão no console do Neon:
 
 ## No dia a dia
 
-- Merge na `main` → Render e Vercel publicam sozinhos. As migrações novas rodam no build do Render.
-- Cada PR ganha um preview na Vercel, mas ele usa a **mesma API e o mesmo banco** da `main`. Uma
+- Merge na `main` → Render e Cloudflare publicam sozinhos, não importa quem fez o merge. As
+  migrações novas rodam no build do Render.
+- Cada PR ganha um preview na Cloudflare (a URL aparece num comentário no PR), mas ele usa a **mesma API e o mesmo banco** da `main`. Uma
   mudança que depende de rota ou migração nova só funciona no preview depois que a API for
   publicada.
 - Os previews têm outro endereço, então o login neles é recusado pela origem (`WEB_URL`). Para

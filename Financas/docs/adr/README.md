@@ -29,7 +29,7 @@ Status possíveis: `proposta`, `aceita`, `substituída por NNNN`, `abandonada`.
 | [0009](0009-modelo-de-dados-em-markdown.md) | `docs/esquema.sql` virou `docs/modelo-de-dados.md` | aceita | 2026-10-01 |
 | [0010](0010-todo-login-entra-na-casa-existente.md) | Todo login novo entra na casa existente | substituída por 0021 | 2026-10-01 |
 | [0011](0011-login-com-google-opcional.md) | Login com Google é opcional | aceita | 2026-10-01 |
-| [0012](0012-deploy-neon-render-vercel.md) | Deploy gratuito: Neon + Render + Vercel | aceita | 2026-10-06 |
+| [0012](0012-deploy-neon-render-vercel.md) | Deploy gratuito: Neon + Render + Vercel | substituída por 0023 | 2026-10-06 |
 | [0013](0013-auth-tambem-em-api-auth.md) | Login responde também em `/api/auth/*` | aceita | 2026-10-06 |
 | [0014](0014-rendimento-por-taxa-fixa-ou-cdi.md) | A conta rende por taxa fixa ou por % do CDI, nunca pelos dois | aceita | 2026-10-21 |
 | [0015](0015-taxa-cdi-informada-a-mao.md) | A taxa do CDI é da casa e é informada à mão | aceita | 2026-10-21 |
@@ -40,3 +40,4 @@ Status possíveis: `proposta`, `aceita`, `substituída por NNNN`, `abandonada`.
 | [0020](0020-saldo-corrente-da-lista.md) | Saldo corrente da lista de lançamentos | aceita | 2026-11-11 |
 | [0021](0021-cadastro-restrito-e-entrada-por-convite.md) | Cadastro restrito e entrada na casa por convite | aceita | 2026-12-02 |
 | [0022](0022-verificacao-de-email-no-aceite-do-convite.md) | E-mail verificado para aceitar convite | aceita | 2026-12-03 |
+| [0023](0023-front-na-cloudflare-workers.md) | Front na Cloudflare Workers, com proxy da API no Worker | aceita | 2026-12-10 |
