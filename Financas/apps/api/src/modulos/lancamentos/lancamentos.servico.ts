@@ -180,9 +180,7 @@ export async function listar(casaId: string, filtros: FiltrosLancamentos): Promi
   const [linhas, abertura, somasPorDia] = await Promise.all([
     repositorio.listar(casaId, { mes, fimMes, contaId: filtros.contaId, categoriaIds, excluidos }),
     !excluidos && conta ? repositorio.saldoAbertura(casaId, conta.id, mes) : Promise.resolve(0),
-    !excluidos && conta
-      ? repositorio.somarPorDia(casaId, conta.id, mes, fimMes)
-      : Promise.resolve(somasVazias),
+    !excluidos && conta ? repositorio.somarPorDia(casaId, conta.id, mes, fimMes) : Promise.resolve(somasVazias),
   ]);
 
   const saldoAberturaCentavos = excluidos ? null : conta ? conta.saldoInicialCentavos + abertura : null;
