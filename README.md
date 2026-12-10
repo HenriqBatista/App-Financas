@@ -11,7 +11,7 @@ gastar** no mês sem furar a reserva mínima.
 > casa. Este README existe para mostrar o que ele faz. Os prints abaixo usam **dados de exemplo**.
 
 <p align="center">
-  <img src="docs/imagens/readme/inicio-desktop.png" alt="Tela inicial no computador: livre para gastar, saldo total e a lista de contas com o saldo de hoje e o previsto" width="720">
+  <img src="Financas/docs/imagens/readme/inicio-desktop.png" alt="Tela inicial no computador: livre para gastar, saldo total e a lista de contas com o saldo de hoje e o previsto" width="720">
 </p>
 
 ## A ideia
@@ -51,11 +51,11 @@ recorrências ("aluguel todo dia 10"), compras parceladas, simulações ("e se e
 
 | Lançamentos do mês | Fatura do cartão |
 |---|---|
-| ![Lista de lançamentos de dezembro agrupados por dia, com previstos e realizados](docs/imagens/readme/lancamentos-desktop.png) | ![Fatura de janeiro do cartão com total, datas de fechamento e vencimento e as compras](docs/imagens/readme/fatura-desktop.png) |
+| ![Lista de lançamentos de dezembro agrupados por dia, com previstos e realizados](Financas/docs/imagens/readme/lancamentos-desktop.png) | ![Fatura de janeiro do cartão com total, datas de fechamento e vencimento e as compras](Financas/docs/imagens/readme/fatura-desktop.png) |
 
 | Fechamento do mês | Tema escuro |
 |---|---|
-| ![Previstos com data passada esperando confirmação](docs/imagens/readme/fechamento-desktop.png) | ![Tela inicial no tema escuro](docs/imagens/readme/inicio-escuro-desktop.png) |
+| ![Previstos com data passada esperando confirmação](Financas/docs/imagens/readme/fechamento-desktop.png) | ![Tela inicial no tema escuro](Financas/docs/imagens/readme/inicio-escuro-desktop.png) |
 
 ### No celular
 
@@ -63,11 +63,11 @@ O uso principal é no celular: lançar o gasto na hora e conferir quanto ainda d
 
 | Início | Novo lançamento | Lançamentos |
 |---|---|---|
-| ![Tela inicial no celular](docs/imagens/readme/inicio-mobile.png) | ![Formulário de novo lançamento com despesa, receita e transferência](docs/imagens/readme/novo-lancamento-mobile.png) | ![Lista de lançamentos no celular](docs/imagens/readme/lancamentos-mobile.png) |
+| ![Tela inicial no celular](Financas/docs/imagens/readme/inicio-mobile.png) | ![Formulário de novo lançamento com despesa, receita e transferência](Financas/docs/imagens/readme/novo-lancamento-mobile.png) | ![Lista de lançamentos no celular](Financas/docs/imagens/readme/lancamentos-mobile.png) |
 
 | Fatura | Menu | Tema escuro |
 |---|---|---|
-| ![Fatura do cartão no celular](docs/imagens/readme/fatura-mobile.png) | ![Menu com as seções do app e as que estão chegando](docs/imagens/readme/menu-mobile.png) | ![Tela inicial no celular, tema escuro](docs/imagens/readme/inicio-escuro-mobile.png) |
+| ![Fatura do cartão no celular](Financas/docs/imagens/readme/fatura-mobile.png) | ![Menu com as seções do app e as que estão chegando](Financas/docs/imagens/readme/menu-mobile.png) | ![Tela inicial no celular, tema escuro](Financas/docs/imagens/readme/inicio-escuro-mobile.png) |
 
 ## Como é feito
 
@@ -90,17 +90,18 @@ Algumas escolhas que guiam o código:
   saldo sai da soma dos lançamentos.
 - **Isolamento por casa**: toda consulta filtra pela casa da sessão autenticada.
 
-As decisões de arquitetura estão registradas em [`docs/adr/`](docs/adr/README.md) e as regras de
-negócio da previsão em [`docs/previsao-regras.md`](docs/previsao-regras.md).
+As decisões de arquitetura estão registradas em [`docs/adr/`](Financas/docs/adr/README.md) e as regras de
+negócio da previsão em [`docs/previsao-regras.md`](Financas/docs/previsao-regras.md).
 
 Em produção, o front roda na Cloudflare Workers, a API no Render e o banco no Neon
-([`docs/deploy.md`](docs/deploy.md)).
+([`docs/deploy.md`](Financas/docs/deploy.md)).
 
 ## Rodando localmente
 
 Requer Node 20.19+, pnpm e Docker.
 
 ```bash
+cd Financas
 pnpm install
 cp .env.example .env        # ajuste as variáveis
 docker compose up -d        # Postgres local
@@ -109,4 +110,4 @@ pnpm db:seed                # casa, logins e contas de exemplo
 pnpm dev                    # API + web
 ```
 
-Os demais comandos e as convenções do projeto estão no [`AGENTS.md`](AGENTS.md).
+Os demais comandos e as convenções do projeto estão no [`AGENTS.md`](Financas/AGENTS.md).
