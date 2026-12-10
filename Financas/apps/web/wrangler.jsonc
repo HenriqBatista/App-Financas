@@ -1,0 +1,27 @@
+// Deploy do front na Cloudflare (Workers com assets estáticos). Ver docs/deploy.md e o ADR 0023.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "financas",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Rotas internas da SPA (/contas, /lancamentos...) respondem com o index.html.
+    "not_found_handling": "single-page-application",
+    // Só as chamadas à API passam pelo Worker; os estáticos saem direto do cache da Cloudflare.
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "API_URL": "https://app-financas-v3gt.onrender.com"
+  },
+  // Cada PR ganha uma URL de preview.
+  "preview_urls": true,
+  // Variáveis dos previews (`wrangler preview`). Os previews usam a mesma API e o mesmo banco da
+  // `main`, como já acontecia na Vercel (ver docs/deploy.md → No dia a dia).
+  "previews": {
+    "vars": {
+      "API_URL": "https://app-financas-v3gt.onrender.com"
+    }
+  }
+}

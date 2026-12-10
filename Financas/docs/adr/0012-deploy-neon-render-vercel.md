@@ -1,6 +1,6 @@
 # 0012. Deploy gratuito: Neon + Render + Vercel
 
-- **Status:** aceita
+- **Status:** substituída por [0023](0023-front-na-cloudflare-workers.md)
 - **Data:** 2026-10-06
 
 ## Contexto
