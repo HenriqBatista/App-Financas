@@ -3,8 +3,11 @@
 Plano para tirar o front (`apps/web`) da Vercel e publicá-lo na Cloudflare, com assets estáticos
 servidos por um Worker. API (Render) e banco (Neon) não mudam.
 
-Este documento é temporário. Depois do corte, o conteúdo permanente vai para `docs/deploy.md` e
-para um ADR novo, e este arquivo pode ser apagado.
+**Situação:** migração concluída em 2026-12-10. O front está em
+`https://financas.do-nosso-lar.workers.dev`, o Render já aponta para ele e o `vercel.json` foi
+removido. O conteúdo permanente está em `docs/deploy.md` e no
+[ADR 0023](adr/0023-front-na-cloudflare-workers.md). Este documento fica como registro do plano e
+pode ser apagado quando não fizer mais falta.
 
 ## Por que migrar
 
