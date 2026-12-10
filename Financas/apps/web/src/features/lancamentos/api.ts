@@ -31,6 +31,7 @@ export const consultaListaLancamentos = (filtros: FiltrosLancamentos) =>
       if (filtros.mes) busca.set('mes', filtros.mes);
       if (filtros.contaId) busca.set('contaId', filtros.contaId);
       if (filtros.categoriaId) busca.set('categoriaId', filtros.categoriaId);
+      if (filtros.excluidos) busca.set('excluidos', 'true');
       const texto = busca.toString();
       return api.get<ListaDeLancamentos>(`/lancamentos${texto ? `?${texto}` : ''}`);
     },

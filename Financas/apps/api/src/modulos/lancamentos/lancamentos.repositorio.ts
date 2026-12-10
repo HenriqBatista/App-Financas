@@ -149,18 +149,19 @@ interface FiltrosLista {
   fimMes: string;
   contaId?: string;
   categoriaIds?: string[];
+  excluidos: boolean;
 }
 
 /** A outra perna da transferência, para a lista dizer de onde veio ou para onde foi o dinheiro. */
 const contraparte = alias(lancamentos, 'contraparte');
 
 /** Lançamentos do mês para a lista, do dia mais recente para o mais antigo. */
-export async function listar(casaId: string, { mes, fimMes, contaId, categoriaIds }: FiltrosLista) {
+export async function listar(casaId: string, { mes, fimMes, contaId, categoriaIds, excluidos }: FiltrosLista) {
   const filtros: SQL[] = [
     eq(lancamentos.casaId, casaId),
     gte(lancamentos.data, mes),
     lte(lancamentos.data, fimMes),
-    isNull(lancamentos.excluidoEm),
+    excluidos ? isNotNull(lancamentos.excluidoEm) : isNull(lancamentos.excluidoEm),
     isNull(lancamentos.simulacaoId),
   ];
   if (contaId) filtros.push(eq(lancamentos.contaId, contaId));
@@ -186,6 +187,7 @@ export async function listar(casaId: string, { mes, fimMes, contaId, categoriaId
       numeroParcela: lancamentos.numeroParcela,
       criadoPor: lancamentos.criadoPor,
       criadoPorNome: usuarios.nome,
+      excluidoEm: lancamentos.excluidoEm,
     })
     .from(lancamentos)
     .leftJoin(usuarios, and(eq(usuarios.id, lancamentos.criadoPor), eq(usuarios.casaId, casaId)))
@@ -195,7 +197,7 @@ export async function listar(casaId: string, { mes, fimMes, contaId, categoriaId
         eq(contraparte.casaId, casaId),
         eq(contraparte.transferenciaId, lancamentos.transferenciaId),
         ne(contraparte.id, lancamentos.id),
-        isNull(contraparte.excluidoEm),
+        excluidos ? isNotNull(contraparte.excluidoEm) : isNull(contraparte.excluidoEm),
       ),
     )
     .where(and(...filtros))

@@ -1,7 +1,7 @@
 import type { LancamentoListado } from '@financas/compartilhado';
 import { type DataISO, hojeNoFuso, somarMeses } from '@financas/previsao';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { ChevronLeftIcon, ChevronRightIcon, ListOrderedIcon } from 'lucide-react';
+import { ChevronLeftIcon, ChevronRightIcon, ListOrderedIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -66,7 +66,17 @@ export function PaginaLancamentos({ mes, contaId, categoriaId }: PropsPaginaLanc
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-base font-medium">Lançamentos</h1>
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-base font-medium">Lançamentos</h1>
+        <div className="flex items-center gap-1">
+          <Button variant="outline" size="sm" asChild>
+            <Link to="/lancamentos/lixeira">
+              <Trash2Icon />
+              Lixeira
+            </Link>
+          </Button>
+        </div>
+      </div>
 
       {mesDaLista && <NavegacaoMes mes={mesDaLista} contaId={contaId} categoriaId={categoriaId} />}
       <FiltrosLancamentos
