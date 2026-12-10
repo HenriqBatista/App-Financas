@@ -105,20 +105,30 @@ confirmado vai em `EMAIL_REMETENTE`. Sem domínio próprio, o e-mail pode cair n
    não for, corrija e faça o commit (via PR, como sempre).
 2. Workers & Pages → Create → **Import a repository** → GitHub → autorize o repositório.
 
-| Campo | Valor |
-|---|---|
-| Project name | `financas` (o mesmo `name` do `wrangler.jsonc`) |
-| Root directory | `Financas/apps/web` |
-| Build command | `pnpm build` |
-| Deploy command | `npx wrangler deploy` |
-| Non-production branch deploy command | `npx wrangler versions upload` |
-| Production branch | `main` |
-| Builds for non-production branches | ligado |
+3. Em Settings → **Builds** há duas abas, **Production** (a `main`) e **Previews Base** (as
+   outras branches). Cada aba tem a sua configuração e as suas variáveis, e as duas precisam ser
+   preenchidas:
 
-Variáveis **de build**:
-- `NODE_VERSION=22.12.0`. O wrangler exige Node 22.12 ou mais novo. O resto do projeto continua no
-  Node 20 (`.nvmrc`, ADR 0008), e o build do front funciona nas duas versões.
-- `PNPM_VERSION=12.8.1`, só se o build não usar a versão do pnpm do `packageManager`.
+| Campo | Production | Previews Base |
+|---|---|---|
+| Branch | `main` | Builds for Preview branches ligado + **Enable Preview URLs** |
+| Root directory | `Financas/apps/web` (sem `/` no início) | igual |
+| Build command | `pnpm install --frozen-lockfile && pnpm build` | igual |
+| Deploy / Preview command | `npx wrangler deploy` | `npx wrangler preview` |
+| Variável `NODE_VERSION` | `22.23.4` | igual |
+| Variável `SKIP_DEPENDENCY_INSTALL` | `1` | igual |
+
+Por que cada item:
+- **`SKIP_DEPENDENCY_INSTALL` e o `pnpm install` no build command:** a instalação automática da
+  Cloudflare não acha o `pnpm-lock.yaml`, que fica em `Financas/`, fora do root directory. Ela cai
+  no bun, que não entende o workspace. O `pnpm install` rodado em `apps/web` sobe até o
+  `pnpm-workspace.yaml` e usa o pnpm do `packageManager`.
+- **`NODE_VERSION=22.23.4`:** o wrangler exige Node 22.12 ou mais novo. Precisa ser uma versão que já
+  vem na imagem de build, senão o comando `pnpm` não existe. O resto do projeto continua no Node 20
+  (`.nvmrc`, ADR 0008).
+- **`wrangler preview`** lê as variáveis do bloco `previews` do `wrangler.jsonc`.
+- **Previews criados antes de corrigir a aba Previews Base guardam a configuração antiga.** Se um
+  preview insistir em rodar com comandos antigos, apague-o no painel e faça um push novo.
 
 O `wrangler` é dependência de desenvolvimento do `apps/web`, então o build usa a versão do
 `pnpm-lock.yaml`. Para testar localmente como na Cloudflare (proxy da API e fallback da SPA), rode

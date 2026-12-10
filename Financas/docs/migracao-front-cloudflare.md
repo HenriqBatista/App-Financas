@@ -129,23 +129,29 @@ Só depois do corte (ver abaixo), no mesmo PR ou num seguinte.
 
 1. Crie a conta grátis → **Workers & Pages** → **Create** → **Import a repository** → GitHub →
    autorize o repositório `App-Financas`.
-2. Configure o build:
+2. Project name: `financas` (igual ao `name` do `wrangler.jsonc`).
+3. Em Settings → **Builds**, preencha as **duas abas**. **Production** vale para a `main` e
+   **Previews Base**, para as outras branches. Cada aba tem a sua configuração e as suas variáveis:
 
-   | Campo | Valor |
-   |---|---|
-   | Project name | `financas` (igual ao `name` do `wrangler.jsonc`) |
-   | Root directory | `Financas/apps/web` |
-   | Build command | `pnpm build` |
-   | Deploy command | `npx wrangler deploy` |
-   | Non-production branch deploy command | `npx wrangler versions upload` |
-   | Production branch | `main` |
-   | Builds for non-production branches | ligado (gera o preview e comenta a URL no PR) |
-   | Build watch paths (opcional) | `Financas/apps/web/*`, `Financas/packages/*`, `Financas/pnpm-lock.yaml` |
+   | Campo | Production | Previews Base |
+   |---|---|---|
+   | Branch | `main` | Builds for Preview branches ligado + **Enable Preview URLs** |
+   | Root directory | `Financas/apps/web` (sem `/` no início) | igual |
+   | Build command | `pnpm install --frozen-lockfile && pnpm build` | igual |
+   | Deploy / Preview command | `npx wrangler deploy` | `npx wrangler preview` |
+   | Variável `NODE_VERSION` | `22.23.4` | igual |
+   | Variável `SKIP_DEPENDENCY_INSTALL` | `1` | igual |
 
-3. Variáveis **de build**:
-   - `NODE_VERSION=22.12.0`: o wrangler exige Node 22.12 ou mais novo. O resto do projeto continua
-     no Node 20 (`.nvmrc`, ADR 0008), e o build do front funciona nas duas versões.
-   - `PNPM_VERSION=12.8.1`: só se o build não respeitar o `packageManager` do `package.json`.
+   O que aprendemos nas tentativas, para não repetir:
+   - **Sem `SKIP_DEPENDENCY_INSTALL`:** a instalação automática não acha o `pnpm-lock.yaml` (fica em
+     `Financas/`) e usa o bun, que não entende o workspace. Quem instala é o `pnpm install` do
+     build command.
+   - **Com `NODE_VERSION=22.12.0`:** a imagem instala esse Node à parte e fica sem o comando `pnpm`.
+     A `22.23.4` já vem na imagem, junto com o pnpm, e atende ao mínimo do wrangler (22.12).
+   - **`wrangler preview` sem o bloco `previews` no `wrangler.jsonc`:** o comando falha.
+   - **Preview criado antes de corrigir a aba Previews Base:** ele guarda a configuração antiga.
+     Apague-o no painel e faça um push novo.
+   - **"Retry build" refaz o build da mesma branch:** para testar o PR, faça um push na branch dele.
 4. Rode o primeiro deploy e anote o endereço: `https://financas.<sub>.workers.dev`.
 
 ### Render

@@ -14,7 +14,8 @@ mesma origem para o navegador ([0006](0006-proxy-do-vite-no-desenvolvimento.md))
 ## Decisão
 
 - Front na **Cloudflare Workers com assets estáticos**, ligado ao GitHub pelo Workers Builds:
-  `wrangler deploy` na `main` e `wrangler versions upload` (URL de preview) nas outras branches.
+  `wrangler deploy` na `main` e `wrangler preview` (URL de preview, variáveis no bloco `previews`)
+  nas outras branches.
 - `apps/web/wrangler.jsonc` serve o `dist/` como SPA (`not_found_handling`) e roda o Worker só em
   `/api/*` (`run_worker_first`).
 - `apps/web/worker/index.ts` repassa `/api/auth/*` mantendo o prefixo
@@ -42,5 +43,5 @@ Passo a passo em `docs/deploy.md`.
 - O tipo `Env` do Worker é escrito à mão, sem `wrangler types`, cujos tipos conflitam com o lib DOM.
   Ao adicionar uma variável ou um binding no `wrangler.jsonc`, atualize o `Env`.
 - O wrangler exige Node 22.12 ou mais novo, e o projeto está no Node 20 (ADR 0008). Por isso o build na Cloudflare
-  usa `NODE_VERSION=22.12.0`. O teste local (`pnpm --filter @financas/web dev:cloudflare`) também
+  usa `NODE_VERSION=22.23.4`, uma versão que já vem na imagem de build com o pnpm. O teste local (`pnpm --filter @financas/web dev:cloudflare`) também
   só roda com Node 22. Se o projeto todo subir para o Node 22, isso vira um ADR novo.

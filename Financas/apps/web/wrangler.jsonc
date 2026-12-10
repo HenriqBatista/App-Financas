@@ -15,6 +15,13 @@
   "vars": {
     "API_URL": "https://app-financas-v3gt.onrender.com"
   },
-  // Cada PR ganha uma URL de preview (versão enviada com `wrangler versions upload`).
-  "preview_urls": true
+  // Cada PR ganha uma URL de preview.
+  "preview_urls": true,
+  // Variáveis dos previews (`wrangler preview`). Os previews usam a mesma API e o mesmo banco da
+  // `main`, como já acontecia na Vercel (ver docs/deploy.md → No dia a dia).
+  "previews": {
+    "vars": {
+      "API_URL": "https://app-financas-v3gt.onrender.com"
+    }
+  }
 }
