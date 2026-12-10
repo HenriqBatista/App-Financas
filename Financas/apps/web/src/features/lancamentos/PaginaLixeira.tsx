@@ -1,6 +1,6 @@
 import type { LancamentoListado } from '@financas/compartilhado';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeftRightIcon, ArrowLeftIcon, Loader2Icon, RotateCcwIcon, Trash2Icon } from 'lucide-react';
+import { ArrowLeftIcon, ArrowLeftRightIcon, Loader2Icon, RotateCcwIcon, Trash2Icon } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -97,14 +97,14 @@ export function PaginaLixeira() {
               const transferencia = lancamento.tipo === 'transferencia';
               const nomeConta = nomesContas.get(lancamento.contaId) ?? 'Conta';
               const outraConta = lancamento.contaContraparteId
-                ? nomesContas.get(lancamento.contaContraparteId) ?? 'Outra conta'
+                ? (nomesContas.get(lancamento.contaContraparteId) ?? 'Outra conta')
                 : 'Outra conta';
               const categoria = lancamento.categoriaId ? categoriasPorId.get(lancamento.categoriaId) : undefined;
               const titulo = transferencia
                 ? lancamento.valorCentavos < 0
                   ? `${nomeConta} → ${outraConta}`
                   : `${outraConta} → ${nomeConta}`
-                : lancamento.descricao ?? categoria?.nome ?? 'Sem descrição';
+                : (lancamento.descricao ?? categoria?.nome ?? 'Sem descrição');
               const detalhes = transferencia
                 ? 'Transferência'
                 : [nomeConta, categoria?.nome, lancamento.situacao === 'previsto' ? 'Previsto' : 'Realizado']
@@ -124,7 +124,13 @@ export function PaginaLixeira() {
                     </p>
                   </div>
                   <span
-                    className={lancamento.tipo === 'receita' ? 'text-receita' : lancamento.tipo === 'despesa' ? 'text-despesa' : ''}
+                    className={
+                      lancamento.tipo === 'receita'
+                        ? 'text-receita'
+                        : lancamento.tipo === 'despesa'
+                          ? 'text-despesa'
+                          : ''
+                    }
                   >
                     {formatarReais(Math.abs(lancamento.valorCentavos))}
                   </span>

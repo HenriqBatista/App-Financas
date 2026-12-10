@@ -18,8 +18,6 @@ const respostaLancamentoSchema = z.object({
   criadoPor: z.uuid().nullable(),
 });
 
-const transferenciaSchemaTeste = z.object({ transferenciaId: z.uuid() });
-
 type Api = ReturnType<typeof requisicao>;
 
 async function prepararCasa() {
@@ -291,7 +289,9 @@ describe('rotas de lancamentos', () => {
     await contexto.api.delete(`/lancamentos/${excluido.id}`);
 
     const normal = listaDeLancamentosSchema.parse(await (await contexto.api.get('/lancamentos?mes=2026-10-01')).json());
-    const lixeira = listaDeLancamentosSchema.parse(await (await contexto.api.get('/lancamentos?mes=2026-10-01&excluidos=true')).json());
+    const lixeira = listaDeLancamentosSchema.parse(
+      await (await contexto.api.get('/lancamentos?mes=2026-10-01&excluidos=true')).json(),
+    );
 
     const idsNormal = normal.dias.flatMap((dia) => dia.lancamentos).map((item) => item.id);
     expect(idsNormal).toContain(ativo.id);
@@ -302,14 +302,30 @@ describe('rotas de lancamentos', () => {
 
   it('aplica mês, conta, categoria, casa e exclui simulações da lixeira', async () => {
     const contexto = await prepararCasa();
-    const [outraConta] = await db.insert(contas).values({ casaId: contexto.casaId, nome: 'Outra conta', tipo: 'corrente' }).returning();
-    const [outraCategoria] = await db.insert(categorias).values({ casaId: contexto.casaId, nome: 'Outra categoria', natureza: 'despesa' }).returning();
+    const [outraConta] = await db
+      .insert(contas)
+      .values({ casaId: contexto.casaId, nome: 'Outra conta', tipo: 'corrente' })
+      .returning();
+    const [outraCategoria] = await db
+      .insert(categorias)
+      .values({ casaId: contexto.casaId, nome: 'Outra categoria', natureza: 'despesa' })
+      .returning();
     const outraCasa = await criarCasa('Casa isolada da lixeira');
-    const [contaEstrangeira] = await db.insert(contas).values({ casaId: outraCasa.id, nome: 'Conta estrangeira', tipo: 'corrente' }).returning();
-    const [categoriaEstrangeira] = await db.insert(categorias).values({ casaId: outraCasa.id, nome: 'Categoria estrangeira', natureza: 'despesa' }).returning();
-    if (!outraConta || !outraCategoria || !contaEstrangeira || !categoriaEstrangeira) throw new Error('Falha ao preparar filtros da lixeira.');
+    const [contaEstrangeira] = await db
+      .insert(contas)
+      .values({ casaId: outraCasa.id, nome: 'Conta estrangeira', tipo: 'corrente' })
+      .returning();
+    const [categoriaEstrangeira] = await db
+      .insert(categorias)
+      .values({ casaId: outraCasa.id, nome: 'Categoria estrangeira', natureza: 'despesa' })
+      .returning();
+    if (!outraConta || !outraCategoria || !contaEstrangeira || !categoriaEstrangeira)
+      throw new Error('Falha ao preparar filtros da lixeira.');
 
-    const correto = await criarLancamento(contexto.api, { ...entrada(outraConta.id, outraCategoria.id), data: '2026-10-12' });
+    const correto = await criarLancamento(contexto.api, {
+      ...entrada(outraConta.id, outraCategoria.id),
+      data: '2026-10-12',
+    });
     await contexto.api.delete(`/lancamentos/${correto.id}`);
 
     await db.insert(lancamentos).values([
@@ -321,7 +337,8 @@ describe('rotas de lancamentos', () => {
         valorCentavos: -100,
         data: '2026-10-12',
         situacao: 'realizado',
-        simulacaoId: (await db.insert(simulacoes).values({ casaId: contexto.casaId, nome: 'Simulação' }).returning())[0]?.id,
+        simulacaoId: (await db.insert(simulacoes).values({ casaId: contexto.casaId, nome: 'Simulação' }).returning())[0]
+          ?.id,
         excluidoEm: new Date(),
       },
       {
@@ -336,18 +353,29 @@ describe('rotas de lancamentos', () => {
       },
     ]);
 
-    const resposta = listaDeLancamentosSchema.parse(await (await contexto.api.get(`/lancamentos?mes=2026-10-01&contaId=${outraConta.id}&categoriaId=${outraCategoria.id}&excluidos=true`)).json());
+    const resposta = listaDeLancamentosSchema.parse(
+      await (
+        await contexto.api.get(
+          `/lancamentos?mes=2026-10-01&contaId=${outraConta.id}&categoriaId=${outraCategoria.id}&excluidos=true`,
+        )
+      ).json(),
+    );
     const itens = resposta.dias.flatMap((dia) => dia.lancamentos);
 
     expect(itens.map((item: { id: string }) => item.id)).toEqual([correto.id]);
     expect(itens[0]?.excluidoEm).not.toBeNull();
     expect(resposta.saldoAberturaCentavos).toBeNull();
-    expect(resposta.dias.every((dia: { saldoAoFimDoDiaCentavos: number | null }) => dia.saldoAoFimDoDiaCentavos === null)).toBe(true);
+    expect(
+      resposta.dias.every((dia: { saldoAoFimDoDiaCentavos: number | null }) => dia.saldoAoFimDoDiaCentavos === null),
+    ).toBe(true);
   });
 
   it('restauração remove o item da lixeira e identifica os pares excluídos da transferência', async () => {
     const contexto = await prepararCasa();
-    const [destino] = await db.insert(contas).values({ casaId: contexto.casaId, nome: 'Destino', tipo: 'corrente' }).returning();
+    const [destino] = await db
+      .insert(contas)
+      .values({ casaId: contexto.casaId, nome: 'Destino', tipo: 'corrente' })
+      .returning();
     if (!destino) throw new Error('Falha ao preparar a transferência.');
 
     const criada = await contexto.api.post('/transferencias', {
@@ -362,8 +390,11 @@ describe('rotas de lancamentos', () => {
     const transferencia = z.object({ transferenciaId: z.uuid() }).parse(await criada.json());
 
     await contexto.api.delete(`/transferencias/${transferencia.transferenciaId}`);
-    const lixeira = listaDeLancamentosSchema.parse(await (await contexto.api.get('/lancamentos?mes=2026-10-01&excluidos=true')).json());
-    const pernas = lixeira.dias.flatMap((dia) => dia.lancamentos)
+    const lixeira = listaDeLancamentosSchema.parse(
+      await (await contexto.api.get('/lancamentos?mes=2026-10-01&excluidos=true')).json(),
+    );
+    const pernas = lixeira.dias
+      .flatMap((dia) => dia.lancamentos)
       .filter((item) => item.transferenciaId === transferencia.transferenciaId);
 
     expect(pernas).toHaveLength(2);
@@ -371,10 +402,11 @@ describe('rotas de lancamentos', () => {
     expect(pernas.every((item: { contaContraparteId: string | null }) => item.contaContraparteId !== null)).toBe(true);
 
     await contexto.api.post(`/transferencias/${transferencia.transferenciaId}/restaurar`);
-    const aposRestaurar = listaDeLancamentosSchema.parse(await (await contexto.api.get('/lancamentos?mes=2026-10-01&excluidos=true')).json());
+    const aposRestaurar = listaDeLancamentosSchema.parse(
+      await (await contexto.api.get('/lancamentos?mes=2026-10-01&excluidos=true')).json(),
+    );
     expect(aposRestaurar.dias.flatMap((dia: { lancamentos: unknown[] }) => dia.lancamentos)).toHaveLength(0);
   });
-
 });
 
 describe('compra no cartão de crédito', () => {
