@@ -41,3 +41,4 @@ Status possíveis: `proposta`, `aceita`, `substituída por NNNN`, `abandonada`.
 | [0021](0021-cadastro-restrito-e-entrada-por-convite.md) | Cadastro restrito e entrada na casa por convite | aceita | 2026-12-02 |
 | [0022](0022-verificacao-de-email-no-aceite-do-convite.md) | E-mail verificado para aceitar convite | aceita | 2026-12-03 |
 | [0023](0023-front-na-cloudflare-workers.md) | Front na Cloudflare Workers, com proxy da API no Worker | aceita | 2026-12-10 |
+| [0024](0024-previstos-das-recorrencias.md) | Previstos das recorrências: extensão sob demanda e edição que preserva ajustes | aceita | 2026-12-17 |

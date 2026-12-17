@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { bigint, check, date, index, pgTable, smallint, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import { bigint, check, date, index, pgTable, smallint, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { casas } from './casas';
 import { categorias } from './categorias';
 import { comprasParceladas } from './compras-parceladas';
@@ -56,7 +56,10 @@ export const lancamentos = pgTable(
     check('lancamentos_categoria_check', sql`${t.tipo} = 'transferencia' or ${t.categoriaId} is not null`),
     check('lancamentos_parcela_check', sql`(${t.compraParceladaId} is null) = (${t.numeroParcela} is null)`),
     check('lancamentos_recorrencia_check', sql`(${t.recorrenciaId} is null) or (${t.dataRecorrencia} is not null)`),
-    unique('lancamentos_recorrencia_data_unique').on(t.recorrenciaId, t.dataRecorrencia),
+    // Uma linha por ocorrência. Na transferência, só a perna de saída conta: as duas têm a mesma regra e data.
+    uniqueIndex('lancamentos_recorrencia_data_unique')
+      .on(t.recorrenciaId, t.dataRecorrencia)
+      .where(sql`tipo <> 'transferencia' or valor_centavos < 0`),
 
     index('lancamentos_casa_data_idx').on(t.casaId, t.data).where(sql`simulacao_id is null and excluido_em is null`),
     index('lancamentos_conta_data_idx').on(t.contaId, t.data),

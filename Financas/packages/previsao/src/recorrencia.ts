@@ -49,7 +49,8 @@ export function ocorrencias(regra: RegraDeDatas, de: DataISO, ate: DataISO): Dat
 /**
  * Cria os lançamentos previstos da regra até `ate`, pulando as
  * ocorrências que já existem no banco (`jaGeradas` = valores de
- * data_recorrencia já gravados para esta regra).
+ * data_recorrencia já gravados para esta regra). `de` deixa de fora as
+ * ocorrências anteriores a ele, sem mudar a contagem a partir do início.
  *
  * Transferência gera duas "pernas" com o mesmo transferenciaId: a saída
  * na conta de origem e a entrada na conta de destino.
@@ -59,12 +60,13 @@ export function gerarLancamentosDaRecorrencia(
   ate: DataISO,
   novoId: NovoId,
   jaGeradas: Iterable<DataISO> = [],
+  de: DataISO = regra.dataInicio,
 ): Lancamento[] {
   if (regra.ativa === false) return [];
   const existentes = new Set(jaGeradas);
   const resultado: Lancamento[] = [];
 
-  for (const data of ocorrencias(regra, regra.dataInicio, ate)) {
+  for (const data of ocorrencias(regra, de, ate)) {
     if (existentes.has(data)) continue;
     const base = {
       data,

@@ -122,6 +122,8 @@ Para performance, a API não precisa mandar o histórico inteiro. Bastam:
 - as compras de cartão das faturas ainda não pagas;
 - as despesas dos meses que têm orçamento, do mês atual em diante.
 
-O job diário (ou a criação de uma regra) chama
-`gerarLancamentosDaRecorrencia(regra, hoje + 12 meses, novoId, datasJaGeradas)`
-e grava o resultado.
+A criação ou edição de uma regra e a extensão sob demanda (`apps/api/src/jobs/gerar-recorrencias.ts`,
+[ADR 0024](adr/0024-previstos-das-recorrencias.md)) chamam
+`gerarLancamentosDaRecorrencia(regra, fimDoMes(hoje + 12 meses), novoId, datasJaGeradas, de)` e gravam
+o resultado. `de` deixa de fora as ocorrências passadas. A rota da previsão deve chamar
+`estenderRecorrencias(casaId)` antes de ler os lançamentos.

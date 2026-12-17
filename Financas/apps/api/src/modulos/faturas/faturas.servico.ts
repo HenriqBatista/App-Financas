@@ -8,6 +8,7 @@ import {
   situacaoDaFatura,
 } from '@financas/previsao';
 import { db } from '../../db';
+import { estenderRecorrencias } from '../../jobs/gerar-recorrencias';
 import { ErroNegocio, NaoEncontradoError } from '../../middlewares/erros';
 import * as repositorioTransferencias from '../transferencias/transferencias.repositorio';
 import * as repositorio from './faturas.repositorio';
@@ -52,6 +53,7 @@ function faturaVazia(contaId: string, ciclo: CicloFatura, hoje: DataISO): Fatura
  */
 export async function listar(casaId: string, contaId?: string): Promise<FaturaResumo[]> {
   if (contaId) await obterCartao(casaId, contaId);
+  await estenderRecorrencias(casaId);
   const hoje = await obterHoje(casaId);
   const [linhas, cartoes] = await Promise.all([
     repositorio.listar(casaId, contaId),
@@ -76,6 +78,7 @@ export async function listar(casaId: string, contaId?: string): Promise<FaturaRe
  */
 export async function obterDoMes(casaId: string, contaId: string, mes: DataISO): Promise<FaturaDetalhe> {
   const cartao = await obterCartao(casaId, contaId);
+  await estenderRecorrencias(casaId);
   const hoje = await obterHoje(casaId);
 
   const registro = await repositorio.buscarDoMes(casaId, contaId, mes);

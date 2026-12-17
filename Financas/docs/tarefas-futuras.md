@@ -81,8 +81,9 @@ estão nas fases 2 a 4 e nos itens restantes da fase 1 (lixeira, deploy, importa
 ## Fase 2: previsão e planejamento (o foco do projeto)
 
 - 🟡 **Recorrências com regra flexível (mensal, semanal, anual, a cada N meses, até uma data).** Elas geram lançamentos previstos nos meses futuros.
-  Tabela `recorrencias` e geração (`ocorrencias`, `gerarLancamentosDaRecorrencia`) prontas e
-  testadas. Falta API, tela e a rotina que gera os previstos ~12 meses à frente.
+  API pronta (`GET/POST /recorrencias`, `GET/PATCH/DELETE /recorrencias/:id`): gera os previstos ~12
+  meses à frente, estende a janela sob demanda e, ao editar ou encerrar, ajusta só os futuros
+  ([ADR 0024](adr/0024-previstos-das-recorrencias.md)). Falta a tela.
 - 🟡 **Parcelamentos: uma compra em Nx gera N parcelas vinculadas, distribuídas nas faturas corretas.** Editar ou cancelar uma deve afetar o grupo inteiro.
   Tabela `compras_parceladas` e `gerarParcelas`/`dividirEmParcelas` prontos e testados. Falta
   API, tela e a edição/cancelamento do grupo.

@@ -193,8 +193,8 @@ Agrupa lançamentos e compras parceladas hipotéticos ("e se comprarmos a gelade
 ### `recorrencias`: regras de repetição
 
 Salário, aluguel, condomínio, assinaturas... A regra **não é um lançamento**: ela **gera**
-lançamentos previstos até `gerado_ate`. Uma rotina vai empurrando esse horizonte (sempre ~12
-meses à frente).
+lançamentos previstos até `gerado_ate`. A API empurra esse horizonte sob demanda, ao ler lançamentos e
+faturas (sempre ~12 meses à frente, ver [ADR 0024](adr/0024-previstos-das-recorrencias.md)).
 
 | Coluna | Significado |
 |---|---|
@@ -210,7 +210,7 @@ meses à frente).
 | `data_inicio` | Primeira ocorrência. |
 | `data_fim` | Última ocorrência. Vazio = sem fim. |
 | `gerado_ate` | Até que data os previstos já foram gerados (controle interno da rotina). |
-| `ativa` | `false` = regra pausada, não gera mais nada. |
+| `ativa` | `false` = regra encerrada: não gera mais nada e os previstos futuros são removidos. Pode ser reativada. |
 
 **Restrições:**
 - `valor_centavos > 0` e `a_cada > 0`.
@@ -295,7 +295,8 @@ previsto (`previsto`) e o que é simulação (`simulacao_id` preenchido).
 - A API de transferências cria as duas pernas na mesma transação; editar ou excluir por qualquer uma das pernas afeta o par. A transferência não tem categoria e não entra em receita nem despesa.
 - `compra_parcelada_id` e `numero_parcela` andam juntos: os dois preenchidos ou os dois vazios.
 - Se veio de uma recorrência, precisa de `data_recorrencia`.
-- Único por (`recorrencia_id`, `data_recorrencia`): a mesma ocorrência não é gerada duas vezes.
+- Único por (`recorrencia_id`, `data_recorrencia`): a mesma ocorrência não é gerada duas vezes. Na
+  transferência, só a perna de saída entra no índice, porque as duas têm a mesma regra e data.
 
 **Índices:** (`casa_id`, `data`) só dos reais ativos (`simulacao_id is null and excluido_em is null`, lista do mês); (`conta_id`, `data`) (extrato);
 (`categoria_id`, `data`) (gasto por categoria); `fatura_id`; `transferencia_id` (achar a outra
