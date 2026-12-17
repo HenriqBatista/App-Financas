@@ -101,7 +101,8 @@ function ItemSaldo({ conta }: { conta: SaldoConta }) {
       className="flex min-h-14 items-center gap-3 px-4 py-2.5 outline-none transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <Icone className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-      <p className="min-w-0 flex-1 truncate text-sm font-medium">
+      {/* `relative` faz o corte valer para o `sr-only`, que é absoluto: sem ele, um nome longo alarga a página. */}
+      <p className="relative min-w-0 flex-1 truncate text-sm font-medium">
         {conta.nome}
         <span className="sr-only"> ({rotulo})</span>
       </p>
