@@ -1,0 +1,2 @@
+ALTER TABLE "lancamentos" DROP CONSTRAINT "lancamentos_recorrencia_data_unique";--> statement-breakpoint
+CREATE UNIQUE INDEX "lancamentos_recorrencia_data_unique" ON "lancamentos" USING btree ("recorrencia_id","data_recorrencia") WHERE tipo <> 'transferencia' or valor_centavos < 0;

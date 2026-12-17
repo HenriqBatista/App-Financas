@@ -185,6 +185,21 @@ describe('recorrências', () => {
     expect(novos[0]!.valorCentavos).toBe(-220000);
     expect(novos[0]!.situacao).toBe('previsto');
   });
+  it('gera só a partir de `de`, mantendo a contagem desde o início', () => {
+    const regra = {
+      id: 'r3',
+      descricao: 'Seguro',
+      tipo: 'despesa' as const,
+      valorCentavos: 30000,
+      contaId: 'itau',
+      categoriaId: 'carro',
+      frequencia: 'mensal' as const,
+      aCada: 3,
+      dataInicio: '2026-01-31',
+    };
+    const novos = gerarLancamentosDaRecorrencia(regra, '2026-12-31', novoId, [], '2026-05-01');
+    expect(novos.map((l) => l.data)).toEqual(['2026-07-31', '2026-10-31']);
+  });
   it('transferência gera as duas pernas ligadas', () => {
     const [saida, entrada] = gerarLancamentosDaRecorrencia(
       {

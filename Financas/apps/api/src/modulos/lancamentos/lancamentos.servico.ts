@@ -5,9 +5,11 @@ import type {
   FiltrosLancamentos,
   ListaDeLancamentos,
 } from '@financas/compartilhado';
-import { cicloDaCompra, type DataISO, fimDoMes, hojeNoFuso, inicioDoMes } from '@financas/previsao';
-import { db, type Transacao } from '../../db';
+import { fimDoMes, hojeNoFuso, inicioDoMes } from '@financas/previsao';
+import { db } from '../../db';
+import { estenderRecorrencias } from '../../jobs/gerar-recorrencias';
 import { ErroNegocio, NaoEncontradoError } from '../../middlewares/erros';
+import { faturaDaCompra } from '../faturas/fatura-da-compra';
 import { sincronizarSituacao } from '../faturas/faturas.repositorio';
 import * as repositorio from './lancamentos.repositorio';
 
@@ -19,20 +21,6 @@ async function validarConta(casaId: string, contaId: string) {
   const conta = await repositorio.buscarConta(casaId, contaId);
   if (!conta) throw new NaoEncontradoError('Conta não encontrada.');
   return conta;
-}
-
-type Conta = Awaited<ReturnType<typeof validarConta>>;
-
-/** No cartão, a compra vai para a fatura do ciclo da data (criada se preciso). Fora do cartão, sem fatura. */
-async function faturaDaCompra(casaId: string, conta: Conta, data: DataISO, tx: Transacao) {
-  if (conta.tipo !== 'cartao_credito') return null;
-  if (!conta.diaFechamento || !conta.diaVencimento) {
-    throw new ErroNegocio('CARTAO_SEM_CICLO', 'O cartão não tem dia de fechamento e vencimento configurados.', 409);
-  }
-  const ciclo = cicloDaCompra(data, { diaFechamento: conta.diaFechamento, diaVencimento: conta.diaVencimento });
-  const fatura = await repositorio.obterOuCriarFatura(casaId, conta.id, ciclo, tx);
-  if (!fatura) throw new ErroNegocio('ERRO_INTERNO', 'Não foi possível obter a fatura do cartão.', 500);
-  return fatura.id;
 }
 
 async function validarResponsavel(casaId: string, responsavelId: string | null | undefined) {
@@ -156,6 +144,7 @@ export async function restaurar(casaId: string, id: string) {
  * inclui previstos e realizados e não é afetado pelo filtro de categoria.
  */
 export async function listar(casaId: string, filtros: FiltrosLancamentos): Promise<ListaDeLancamentos> {
+  await estenderRecorrencias(casaId);
   let mes = filtros.mes;
   if (!mes) {
     const fusoHorario = await repositorio.buscarFusoHorario(casaId);

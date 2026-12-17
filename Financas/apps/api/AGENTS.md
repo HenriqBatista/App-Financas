@@ -16,7 +16,7 @@ src/
   db/migracoes/       geradas pelo drizzle-kit
   middlewares/        autenticacao.ts, sessao.ts, erros.ts, validacao.ts
   modulos/<assunto>/  <assunto>.rotas.ts, <assunto>.servico.ts, <assunto>.repositorio.ts
-  jobs/               tarefas agendadas (ex.: gerar-recorrencias.ts)
+  jobs/               rotinas de manutenção (gerar-recorrencias.ts, que roda sob demanda)
 ```
 
 Módulos disponíveis: `usuarios` (`GET /eu`, `GET /usuarios` com as pessoas da casa), `casa` (`GET/PATCH /casa`,
@@ -44,6 +44,11 @@ para o cartão, com `fatura_id` na perna do cartão; o detalhe da fatura lista o
 `DELETE /transferencias/:id`. Uma transferência comum para o cartão (`POST /transferencias`) não tem `fatura_id`
 e não conta como pagamento de fatura. Toda gravação que muda o total ou o pago de uma fatura chama
 `sincronizarSituacao` na mesma transação, que grava `paga` ou `aberta` (ADR 0019).
+`recorrencias` (`GET/POST /recorrencias`, `GET/PATCH/DELETE /recorrencias/:id`; `?incluirEncerradas=true` na lista)
+guarda a regra e gera os previstos de hoje até o fim do 12º mês. O `PATCH` ajusta só os previstos com
+`data >= hoje` e preserva o que foi mudado à mão; o `DELETE` encerra (`ativa = false`) e apaga os futuros. O `tipo`
+não muda, e cartão não pode ser destino de transferência (409 `CONTA_DESTINO_INVALIDA`). A janela é estendida sob
+demanda: toda rota que lê previstos futuros chama `estenderRecorrencias(casaId)` antes (ADR 0024).
 No `PATCH /contas/:id`, informar um dos rendimentos (taxa ao mês ou % do CDI) apaga o outro.
 Contas e categorias são arquivadas por `DELETE`; use `?incluirArquivadas=true` para incluí-las na listagem.
 A exclusão de lançamentos é lógica (`excluido_em`); use `POST /lancamentos/:id/restaurar` para restaurar.
