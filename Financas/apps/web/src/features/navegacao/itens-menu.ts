@@ -47,7 +47,7 @@ export const gruposMenu: GrupoMenu[] = [
     itens: [
       { rotulo: 'Previsão', icone: CalendarClockIcon },
       { rotulo: 'Orçamento', icone: TargetIcon },
-      { rotulo: 'Recorrências', icone: RepeatIcon },
+      { rotulo: 'Recorrências', icone: RepeatIcon, para: '/recorrencias' },
       { rotulo: 'Parcelamentos', icone: LayersIcon },
       { rotulo: 'Simulações', icone: FlaskConicalIcon },
     ],

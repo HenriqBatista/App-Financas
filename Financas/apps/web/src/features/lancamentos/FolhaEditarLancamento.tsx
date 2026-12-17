@@ -1,13 +1,16 @@
 import type { CriarLancamento, CriarTransferencia, LancamentoListado } from '@financas/compartilhado';
 import type { DataISO } from '@financas/previsao';
-import { Trash2Icon } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+import { RepeatIcon, Trash2Icon } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useCategorias } from '@/features/categorias/api';
+import { categoriasOferecidas } from '@/features/categorias/categorias-oferecidas';
 import { useContas } from '@/features/contas/api';
 import { formatarReais } from '@/lib/formatar';
+import { soOQueMudou } from '@/lib/so-o-que-mudou';
 import {
   useEditarLancamento,
   useEditarTransferencia,
@@ -24,6 +27,8 @@ interface PropsFolhaEditarLancamento {
   lancamento: LancamentoListado | null;
   hoje: DataISO;
   aoFechar: () => void;
+  /** Abre o formulário da recorrência já preenchido com o lançamento. */
+  aoTornarRecorrente: (lancamento: LancamentoListado) => void;
 }
 
 const rotulosTipo: Record<LancamentoListado['tipo'], string> = {
@@ -32,17 +37,8 @@ const rotulosTipo: Record<LancamentoListado['tipo'], string> = {
   transferencia: 'Transferência',
 };
 
-/** Só os campos que mudaram: a API recebe (e revalida) apenas o que foi mexido. */
-function soOQueMudou<T extends object>(inicial: T, atual: T): Partial<T> {
-  const mudou: Partial<T> = {};
-  for (const chave of Object.keys(atual) as (keyof T)[]) {
-    if (atual[chave] !== inicial[chave]) mudou[chave] = atual[chave];
-  }
-  return mudou;
-}
-
 /** Folha que sobe de baixo, como a do lançamento rápido, para editar ou excluir um lançamento da lista. */
-export function FolhaEditarLancamento({ lancamento, hoje, aoFechar }: PropsFolhaEditarLancamento) {
+export function FolhaEditarLancamento({ lancamento, hoje, aoFechar, aoTornarRecorrente }: PropsFolhaEditarLancamento) {
   // Excluir e restaurar ficam aqui, e não no conteúdo: o "Desfazer" do toast é tocado com a folha já fechada.
   const excluirLancamento = useExcluirLancamento();
   const restaurarLancamento = useRestaurarLancamento();
@@ -90,21 +86,20 @@ export function FolhaEditarLancamento({ lancamento, hoje, aoFechar }: PropsFolha
               </SheetDescription>
             </SheetHeader>
             <div className="flex flex-col gap-6 p-4">
+              <AvisoDeOrigem lancamento={lancamento} />
               {lancamento.tipo === 'transferencia' ? (
                 <EdicaoTransferencia lancamento={lancamento} hoje={hoje} aoFechar={aoFechar} />
               ) : (
                 <EdicaoLancamento lancamento={lancamento} tipo={lancamento.tipo} hoje={hoje} aoFechar={aoFechar} />
               )}
               <Separator />
-              <Button
-                variant="destructive"
-                className="self-start"
-                disabled={excluindo}
-                onClick={() => excluir(lancamento)}
-              >
-                <Trash2Icon />
-                {excluindo ? 'Excluindo...' : `Excluir ${rotulosTipo[lancamento.tipo].toLowerCase()}`}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <BotaoTornarRecorrente lancamento={lancamento} aoClicar={() => aoTornarRecorrente(lancamento)} />
+                <Button variant="destructive" disabled={excluindo} onClick={() => excluir(lancamento)}>
+                  <Trash2Icon />
+                  {excluindo ? 'Excluindo...' : `Excluir ${rotulosTipo[lancamento.tipo].toLowerCase()}`}
+                </Button>
+              </div>
             </div>
           </>
         )}
@@ -126,17 +121,6 @@ function EdicaoLancamento({ lancamento, tipo, hoje, aoFechar }: PropsEdicaoLanca
   const { data: contas = [] } = useContas(true);
   const { data: categorias = [] } = useCategorias(true);
   const contasOferecidas = contas.filter((conta) => conta.arquivadoEm === null || conta.id === lancamento.contaId);
-  const categoriasOferecidas = categorias
-    .filter(
-      (mae) =>
-        mae.arquivadoEm === null ||
-        mae.id === lancamento.categoriaId ||
-        mae.subcategorias.some((sub) => sub.id === lancamento.categoriaId),
-    )
-    .map((mae) => ({
-      ...mae,
-      subcategorias: mae.subcategorias.filter((sub) => sub.arquivadoEm === null || sub.id === lancamento.categoriaId),
-    }));
 
   // No formulário o valor é a magnitude: o sinal vem do tipo.
   const iniciais: CriarLancamento = {
@@ -165,20 +149,17 @@ function EdicaoLancamento({ lancamento, tipo, hoje, aoFechar }: PropsEdicaoLanca
   }
 
   return (
-    <>
-      <AvisoDeOrigem lancamento={lancamento} />
-      <FormLancamentoRapido
-        valoresIniciais={iniciais}
-        hoje={hoje}
-        contas={contasOferecidas}
-        categorias={categoriasOferecidas}
-        contaPadraoId={undefined}
-        aoEnviar={salvar}
-        focarValor={false}
-        rotuloEnviar="Salvar alterações"
-        enviando={editar.isPending}
-      />
-    </>
+    <FormLancamentoRapido
+      valoresIniciais={iniciais}
+      hoje={hoje}
+      contas={contasOferecidas}
+      categorias={categoriasOferecidas(categorias, lancamento.categoriaId)}
+      contaPadraoId={undefined}
+      aoEnviar={salvar}
+      focarValor={false}
+      rotuloEnviar="Salvar alterações"
+      enviando={editar.isPending}
+    />
   );
 }
 
@@ -242,11 +223,51 @@ function EdicaoTransferencia({ lancamento, hoje, aoFechar }: Omit<PropsEdicaoLan
 
 /** Parcela e lançamento de recorrência fazem parte de um conjunto: a edição aqui mexe só neste. */
 function AvisoDeOrigem({ lancamento }: { lancamento: LancamentoListado }) {
-  const texto = lancamento.compraParceladaId
-    ? `Esta é a parcela ${lancamento.numeroParcela ?? ''} de uma compra parcelada. A alteração vale só para ela.`
-    : lancamento.recorrenciaId
-      ? 'Este lançamento veio de uma recorrência. A alteração vale só para ele.'
-      : null;
-  if (!texto) return null;
-  return <p className="text-sm text-muted-foreground">{texto}</p>;
+  if (lancamento.compraParceladaId) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Esta é a parcela {lancamento.numeroParcela} de uma compra parcelada. A alteração vale só para ela.
+      </p>
+    );
+  }
+  if (!lancamento.recorrenciaId) return null;
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <p className="text-sm text-muted-foreground">
+        Este lançamento faz parte de uma recorrência. A alteração vale só para ele.
+      </p>
+      <Button variant="outline" size="sm" asChild>
+        <Link to="/recorrencias" search={{ regra: lancamento.recorrenciaId }}>
+          <RepeatIcon />
+          Editar a recorrência
+        </Link>
+      </Button>
+    </div>
+  );
+}
+
+interface PropsBotaoTornarRecorrente {
+  lancamento: LancamentoListado;
+  aoClicar: () => void;
+}
+
+/** Só aparece no lançamento que a API aceita como primeira ocorrência de uma regra. */
+function BotaoTornarRecorrente({ lancamento, aoClicar }: PropsBotaoTornarRecorrente) {
+  const { data: contas = [] } = useContas(true);
+  const { tipo, valorCentavos, contaId, contaContraparteId } = lancamento;
+  if (lancamento.recorrenciaId || lancamento.compraParceladaId) return null;
+  // Estorno é uma despesa positiva, e a regra só gera despesa negativa.
+  if (tipo === 'despesa' && valorCentavos > 0) return null;
+  if (tipo === 'transferencia') {
+    // O pagamento da fatura já é previsto a partir das compras do cartão.
+    const destinoId = valorCentavos > 0 ? contaId : contaContraparteId;
+    const destino = contas.find((conta) => conta.id === destinoId);
+    if (!destino || destino.tipo === 'cartao_credito') return null;
+  }
+  return (
+    <Button variant="outline" onClick={aoClicar}>
+      <RepeatIcon />
+      Tornar recorrente
+    </Button>
+  );
 }

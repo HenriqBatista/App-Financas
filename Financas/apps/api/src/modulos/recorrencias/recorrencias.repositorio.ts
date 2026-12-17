@@ -120,6 +120,42 @@ export async function listarDatasGeradas(tx: Transacao, casaId: string, recorren
   return linhas.flatMap((linha) => linha.dataRecorrencia ?? []);
 }
 
+/** O lançamento ativo e, na transferência, as duas pernas. Bloqueia até o fim da transação. */
+export async function bloquearLancamento(tx: Transacao, casaId: string, lancamentoId: string) {
+  const ativoDaCasa = and(eq(lancamentos.casaId, casaId), isNull(lancamentos.excluidoEm));
+  const transferencia = tx
+    .select({ id: lancamentos.transferenciaId })
+    .from(lancamentos)
+    .where(and(ativoDaCasa, eq(lancamentos.id, lancamentoId)));
+  return tx
+    .select({
+      id: lancamentos.id,
+      tipo: lancamentos.tipo,
+      valorCentavos: lancamentos.valorCentavos,
+      data: lancamentos.data,
+      recorrenciaId: lancamentos.recorrenciaId,
+      compraParceladaId: lancamentos.compraParceladaId,
+      simulacaoId: lancamentos.simulacaoId,
+    })
+    .from(lancamentos)
+    .where(and(ativoDaCasa, or(eq(lancamentos.id, lancamentoId), inArray(lancamentos.transferenciaId, transferencia))))
+    .orderBy(asc(lancamentos.id))
+    .for('update');
+}
+
+/** Faz do lançamento (ou das duas pernas) a ocorrência `dataRecorrencia` da regra. */
+export async function vincularLancamentos(
+  tx: Transacao,
+  casaId: string,
+  ids: string[],
+  vinculo: { recorrenciaId: string; dataRecorrencia: string },
+) {
+  await tx
+    .update(lancamentos)
+    .set(vinculo)
+    .where(and(eq(lancamentos.casaId, casaId), inArray(lancamentos.id, ids)));
+}
+
 export async function inserirPrevistos(
   tx: Transacao,
   casaId: string,

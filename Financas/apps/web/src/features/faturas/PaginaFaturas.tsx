@@ -1,9 +1,11 @@
 import type { Conta, FaturaResumo } from '@financas/compartilhado';
+import { cicloDaCompra, type DataISO, hojeNoFuso } from '@financas/previsao';
 import { Link } from '@tanstack/react-router';
 import { ChevronDownIcon, ChevronRightIcon, CreditCardIcon, PlusIcon, ReceiptIcon } from 'lucide-react';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { usePerfil } from '@/features/autenticacao/api';
 import { useContas } from '@/features/contas/api';
 import { formatarData, formatarReais } from '@/lib/formatar';
 import { cn } from '@/lib/utils';
@@ -15,14 +17,30 @@ const LIMITE_PAGAS = 12;
 const porVencimento = (a: FaturaResumo, b: FaturaResumo) => a.dataVencimento.localeCompare(b.dataVencimento);
 
 /**
- * Faturas de todos os cartões, separadas em abertas (recebendo compras), fechadas (aguardando
- * pagamento) e pagas. Tocar numa fatura abre o detalhe dela.
+ * Fatura de um ciclo que ainda não começou. Ela já existe quando uma recorrência ou parcela lançou
+ * compras previstas nela, mas ainda não é a que está recebendo as compras de hoje.
+ */
+function ehFutura(fatura: FaturaResumo, conta: Conta | undefined, hoje: DataISO) {
+  if (fatura.situacao !== 'aberta' || !conta?.diaFechamento || !conta.diaVencimento) return false;
+  const { diaFechamento, diaVencimento } = conta;
+  return fatura.mesReferencia > cicloDaCompra(hoje, { diaFechamento, diaVencimento }).mesReferencia;
+}
+
+/**
+ * Faturas de todos os cartões, separadas em abertas (recebendo compras), futuras (só com previstos),
+ * fechadas (aguardando pagamento) e pagas. Tocar numa fatura abre o detalhe dela.
  */
 export function PaginaFaturas() {
+  const { data: perfil } = usePerfil();
   const { data: faturas, error, isPending, refetch } = useFaturas();
   // Com as arquivadas: fatura antiga de cartão arquivado continua com nome.
   const { data: contas = [] } = useContas(true);
   const contaPorId = new Map(contas.map((conta) => [conta.id, conta]));
+  const hoje = perfil ? hojeNoFuso(perfil.casa.fusoHorario) : undefined;
+
+  const abertas = (faturas ?? []).filter((fatura) => fatura.situacao === 'aberta').sort(porVencimento);
+  const futuras = hoje ? abertas.filter((fatura) => ehFutura(fatura, contaPorId.get(fatura.contaId), hoje)) : [];
+  const pagas = (faturas ?? []).filter((fatura) => fatura.situacao === 'paga');
 
   return (
     <div className="flex flex-col gap-4">
@@ -50,7 +68,7 @@ export function PaginaFaturas() {
           <SecaoFaturas
             id="faturas-abertas"
             titulo="Abertas"
-            faturas={faturas.filter((fatura) => fatura.situacao === 'aberta').sort(porVencimento)}
+            faturas={abertas.filter((fatura) => !futuras.includes(fatura))}
             contaPorId={contaPorId}
             vazio="Nenhuma fatura aberta."
           />
@@ -62,7 +80,17 @@ export function PaginaFaturas() {
             contaPorId={contaPorId}
             vazio="Nenhuma fatura fechada aguardando pagamento."
           />
-          <SecaoPagas faturas={faturas.filter((fatura) => fatura.situacao === 'paga')} contaPorId={contaPorId} />
+          <SecaoRecolhida id="faturas-futuras" titulo="Futuras" quantidade={futuras.length}>
+            <ListaFaturas faturas={futuras} contaPorId={contaPorId} />
+          </SecaoRecolhida>
+          <SecaoRecolhida id="faturas-pagas" titulo="Pagas" quantidade={pagas.length}>
+            <ListaFaturas faturas={pagas.slice(0, LIMITE_PAGAS)} contaPorId={contaPorId} />
+            {pagas.length > LIMITE_PAGAS && (
+              <p className="px-1 text-xs text-muted-foreground">
+                Mostrando as {LIMITE_PAGAS} mais recentes. As anteriores ficam na fatura de cada cartão, mês a mês.
+              </p>
+            )}
+          </SecaoRecolhida>
         </>
       )}
     </div>
@@ -92,35 +120,36 @@ function SecaoFaturas({ id, titulo, faturas, contaPorId, vazio }: PropsSecaoFatu
   );
 }
 
-/** Pagas começam recolhidas: são histórico, e não algo a fazer. */
-function SecaoPagas({ faturas, contaPorId }: { faturas: FaturaResumo[]; contaPorId: Map<string, Conta> }) {
+interface PropsSecaoRecolhida {
+  id: string;
+  titulo: string;
+  quantidade: number;
+  children: ReactNode;
+}
+
+/** Futuras e pagas começam recolhidas: são planejamento e histórico, e não algo a fazer. */
+function SecaoRecolhida({ id, titulo, quantidade, children }: PropsSecaoRecolhida) {
   const [aberta, setAberta] = useState(false);
-  if (faturas.length === 0) return null;
-  const visiveis = faturas.slice(0, LIMITE_PAGAS);
+  if (quantidade === 0) return null;
 
   return (
-    <section aria-labelledby="faturas-pagas" className="flex flex-col gap-2">
-      <h2 id="faturas-pagas">
+    <section aria-labelledby={id} className="flex flex-col gap-2">
+      <h2 id={id}>
         <Button
           variant="ghost"
           size="sm"
           className="-ml-2 text-muted-foreground"
           aria-expanded={aberta}
-          aria-controls="lista-faturas-pagas"
+          aria-controls={`lista-${id}`}
           onClick={() => setAberta((valor) => !valor)}
         >
           {aberta ? <ChevronDownIcon aria-hidden="true" /> : <ChevronRightIcon aria-hidden="true" />}
-          Pagas ({faturas.length})
+          {titulo} ({quantidade})
         </Button>
       </h2>
       {aberta && (
-        <div id="lista-faturas-pagas" className="flex flex-col gap-2">
-          <ListaFaturas faturas={visiveis} contaPorId={contaPorId} />
-          {faturas.length > LIMITE_PAGAS && (
-            <p className="px-1 text-xs text-muted-foreground">
-              Mostrando as {LIMITE_PAGAS} mais recentes. As anteriores ficam na fatura de cada cartão, mês a mês.
-            </p>
-          )}
+        <div id={`lista-${id}`} className="flex flex-col gap-2">
+          {children}
         </div>
       )}
     </section>

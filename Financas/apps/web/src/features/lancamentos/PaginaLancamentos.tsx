@@ -9,6 +9,7 @@ import { usePerfil } from '@/features/autenticacao/api';
 import { useCategorias } from '@/features/categorias/api';
 import { indexarCategorias } from '@/features/categorias/indexar-categorias';
 import { useContas } from '@/features/contas/api';
+import { FolhaRecorrencia } from '@/features/recorrencias/FolhaRecorrencia';
 import { formatarData, formatarReais } from '@/lib/formatar';
 import { cn } from '@/lib/utils';
 import { useListaLancamentos } from './api';
@@ -46,6 +47,7 @@ export function PaginaLancamentos({ mes, contaId, categoriaId }: PropsPaginaLanc
   const { data: contas = [] } = useContas(true);
   const { data: categorias = [] } = useCategorias(true);
   const [editando, setEditando] = useState<LancamentoListado | null>(null);
+  const [tornandoRecorrente, setTornandoRecorrente] = useState<LancamentoListado | null>(null);
   const [confirmando, setConfirmando] = useState<LancamentoListado | null>(null);
   const { voltar: voltarParaPrevisto, pendentes: situacaoPendente } = useVoltarParaPrevisto();
 
@@ -160,7 +162,20 @@ export function PaginaLancamentos({ mes, contaId, categoriaId }: PropsPaginaLanc
 
       {hoje && (
         <>
-          <FolhaEditarLancamento lancamento={editando} hoje={hoje} aoFechar={() => setEditando(null)} />
+          <FolhaEditarLancamento
+            lancamento={editando}
+            hoje={hoje}
+            aoFechar={() => setEditando(null)}
+            aoTornarRecorrente={(lancamento) => {
+              setEditando(null);
+              setTornandoRecorrente(lancamento);
+            }}
+          />
+          <FolhaRecorrencia
+            edicao={tornandoRecorrente && { modo: 'do-lancamento', lancamento: tornandoRecorrente }}
+            hoje={hoje}
+            aoFechar={() => setTornandoRecorrente(null)}
+          />
           <FolhaConfirmarRealizado lancamento={confirmando} hoje={hoje} aoFechar={() => setConfirmando(null)} />
         </>
       )}

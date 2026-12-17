@@ -4,6 +4,8 @@ import {
   cicloDaCompra,
   cicloDoMes,
   criarData,
+  dataDaUltimaOcorrencia,
+  descreverRegra,
   dividirEmParcelas,
   formatarReais,
   gerarLancamentosDaRecorrencia,
@@ -168,6 +170,39 @@ describe('recorrências', () => {
     expect(
       ocorrencias({ frequencia: 'mensal', diaDoMes: 5, dataInicio: '2026-09-23' }, '2026-01-01', '2026-11-30'),
     ).toEqual(['2026-10-05', '2026-11-05']);
+  });
+  it('"por N vezes" vira a data da última ocorrência', () => {
+    const ultima = dataDaUltimaOcorrencia;
+    expect(ultima({ frequencia: 'mensal', dataInicio: '2026-01-10' }, 10)).toBe('2026-10-10');
+    expect(ultima({ frequencia: 'mensal', dataInicio: '2026-01-10' }, 1)).toBe('2026-01-10');
+    expect(ultima({ frequencia: 'mensal', diaDoMes: 31, dataInicio: '2026-01-31' }, 2)).toBe('2026-02-28');
+    expect(ultima({ frequencia: 'mensal', aCada: 3, dataInicio: '2026-01-10' }, 4)).toBe('2026-10-10');
+    expect(ultima({ frequencia: 'semanal', aCada: 2, dataInicio: '2026-01-01' }, 3)).toBe('2026-01-29');
+    expect(ultima({ frequencia: 'anual', dataInicio: '2024-02-29' }, 2)).toBe('2025-02-28');
+    // O dia 5 de setembro é antes do início e não conta.
+    expect(ultima({ frequencia: 'mensal', diaDoMes: 5, dataInicio: '2026-09-23' }, 2)).toBe('2026-11-05');
+    expect(() => ultima({ frequencia: 'mensal', dataInicio: '2026-01-10' }, 0)).toThrow();
+  });
+  it('a data final de "por N vezes" gera exatamente N ocorrências', () => {
+    const regra = { frequencia: 'mensal' as const, diaDoMes: 5, dataInicio: '2026-09-23' };
+    const dataFim = dataDaUltimaOcorrencia(regra, 10);
+    expect(ocorrencias({ ...regra, dataFim }, regra.dataInicio, '2030-12-31')).toHaveLength(10);
+  });
+  it('descreve a regra em linguagem natural', () => {
+    expect(descreverRegra({ frequencia: 'mensal', dataInicio: '2026-01-10' })).toBe('Todo dia 10');
+    expect(descreverRegra({ frequencia: 'mensal', dataInicio: '2026-01-01' })).toBe('Todo dia 1º');
+    expect(descreverRegra({ frequencia: 'mensal', diaDoMes: 31, dataInicio: '2026-02-10' })).toBe(
+      'Todo último dia do mês',
+    );
+    expect(
+      descreverRegra({ frequencia: 'mensal', aCada: 3, dataInicio: '2026-01-10', dataFim: '2027-12-10' }),
+    ).toBe('A cada 3 meses, no dia 10, até dez/2027');
+    expect(descreverRegra({ frequencia: 'semanal', dataInicio: '2026-12-17' })).toBe('Toda quinta-feira');
+    expect(descreverRegra({ frequencia: 'semanal', aCada: 2, dataInicio: '2026-12-19' })).toBe(
+      'A cada 2 semanas, no sábado',
+    );
+    expect(descreverRegra({ frequencia: 'anual', dataInicio: '2026-03-05' })).toBe('Todo ano, em 5 de março');
+    expect(descreverRegra({ frequencia: 'diaria', dataInicio: '2026-03-05' })).toBe('Todo dia');
   });
   it('não gera de novo ocorrências que já existem', () => {
     const regra = {
