@@ -16,6 +16,8 @@ import * as repositorio from './recorrencias.repositorio';
 type Regra = repositorio.RecorrenciaBanco;
 type Previsto = repositorio.PrevistoDaRegra;
 
+const temDiaDoMes = (frequencia: Regra['frequencia']) => frequencia === 'mensal' || frequencia === 'anual';
+
 async function obterHoje(casaId: string): Promise<DataISO> {
   const fusoHorario = await repositorio.buscarFusoHorario(casaId);
   if (!fusoHorario) throw new NaoEncontradoError('Casa não encontrada.');
@@ -97,14 +99,52 @@ export async function obter(casaId: string, id: string): Promise<Recorrencia> {
   return paraResposta(regra, proxima?.data ?? null);
 }
 
-/** Grava a regra e os previstos de hoje em diante, mesmo que ela comece no passado. */
-export async function criar(casaId: string, usuarioId: string, dados: CriarRecorrencia): Promise<Recorrencia> {
+/** Linhas do lançamento que vai virar a primeira ocorrência, conferidas contra a regra nova. */
+async function obterLancamentoDeOrigem(tx: Transacao, casaId: string, lancamentoId: string, dados: CriarRecorrencia) {
+  const linhas = await repositorio.bloquearLancamento(tx, casaId, lancamentoId);
+  if (linhas.length === 0) throw new NaoEncontradoError('Lançamento não encontrado.');
+  const recusar = (mensagem: string) => new ErroNegocio('LANCAMENTO_NAO_VINCULAVEL', mensagem, 409);
+  for (const linha of linhas) {
+    if (linha.recorrenciaId) throw recusar('O lançamento já faz parte de uma recorrência.');
+    if (linha.compraParceladaId) throw recusar('Uma parcela não pode virar recorrência.');
+    if (linha.simulacaoId) throw recusar('Um lançamento de simulação não pode virar recorrência.');
+    if (linha.tipo !== dados.tipo) throw recusar('O tipo da recorrência deve ser o mesmo do lançamento.');
+    // O estorno é uma despesa positiva, e a regra só gera despesa negativa.
+    if (linha.tipo === 'despesa' && linha.valorCentavos > 0) throw recusar('Um estorno não pode virar recorrência.');
+    if (linha.data !== dados.dataInicio) throw recusar('A recorrência deve começar na data do lançamento.');
+  }
+  return linhas;
+}
+
+/**
+ * Grava a regra e os previstos de hoje em diante, mesmo que ela comece no passado. Com `lancamentoId`,
+ * o lançamento que já existe vira a primeira ocorrência e não é gerado de novo.
+ */
+export async function criar(
+  casaId: string,
+  usuarioId: string,
+  { lancamentoId, ...dados }: CriarRecorrencia,
+): Promise<Recorrencia> {
   const hoje = await obterHoje(casaId);
   const id = await db.transaction(async (tx) => {
     await validarReferencias(tx, casaId, dados);
+    const origem = lancamentoId ? await obterLancamentoDeOrigem(tx, casaId, lancamentoId, dados) : [];
     const regra = await repositorio.criar(tx, casaId, usuarioId, dados);
     if (!regra) throw new ErroNegocio('ERRO_INTERNO', 'Não foi possível criar a recorrência.', 500);
-    await gerarPrevistos(tx, regra, { de: hoje, ate: horizonteDaGeracao(hoje) });
+    if (origem.length > 0) {
+      await repositorio.vincularLancamentos(
+        tx,
+        casaId,
+        origem.map((linha) => linha.id),
+        { recorrenciaId: regra.id, dataRecorrencia: regra.dataInicio },
+      );
+    }
+    await gerarPrevistos(tx, regra, {
+      de: hoje,
+      ate: horizonteDaGeracao(hoje),
+      // Gasto do dia 17 com a regra no dia 20: o mês dele já tem a ocorrência.
+      pularMesesComOcorrencia: origem.length > 0 && temDiaDoMes(regra.frequencia),
+    });
     return regra.id;
   });
   return obter(casaId, id);
@@ -208,8 +248,6 @@ async function atualizarNoLugar(tx: Transacao, antiga: Regra, nova: Regra, linha
   }
   return faturaIds;
 }
-
-const temDiaDoMes = (frequencia: Regra['frequencia']) => frequencia === 'mensal' || frequencia === 'anual';
 
 /** A regra depois da edição, validada por inteiro com o schema de criação. */
 function mesclar(atual: Regra, { ativa = atual.ativa, ...campos }: EditarRecorrencia) {

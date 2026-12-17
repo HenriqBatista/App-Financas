@@ -278,7 +278,7 @@ previsto (`previsto`) e o que é simulação (`simulacao_id` preenchido).
 | `categoria_id` | Categoria. Vazia só em transferência. |
 | `transferencia_id` | Liga as **duas pernas** de uma transferência: a saída (−) de uma conta e a entrada (+) na outra têm o mesmo valor aqui. |
 | `fatura_id` | Fatura em que a compra caiu (só cartão). |
-| `recorrencia_id` | Regra que gerou o lançamento, se houver. Apagar a regra mantém o lançamento (`set null`). |
+| `recorrencia_id` | Regra que gerou o lançamento, ou que foi criada a partir dele ("Tornar recorrente"), se houver. Apagar a regra mantém o lançamento (`set null`). |
 | `data_recorrencia` | Data **original** da ocorrência na regra. Se o aluguel do dia 10 for movido para o dia 12, `data` vira 12 mas esta continua 10, e a rotina sabe que essa ocorrência já existe. |
 | `compra_parcelada_id` | Compra parcelada a que pertence. Apagar a compra apaga as parcelas (`cascade`). |
 | `numero_parcela` | Número da parcela (1, 2, 3... de N). |

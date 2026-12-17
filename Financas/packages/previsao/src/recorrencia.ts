@@ -1,7 +1,7 @@
 /**
  * Recorrências: a regra "aluguel todo dia 10" vira lançamentos previstos.
  */
-import { diaDe, menor, somarDias, somarMeses } from './datas';
+import { diaDe, menor, partes, somarDias, somarMeses } from './datas';
 import type { DataISO, Lancamento, NovoId, Recorrencia } from './tipos';
 
 type RegraDeDatas = Pick<Recorrencia, 'frequencia' | 'aCada' | 'diaDoMes' | 'dataInicio' | 'dataFim'>;
@@ -44,6 +44,84 @@ export function ocorrencias(regra: RegraDeDatas, de: DataISO, ate: DataISO): Dat
     if (d >= regra.dataInicio && d >= de) datas.push(d);
   }
   return datas;
+}
+
+/**
+ * Data da última ocorrência de uma regra que acontece `vezes` vezes. É como "por 10 vezes" vira
+ * `dataFim`. Ignora a `dataFim` que a regra já tiver.
+ */
+export function dataDaUltimaOcorrencia(regra: Omit<RegraDeDatas, 'dataFim'>, vezes: number): DataISO {
+  if (!Number.isInteger(vezes) || vezes < 1) throw new Error(`Número de ocorrências inválido: ${vezes}`);
+  // Só a k=0 pode cair antes do início (dia_do_mes menor que o dia de início), e ela não conta.
+  const primeira = ocorrenciaN(regra, 0) >= regra.dataInicio ? 0 : 1;
+  return ocorrenciaN(regra, primeira + vezes - 1);
+}
+
+const MESES = [
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
+];
+
+const DIAS_DA_SEMANA = [
+  'domingo',
+  'segunda-feira',
+  'terça-feira',
+  'quarta-feira',
+  'quinta-feira',
+  'sexta-feira',
+  'sábado',
+];
+
+const nomeDoMes = (d: DataISO) => MESES[partes(d)[1] - 1] ?? '';
+
+/** 0 = domingo. Em UTC nas duas pontas, então o fuso não muda o dia. */
+function diaDaSemana(d: DataISO): number {
+  const [ano, mes, dia] = partes(d);
+  return new Date(Date.UTC(ano, mes - 1, dia)).getUTCDay();
+}
+
+const ordinal = (dia: number) => (dia === 1 ? '1º' : String(dia));
+
+function descreverRepeticao(regra: RegraDeDatas): string {
+  const n = regra.aCada ?? 1;
+  switch (regra.frequencia) {
+    case 'diaria':
+      return n === 1 ? 'Todo dia' : `A cada ${n} dias`;
+    case 'semanal': {
+      const indice = diaDaSemana(regra.dataInicio);
+      const nome = DIAS_DA_SEMANA[indice] ?? '';
+      const masculino = indice === 0 || indice === 6;
+      if (n === 1) return `${masculino ? 'Todo' : 'Toda'} ${nome}`;
+      return `A cada ${n} semanas, ${masculino ? 'no' : 'na'} ${nome}`;
+    }
+    case 'mensal': {
+      const dia = regra.diaDoMes ?? diaDe(regra.dataInicio);
+      if (n === 1) return dia === 31 ? 'Todo último dia do mês' : `Todo dia ${ordinal(dia)}`;
+      return `A cada ${n} meses, ${dia === 31 ? 'no último dia' : `no dia ${ordinal(dia)}`}`;
+    }
+    case 'anual': {
+      const data = ocorrenciaN(regra, 0);
+      const quando = `em ${ordinal(diaDe(data))} de ${nomeDoMes(data)}`;
+      return n === 1 ? `Todo ano, ${quando}` : `A cada ${n} anos, ${quando}`;
+    }
+  }
+}
+
+/** A regra em linguagem natural: "Todo dia 10", "A cada 3 meses, no dia 10, até dez/2027". */
+export function descreverRegra(regra: RegraDeDatas): string {
+  const repeticao = descreverRepeticao(regra);
+  if (!regra.dataFim) return repeticao;
+  return `${repeticao}, até ${nomeDoMes(regra.dataFim).slice(0, 3)}/${partes(regra.dataFim)[0]}`;
 }
 
 /**

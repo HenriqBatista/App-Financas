@@ -51,4 +51,10 @@ describe('schemas de recorrências', () => {
   it('a edição não inventa valores para o que não foi enviado', () => {
     expect(editarRecorrenciaSchema.parse({ descricao: 'Aluguel novo' })).toEqual({ descricao: 'Aluguel novo' });
   });
+
+  it('só a criação aceita o lançamento de origem', () => {
+    const lancamentoId = 'c1b0f3c4-3a5e-4f0e-8d59-6a2b7d1f0e22';
+    expect(criarRecorrenciaSchema.parse({ ...despesa, lancamentoId })).toMatchObject({ lancamentoId });
+    expect(editarRecorrenciaSchema.parse({ lancamentoId })).toEqual({});
+  });
 });

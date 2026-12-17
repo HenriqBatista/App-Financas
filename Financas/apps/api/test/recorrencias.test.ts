@@ -15,7 +15,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { app } from '../src/app';
 import { db } from '../src/db';
-import { categorias, contas, faturas, lancamentos, recorrencias } from '../src/db/schema';
+import { categorias, comprasParceladas, contas, faturas, lancamentos, recorrencias } from '../src/db/schema';
 import { faturasDasCompras } from '../src/modulos/faturas/fatura-da-compra';
 import { criarCasa, criarUsuarioLogado, limparBanco, requisicao } from './ajudantes';
 
@@ -361,6 +361,120 @@ describe('editar recorrência', () => {
     expect(await codigoDoErro(natureza, 409)).toBe('NATUREZA_INCOMPATIVEL');
     const atual = recorrenciaSchema.parse(await (await contexto.api.get(`/recorrencias/${regra.id}`)).json());
     expect(atual).toEqual(regra);
+  });
+});
+
+describe('tornar um lançamento recorrente', () => {
+  const gasto = (contexto: Contexto, dados: Record<string, unknown> = {}) => ({
+    tipo: 'despesa',
+    valorCentavos: 200000,
+    descricao: 'Aluguel',
+    contaId: contexto.correnteId,
+    categoriaId: contexto.moradiaId,
+    data: hoje,
+    situacao: 'realizado',
+    ...dados,
+  });
+
+  async function lancar(caminho: string, dados: Record<string, unknown>) {
+    const resposta = await contexto.api.post(caminho, dados);
+    expect(resposta.status).toBe(201);
+    return resposta.json();
+  }
+
+  const lancarGasto = async (dados?: Record<string, unknown>) =>
+    z.object({ id: z.string() }).parse(await lancar('/lancamentos', gasto(contexto, dados))).id;
+
+  it('o lançamento vira a primeira ocorrência, sem repetir a data dele', async () => {
+    const lancamentoId = await lancarGasto();
+    const regra = await criarRegra(contexto, { ...aluguel(contexto), dataInicio: hoje, lancamentoId });
+
+    const linhas = await linhasDa(regra.id);
+    expect(linhas.map((linha) => linha.data)).toEqual(Array.from({ length: 13 }, (_, i) => somarMeses(hoje, i)));
+    expect(linhas[0]).toMatchObject({ id: lancamentoId, situacao: 'realizado', dataRecorrencia: hoje });
+    expect(await db.select().from(lancamentos)).toHaveLength(13);
+  });
+
+  it('com outro dia do mês, não gera de novo no mês do lançamento', async () => {
+    const data = diaDoMesEm(1, 10);
+    const lancamentoId = await lancarGasto({ data, situacao: 'previsto' });
+    const regra = await criarRegra(contexto, {
+      ...aluguel(contexto),
+      dataInicio: data,
+      diaDoMes: 20,
+      lancamentoId,
+    });
+    expect(await datasDa(regra.id)).toEqual([data, ...meses(2, 12, 20)]);
+  });
+
+  it('na transferência, liga as duas pernas pelo id de qualquer uma', async () => {
+    const data = diaDoMesEm(1, 10);
+    await lancar('/transferencias', {
+      contaOrigemId: contexto.correnteId,
+      contaDestinoId: contexto.caixinhaId,
+      valorCentavos: 50000,
+      data,
+      situacao: 'previsto',
+    });
+    const pernas = await db.select().from(lancamentos);
+    const entrada = pernas.find((perna) => perna.valorCentavos > 0);
+    const regra = await criarRegra(contexto, { ...reserva(contexto), lancamentoId: entrada?.id });
+
+    const linhas = await linhasDa(regra.id);
+    expect(linhas).toHaveLength(24);
+    expect(
+      linhas
+        .slice(0, 2)
+        .map((linha) => linha.id)
+        .sort(),
+    ).toEqual(pernas.map((perna) => perna.id).sort());
+  });
+
+  it('recusa lançamento que não pode virar recorrência, sem gravar a regra', async () => {
+    const data = diaDoMesEm(1, 10);
+    const tentar = async (lancamentoId: string, dados: Record<string, unknown> = {}) =>
+      contexto.api.post('/recorrencias', { ...aluguel(contexto), lancamentoId, ...dados });
+    const recusado = async (resposta: Response) =>
+      expect(await codigoDoErro(resposta, 409)).toBe('LANCAMENTO_NAO_VINCULAVEL');
+
+    const comum = await lancarGasto({ data });
+    await recusado(await tentar(comum, { dataInicio: diaDoMesEm(1, 11) }));
+    await recusado(await tentar(comum, { tipo: 'receita', categoriaId: contexto.salarioId }));
+
+    const estorno = await lancarGasto({ data });
+    await db.update(lancamentos).set({ valorCentavos: 200000 }).where(eq(lancamentos.id, estorno));
+    await recusado(await tentar(estorno));
+
+    const parcela = await lancarGasto({ data });
+    const [compra] = await db
+      .insert(comprasParceladas)
+      .values({
+        casaId: contexto.casaId,
+        descricao: 'Sofá',
+        valorTotalCentavos: 200000,
+        quantidadeParcelas: 2,
+        dataCompra: data,
+        contaId: contexto.correnteId,
+        categoriaId: contexto.moradiaId,
+      })
+      .returning();
+    await db
+      .update(lancamentos)
+      .set({ compraParceladaId: compra?.id, numeroParcela: 1 })
+      .where(eq(lancamentos.id, parcela));
+    await recusado(await tentar(parcela));
+
+    const excluido = await lancarGasto({ data });
+    await contexto.api.delete(`/lancamentos/${excluido}`);
+    expect((await tentar(excluido)).status).toBe(404);
+
+    const outra = await prepararCasa();
+    const alheio = await outra.api.post('/recorrencias', { ...aluguel(outra), lancamentoId: comum });
+    expect(alheio.status).toBe(404);
+
+    expect(await db.select().from(recorrencias)).toEqual([]);
+    expect((await tentar(comum)).status).toBe(201);
+    await recusado(await tentar(comum));
   });
 });
 

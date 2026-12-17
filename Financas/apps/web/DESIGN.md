@@ -351,6 +351,7 @@ telas vazias, categorias ou textos. Onde caberia um emoji, entra um ícone do lu
 | Fatura | `Receipt` |
 | Pagar fatura | `Banknote` |
 | Recorrência | `Repeat` |
+| Encerrar recorrência | `CircleOff` |
 | Compra parcelada | `Layers` |
 | Orçamento | `Target` |
 | Categorias | `Tags` |

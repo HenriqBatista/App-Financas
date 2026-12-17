@@ -35,7 +35,15 @@ const camposRecorrenciaSchema = z.object({
   dataFim: dataISOSchema.nullable().optional(),
 });
 
-export const criarRecorrenciaSchema = camposRecorrenciaSchema.superRefine((dados, contexto) => {
+const camposCriarRecorrenciaSchema = camposRecorrenciaSchema.extend({
+  /**
+   * Lançamento que já existe e vira a primeira ocorrência da regra, sem ser gerado de novo. Na
+   * transferência, o id de qualquer perna. A `dataInicio` tem de ser a data dele.
+   */
+  lancamentoId: idSchema.optional(),
+});
+
+export const criarRecorrenciaSchema = camposCriarRecorrenciaSchema.superRefine((dados, contexto) => {
   const recusar = (campo: string, message: string) => contexto.addIssue({ code: 'custom', path: [campo], message });
 
   if (dados.tipo === 'transferencia') {
