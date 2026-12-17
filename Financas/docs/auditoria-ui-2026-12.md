@@ -77,6 +77,7 @@ Os itens que valem para todas as telas não entram na contagem: P1-3, P2-1, P2-8
 
 ### P1-1. Nome de conta longo alarga o Início no celular
 
+- **Situação:** corrigido em 17/12/2026. A nota, a contagem e o quadro acima são os da data da auditoria.
 - **Local:** `features/inicio/ResumoSaldos.tsx:104-107`
 - **Categoria:** Responsivo
 - **Impacto:** com uma conta de 73 caracteres, a página passa de 375 para 577px de largura e o botão
